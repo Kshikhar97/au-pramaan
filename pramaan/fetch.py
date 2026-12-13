@@ -1,8 +1,8 @@
-"""Fetch source bytes; retain failures and redirect provenance in the ledger log."""
+"""Fetch source bytes; retain failures and redirect provenance on discovered document rows."""
 
 from dataclasses import dataclass
 import hashlib
-import json
+import sqlite3
 from pathlib import Path
 import sys
 import threading
@@ -68,52 +68,34 @@ def _browser(url: str) -> tuple[str, int, str | None, bytes]:
             browser.close()
 
 
-def _record(requested: str, result: FetchResult) -> None:
-    conn = ledger.connect()
-    try:
-        checked = ledger.now()
-        kind = "pdf" if (result.content_type or "").split(";")[0].strip().lower() == "application/pdf" or urlparse(result.url).path.lower().endswith(".pdf") else "html"
-        for url in dict.fromkeys((requested, result.url)):
-            ledger.upsert_document(
-                conn, url, kind, "link", http_status=result.status,
-                content_hash=ledger.content_hash(result.body) if result.body is not None else None,
-                fetched_at=checked if result.body is not None else None,
-                last_checked=checked, raw_path=result.raw_path,
-            )
-            if result.error:
-                # upsert uses COALESCE: explicitly invalidate stale successful bytes.
-                conn.execute("UPDATE documents SET http_status=?, content_hash=NULL, raw_path=NULL, fetched_at=NULL WHERE url=?", (result.status, url))
-        conn.execute(
-            "INSERT INTO crawl_log (started_at, finished_at, fetched, failed, note) VALUES (?, ?, ?, ?, ?)",
-            (checked, checked, int(result.error is None), int(result.error is not None),
-             json.dumps({"requested_url": requested, "final_url": result.url,
-                         "status": result.status, "content_type": result.content_type,
-                         "error": result.error})),
-        )
-        conn.commit()
-    finally:
-        conn.close()
+def _record(conn: sqlite3.Connection, requested: str, result: FetchResult) -> None:
+    checked = ledger.now()
+    recorded = ledger.record_fetch(
+        conn, requested, http_status=result.status,
+        content_hash=ledger.content_hash(result.body) if result.body is not None else None,
+        fetched_at=checked if result.body is not None else None,
+        last_checked=checked, raw_path=result.raw_path,
+        final_url=result.url, fetch_error=result.error,
+    )
+    if not recorded:
+        result.error = f"URL was never discovered: {requested}"
+        result.body, result.raw_path = None, None
+        result.from_cache = False
 
 
-def fetch(url: str, *, force: bool = False) -> FetchResult:
-    """Fetch and cache a URL, returning and logging HTTP, network or storage failures.
-
-    Redirects and errors use crawl_log.note because the provided documents schema
-    has no corresponding columns. Explicit fetches are attributed to link discovery.
-    """
+def _fetch(conn: sqlite3.Connection, url: str, *, force: bool) -> FetchResult:
     result = FetchResult(url, None, None, None, None, False, None)
     try:
-        conn = ledger.connect()
-        try:
-            row = conn.execute("SELECT * FROM documents WHERE url=?", (url,)).fetchone()
-            note = conn.execute("SELECT note FROM crawl_log WHERE CASE WHEN json_valid(note) THEN json_extract(note, '$.requested_url') END=? ORDER BY id DESC LIMIT 1", (url,)).fetchone()
-        finally:
-            conn.close()
+        row = conn.execute("SELECT * FROM documents WHERE url=?", (url,)).fetchone()
+        if row is None:
+            _record(conn, url, result)
+            return result
         if not force and row and row["raw_path"] and row["http_status"] and 200 <= row["http_status"] < 300:
             path = Path(row["raw_path"])
             if path.exists():
-                metadata = json.loads(note["note"]) if note else {}
-                return FetchResult(metadata.get("final_url", url), row["http_status"], metadata.get("content_type"), path.read_bytes(), str(path), True, None)
+                body = path.read_bytes()
+                content_type = "application/pdf" if body.startswith(b"%PDF-") else "text/html" if path.suffix == ".html" else None
+                return FetchResult(row["final_url"] or url, row["http_status"], content_type, body, str(path), True, None)
         with httpx.Client(headers={"User-Agent": UA}, timeout=30, follow_redirects=True,
                           event_hooks={"request": [lambda request: _pace(str(request.url))]}) as client:
             for attempt in range(3):
@@ -146,7 +128,7 @@ def fetch(url: str, *, force: bool = False) -> FetchResult:
         result.body, result.raw_path = None, None
         result.error = f"{type(exc).__name__}: {exc}"
     try:
-        _record(url, result)
+        _record(conn, url, result)
     except Exception as exc:
         result.error = f"{result.error + '; ' if result.error else ''}Ledger write failed: {type(exc).__name__}: {exc}"
         result.body, result.raw_path = None, None
@@ -154,11 +136,54 @@ def fetch(url: str, *, force: bool = False) -> FetchResult:
     return result
 
 
-def fetch_all(urls: list[str], *, force: bool = False) -> dict[str, FetchResult]:
-    """Fetch sequentially, keyed by requested URL, reporting every 25 inputs."""
+def fetch(url: str, *, force: bool = False,
+          conn: sqlite3.Connection | None = None) -> FetchResult:
+    """Fetch a discovered URL; optionally share the caller's ledger connection.
+
+    A supplied connection belongs to the caller, including transaction control.
+    Undiscovered URLs return an error without network access or insertion.
+    """
+    if conn is not None:
+        return _fetch(conn, url, force=force)
+    try:
+        connection = ledger.connect()
+        try:
+            result = _fetch(connection, url, force=force)
+            connection.commit()
+            return result
+        finally:
+            connection.close()
+    except Exception as exc:
+        return FetchResult(url, None, None, None, None, False,
+                           f"Ledger access failed: {type(exc).__name__}: {exc}")
+
+
+def fetch_all(urls: list[str], *, force: bool = False,
+              conn: sqlite3.Connection | None = None) -> dict[str, FetchResult]:
+    """Fetch sequentially using one connection and one crawl run.
+
+    Counts include cache hits as fetched and undiscovered URLs as failed.
+    The caller controls commits when supplying a connection.
+    """
+    if conn is None:
+        connection = ledger.connect()
+        try:
+            results = fetch_all(urls, force=force, conn=connection)
+            connection.commit()
+            return results
+        finally:
+            connection.close()
+    log_id = ledger.start_crawl(conn, "fetch")
     results = {}
-    for index, url in enumerate(urls, 1):
-        results[url] = fetch(url, force=force)
-        if index % 25 == 0:
-            print(f"Fetched {index}/{len(urls)} URLs", file=sys.stderr)
+    fetched = failed = 0
+    try:
+        for index, url in enumerate(urls, 1):
+            result = fetch(url, force=force, conn=conn)
+            results[url] = result
+            fetched += int(result.error is None)
+            failed += int(result.error is not None)
+            if index % 25 == 0:
+                print(f"Fetched {index}/{len(urls)} URLs", file=sys.stderr)
+    finally:
+        ledger.finish_crawl(conn, log_id, found=len(urls), fetched=fetched, failed=failed)
     return results

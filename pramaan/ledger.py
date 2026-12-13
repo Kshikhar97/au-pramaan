@@ -30,7 +30,11 @@ CREATE TABLE IF NOT EXISTS documents (
     extraction_confidence REAL,                       -- 0..1, how much to trust parsed values
     fetched_at            TEXT,
     last_checked          TEXT,
-    raw_path              TEXT
+    raw_path              TEXT,
+    -- Redirect provenance. Task 1 requires correct handling of redirects and
+    -- duplicates, so the pair is kept per document, not in the run log.
+    final_url             TEXT,
+    fetch_error           TEXT
 );
 
 CREATE TABLE IF NOT EXISTS chunks (
@@ -165,6 +169,89 @@ def upsert_document(conn, url, kind, discovered_via, **kw) -> int:
         (url, kind, discovered_via, *fields.values()),
     )
     return cur.lastrowid
+
+
+def record_effective_date(
+    conn: sqlite3.Connection, document_id: int,
+    effective_date: str | None, effective_date_raw: str | None,
+) -> bool:
+    """Replace an existing document's date, including clearing a stale date to NULL.
+
+    Unlike discovery's COALESCE upsert, extraction must retain an unknown result
+    as NULL even when an earlier extraction found a date. Never inserts a row.
+    """
+    cur = conn.execute(
+        "UPDATE documents SET effective_date = ?, effective_date_raw = ? WHERE id = ?",
+        (effective_date, effective_date_raw, document_id),
+    )
+    return cur.rowcount == 1
+
+
+def record_fetch(conn, url: str, **kw) -> bool:
+    """Record the result of fetching a URL. Never invents provenance.
+
+    This is the ONLY way the fetcher should touch the ledger. It updates an
+    existing document and returns True; for a URL that discovery never found it
+    writes nothing and returns False.
+
+    The distinction matters: discovered_via is the column the project's headline
+    statistic is computed from (how many documents only link-following reached).
+    If the fetcher could insert rows, every ad-hoc or test fetch would silently
+    inflate that number, and the finding would stop being true.
+    """
+    row = conn.execute("SELECT id FROM documents WHERE url = ?", (url,)).fetchone()
+    if row is None:
+        return False
+
+    fields = {
+        "http_status": kw.get("http_status"),
+        "content_hash": kw.get("content_hash"),
+        "fetched_at": kw.get("fetched_at"),
+        "last_checked": kw.get("last_checked") or now(),
+        "raw_path": kw.get("raw_path"),
+        "final_url": kw.get("final_url"),
+        "fetch_error": kw.get("fetch_error"),
+    }
+    # Assigned outright, not COALESCEd: a failed fetch must clear bytes that a
+    # previous successful fetch left behind, or stale content survives an error.
+    sets = ", ".join(f"{k} = ?" for k in fields)
+    conn.execute(f"UPDATE documents SET {sets} WHERE id = ?",
+                 (*fields.values(), row["id"]))
+    return True
+
+
+def start_crawl(conn, note: str) -> int:
+    """Open one crawl_log row per RUN, not per URL."""
+    cur = conn.execute(
+        "INSERT INTO crawl_log (started_at, note) VALUES (?, ?)", (now(), note)
+    )
+    return cur.lastrowid
+
+
+def finish_crawl(conn, log_id: int, *, found=0, fetched=0, failed=0) -> None:
+    conn.execute(
+        "UPDATE crawl_log SET finished_at = ?, found = ?, fetched = ?, failed = ? "
+        "WHERE id = ?",
+        (now(), found, fetched, failed, log_id),
+    )
+
+
+def crawl_status(conn) -> dict:
+    """What the admin backend reports. Task 1 requires exactly these."""
+    last = conn.execute(
+        "SELECT * FROM crawl_log WHERE finished_at IS NOT NULL "
+        "ORDER BY id DESC LIMIT 1"
+    ).fetchone()
+    failures = conn.execute(
+        "SELECT url, http_status, fetch_error FROM documents "
+        "WHERE fetch_error IS NOT NULL ORDER BY last_checked DESC LIMIT 50"
+    ).fetchall()
+    return {
+        "last_successful_update": last["finished_at"] if last else None,
+        "last_run": dict(last) if last else None,
+        "failures": [dict(f) for f in failures],
+        "documents": conn.execute("SELECT COUNT(*) n FROM documents").fetchone()["n"],
+    }
 
 
 def discovery_stats(conn) -> dict:

@@ -1,0 +1,77 @@
+"""Extract HTML sections, paragraphs, tables and document effective dates."""
+
+import sqlite3
+
+from selectolax.lexbor import LexborHTMLParser
+
+from . import ledger
+from .extraction import Chunk, insert_chunks, markdown_table, pack_chunks, record_metadata, split_paragraph
+
+
+def extract(document_id: int, html: bytes, url: str, *,
+            conn: sqlite3.Connection | None = None) -> list[Chunk]:
+    """Extract a page's visible content; HTML is treated as one logical page.
+
+    char_start indexes the cleaned text stream, not the original HTML bytes.
+    A supplied connection is committed by its caller.
+    """
+    if conn is None:
+        connection = ledger.connect()
+        try:
+            with connection:
+                return extract(document_id, html, url, conn=connection)
+        finally:
+            connection.close()
+    tree = LexborHTMLParser(html)
+    for node in tree.css('script,style,nav,footer,header,[role="navigation"],[id*="cookie"],[class*="cookie"],[id*="Cookie"],[class*="Cookie"]'):
+        node.decompose()
+    root = tree.body or tree.root
+    if root is None:
+        raise ValueError(f"No HTML content: {url}")
+    chunks: list[Chunk] = []
+    headings: list[tuple[int, str]] = []
+    offset = 0
+    first_page: list[str] = []
+
+    def walk(node) -> None:
+        nonlocal offset
+        tag = node.tag
+        if tag in ('h1', 'h2', 'h3', 'h4'):
+            text = node.text(separator=' ', strip=True)
+            level = int(tag[1])
+            while headings and headings[-1][0] >= level:
+                headings.pop()
+            headings.append((level, text))
+            first_page.append(text)
+            offset += len(text) + 2
+            return
+        if tag == 'table':
+            rows = [[cell.text(separator=' ', strip=True) for cell in row.css('th,td')] for row in node.css('tr')]
+            text = markdown_table(rows)
+        elif tag in ('p', 'li', 'blockquote') and not node.css('p,table'):
+            text = node.text(separator=' ', strip=True)
+        else:
+            child = node.child
+            while child is not None:
+                if child.tag == '-text':
+                    text = child.text(strip=True)
+                    if text:
+                        emit(text)
+                else:
+                    walk(child)
+                child = child.next
+            return
+        if text:
+            emit(text, table=tag == 'table')
+
+    def emit(text: str, *, table: bool = False) -> None:
+        nonlocal offset
+        first_page.append(text)
+        section = ' > '.join(label for _, label in headings) or None
+        for part in [text] if table else split_paragraph(text):
+            chunks.append(Chunk(section, len(chunks), part, offset + text.index(part)))
+        offset += len(text) + 2
+
+    walk(root)
+    record_metadata(conn, document_id, '\n\n'.join(first_page), 1.0)
+    return pack_chunks(chunks)
