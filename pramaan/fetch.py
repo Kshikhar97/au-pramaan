@@ -50,6 +50,8 @@ def _browser(url: str) -> tuple[str, int, str | None, bytes]:
         try:
             context = browser.new_context(user_agent=UA, accept_downloads=True)
             page = context.new_page()
+            downloads = []
+            page.on("download", downloads.append)
             # Route all navigations, including redirects, through the politeness gate.
             def route_request(route):
                 _pace(route.request.url)
@@ -57,7 +59,19 @@ def _browser(url: str) -> tuple[str, int, str | None, bytes]:
             page.route("**/*", route_request)
             navigations = []
             page.on("response", lambda response: navigations.append(response) if response.request.is_navigation_request() and response.frame == page.main_frame else None)
-            response = page.goto(url, wait_until="domcontentloaded", timeout=30000)
+            try:
+                response = page.goto(url, wait_until="domcontentloaded", timeout=30000)
+            except Exception:
+                # Downloads abort navigation. Require actual response and bytes.
+                page.wait_for_timeout(500)
+                if not downloads or not navigations:
+                    raise
+                response = navigations[-1]
+                download = downloads[-1]
+                error = download.failure()
+                if error:
+                    raise RuntimeError(f"Browser download failed: {error}")
+                return response.url, response.status, response.headers.get("content-type"), Path(download.path()).read_bytes()
             page.wait_for_timeout(4000)
             if navigations:
                 response = navigations[-1]

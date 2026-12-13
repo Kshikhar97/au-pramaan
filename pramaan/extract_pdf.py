@@ -3,6 +3,7 @@
 from io import BytesIO
 import sqlite3
 import statistics
+import sys
 
 import pdfplumber
 
@@ -82,6 +83,9 @@ def extract(document_id: int, pdf: bytes, url: str, *,
                 for part in [block] if kind == 'table' else split_paragraph(block):
                     chunks.append(Chunk(section, len(chunks), part, offset + position if position >= 0 else None, page_number, block_words))
             offset += len(text) + 1
+            page.close()
+            if page_count > 100 and page_number % 100 == 0:
+                print(f"PDF extraction {page_number}/{page_count} pages: {url}", file=sys.stderr, flush=True)
     scanned = page_count > 1 and total_text < 200
     confidence = 0.0 if scanned or total_text == 0 else min(table_scores) if table_scores else 1.0
     note = 'Multi-page PDF under 200 extracted characters; likely scanned; no OCR performed' if scanned else 'No extractable text' if total_text == 0 else 'Ragged tables detected' if confidence < 1 else None
