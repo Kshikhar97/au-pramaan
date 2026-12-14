@@ -34,7 +34,7 @@ from datetime import date
 # Masthead boilerplate that appears above the real title.
 _BOILERPLATE = re.compile(
     r"^(name of the bank|au small finance bank limited|au small finance bank|"
-    r"small finance bank|au bank|bank|page \d+|cin[: ]|regd\.? office)",
+    r"small finance bank|au bank|bank|annexure\b|page \d+|cin[: ]|regd\.? office)",
     re.I)
 
 # Lines that are the date itself, or the phrase introducing it.
@@ -52,7 +52,7 @@ _SENTENCE_LIKE = re.compile(
 )
 _DOCUMENT_TYPE = re.compile(
     r"\b(?:schedule|charges|rates|tariff|policy|charter|terms|notice|guidelines|"
-    r"agreement|declaration|annexure|loan|account|deposit|card)\b", re.I,
+    r"agreement|declaration|loan|account|deposit|card)\b", re.I,
 )
 
 # These printed headings identify a document type, not one version family.
@@ -71,7 +71,8 @@ _BANK_MASTHEAD_PREFIXES = (
 def document_title(text: str, *, scan_lines: int = 12) -> str | None:
     """The document's own title, read off the top of page one.
 
-    Reject sentence-like customer notices. Prefer the first eligible line with
+    Reject boilerplate first and absolutely, then sentence-like notices.
+    Prefer the first surviving eligible line with
     a document-type word among the first scan_lines nonempty lines, falling
     back to the first eligible substantive line only when none match. Once a
     notice sentence starts, its wrapped body is not a substantive fallback;
@@ -82,12 +83,14 @@ def document_title(text: str, *, scan_lines: int = 12) -> str | None:
     notice_body = False
     for line in lines[:scan_lines]:
         collapsed = " ".join(line.split())
+        # Preference and fallback may only see lines that survive rejection.
+        # Rejected mastheads must not affect notice-body state either.
+        if _BOILERPLATE.match(collapsed) or _DATEISH.match(collapsed):
+            continue
         if _SENTENCE_LIKE.search(collapsed):
             notice_body = True
             continue
         if len(collapsed) < _MIN_TITLE or len(collapsed) > _MAX_TITLE:
-            continue
-        if _BOILERPLATE.match(collapsed) or _DATEISH.match(collapsed):
             continue
         # A row of column headers is not a title.
         if collapsed.count("  ") > 2:

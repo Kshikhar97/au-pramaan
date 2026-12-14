@@ -44,15 +44,33 @@ class VersionChecks(unittest.TestCase):
         self.assertEqual(versions.document_title(title), title)
 
     def test_document_type_wins_over_earlier_substantive_line(self) -> None:
-        """Prefer every requested document type, including meaningful annexures."""
+        """Prefer document types only among lines that survive rejection."""
         for word in ('Schedule', 'Charges', 'Rates', 'Tariff', 'Policy', 'Charter',
                      'Terms', 'Notice', 'Guidelines', 'Agreement', 'Declaration',
-                     'Annexure', 'Loan', 'Account', 'Deposit', 'Card'):
+                     'Loan', 'Account', 'Deposit', 'Card'):
             with self.subTest(word=word):
                 title = f'{word} TEST_PRODUCT'
                 self.assertEqual(versions.document_title(f'TEST_SUBSTANTIVE_HEADING\n{title}'), title)
         self.assertEqual(versions.document_title('TEST_FIRST_HEADING\nTEST_SECOND_HEADING'), 'TEST_FIRST_HEADING')
         self.assertEqual(versions.document_title('\n'.join(['TEST_FIRST_HEADING'] * 12 + ['Rates TEST_PRODUCT'])), 'TEST_FIRST_HEADING')
+
+    def test_annexure_preamble_cannot_override_document_title(self) -> None:
+        """Reject the section marker before considering type-word preference."""
+        text = ('ANNEXURE\nsome preamble text here\nmore preamble words\n'
+                'Schedule of Charges for Personal Loan')
+        self.assertEqual(versions.document_title(text), 'Schedule of Charges for Personal Loan')
+
+    def test_boilerplate_rejection_is_absolute_and_runs_first(self) -> None:
+        """Type words cannot resurrect a header or change notice-body state."""
+        for rejected in ('ANNEXURE', 'Annexure A: Charges TEST_PRODUCT',
+                         'Name of the Bank: Account TEST_PRODUCT',
+                         'Bank policy TEST_PRODUCT'):
+            with self.subTest(rejected=rejected):
+                self.assertIsNone(versions.document_title(rejected))
+                self.assertEqual(versions.document_title(
+                    f'{rejected}\nTEST_SUBSTANTIVE_HEADING\nRates TEST_PRODUCT'), 'Rates TEST_PRODUCT')
+        self.assertEqual(versions.document_title(
+            'Name of the Bank IS TEST_PRODUCT\nTEST_SUBSTANTIVE_HEADING'), 'TEST_SUBSTANTIVE_HEADING')
 
     def test_notice_only_documents_do_not_form_family(self) -> None:
         """Acceptance d regression: extraction clears stale notice-line titles."""
