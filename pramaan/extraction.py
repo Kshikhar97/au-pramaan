@@ -79,7 +79,7 @@ def record_title(conn: sqlite3.Connection, document_id: int, first_page: str) ->
     if not ledger.record_title(conn, document_id, title):
         raise ValueError(f"Unknown document ID: {document_id}")
     conn.execute("CREATE TABLE IF NOT EXISTS title_notes (document_id INTEGER PRIMARY KEY REFERENCES documents(id) ON DELETE CASCADE, reason TEXT NOT NULL)")
-    reason = 'First eligible printed line in the first 12 nonempty lines' if title else 'No eligible printed title in the first 12 nonempty lines'
+    reason = 'Printed title selected from the first 12 nonempty lines' if title else 'No eligible printed title in the first 12 nonempty lines'
     conn.execute('INSERT OR REPLACE INTO title_notes VALUES (?,?)', (document_id, reason))
     return title
 

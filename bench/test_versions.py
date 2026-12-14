@@ -11,6 +11,63 @@ from pramaan.extract_pdf import extract as extract_pdf
 class VersionChecks(unittest.TestCase):
     """Use clearly fake documents and isolated ledgers."""
 
+    def test_notice_line_followed_by_document_title(self) -> None:
+        """Acceptance a: a customer notice cannot hide the following title."""
+        text = ('MAGNIFYING GLASS IS AVAILABLE FOR THE USE OF CUSTOMER\n'
+                'Schedule of Charges for PARYATAN CURRENT ACCOUNT')
+        self.assertEqual(versions.document_title(text),
+                         'Schedule of Charges for PARYATAN CURRENT ACCOUNT')
+
+    def test_rates_title_beneath_bank_masthead(self) -> None:
+        """Acceptance b: the rate-sheet title still survives masthead/date text."""
+        text = ('Name of the Bank : AU Small Finance\nBank\n'
+                'Rates at a Quick Glance\nEffective from\n1st October 2026')
+        self.assertEqual(versions.document_title(text), 'Rates at a Quick Glance')
+
+    def test_notice_only_page_has_no_title(self) -> None:
+        """Acceptance c: a notice-only page remains honestly untitled."""
+        self.assertIsNone(versions.document_title(
+            'MAGNIFYING GLASS IS AVAILABLE FOR THE USE OF CUSTOMER'))
+        self.assertIsNone(versions.document_title(
+            'MAGNIFYING GLASS IS AVAILABLE FOR THE USE OF CUSTOMER\nON REQUEST.'))
+        self.assertIsNone(versions.document_title(
+            'MAGNIFYING GLASS IS AVAILABLE FOR THE USE OF CUSTOMER\n'
+            'ON REQUEST.\nPLEASE CONTACT BRANCH MANAGER IN\nCASE OF REQUIREMENT'))
+
+    def test_rejected_words_are_case_insensitive_whole_words(self) -> None:
+        """Reject every requested statement marker without matching substrings."""
+        for word in ('IS', 'ARE', 'WAS', 'WERE', 'WILL', 'SHALL', 'MAY', 'CAN',
+                     'HAS', 'HAVE', 'PLEASE', 'AVAILABLE', 'KINDLY', 'NOTE THAT'):
+            with self.subTest(word=word):
+                self.assertIsNone(versions.document_title(f'TEST_PRODUCT {word.lower()} TEST_CONTENT'))
+        title = 'TEST_PRODUCT ISLAND CANOPY SHAREHOLDER'
+        self.assertEqual(versions.document_title(title), title)
+
+    def test_document_type_wins_over_earlier_substantive_line(self) -> None:
+        """Prefer every requested document type, including meaningful annexures."""
+        for word in ('Schedule', 'Charges', 'Rates', 'Tariff', 'Policy', 'Charter',
+                     'Terms', 'Notice', 'Guidelines', 'Agreement', 'Declaration',
+                     'Annexure', 'Loan', 'Account', 'Deposit', 'Card'):
+            with self.subTest(word=word):
+                title = f'{word} TEST_PRODUCT'
+                self.assertEqual(versions.document_title(f'TEST_SUBSTANTIVE_HEADING\n{title}'), title)
+        self.assertEqual(versions.document_title('TEST_FIRST_HEADING\nTEST_SECOND_HEADING'), 'TEST_FIRST_HEADING')
+        self.assertEqual(versions.document_title('\n'.join(['TEST_FIRST_HEADING'] * 12 + ['Rates TEST_PRODUCT'])), 'TEST_FIRST_HEADING')
+
+    def test_notice_only_documents_do_not_form_family(self) -> None:
+        """Acceptance d regression: extraction clears stale notice-line titles."""
+        conn = ledger.connect(':memory:')
+        try:
+            notice = 'MAGNIFYING GLASS IS AVAILABLE FOR THE USE OF CUSTOMER'
+            for name in ('TEST_ONE', 'TEST_TWO'):
+                url = f'https://example.test/{name}'
+                doc = ledger.upsert_document(conn, url, 'html', 'sitemap', title=notice, http_status=200)
+                extract_html(doc, f'<p>{notice}</p>'.encode(), url, conn=conn)
+            self.assertEqual(conn.execute('SELECT COUNT(*) FROM documents WHERE title IS NOT NULL').fetchone()[0], 0)
+            self.assertEqual(versions.report(conn)['live_families_2_plus'], 0)
+        finally:
+            conn.close()
+
     def test_generic_and_unicode_family_keys(self) -> None:
         """Generic fragments and stripped language markers cannot merge products."""
         self.assertIsNone(versions.version_key('SCHEDULE OF'))

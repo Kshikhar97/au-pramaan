@@ -34,7 +34,7 @@ from datetime import date
 # Masthead boilerplate that appears above the real title.
 _BOILERPLATE = re.compile(
     r"^(name of the bank|au small finance bank limited|au small finance bank|"
-    r"small finance bank|au bank|bank|annexure|page \d+|cin[: ]|regd\.? office)",
+    r"small finance bank|au bank|bank|page \d+|cin[: ]|regd\.? office)",
     re.I)
 
 # Lines that are the date itself, or the phrase introducing it.
@@ -45,6 +45,15 @@ _DATEISH = re.compile(
 
 _MIN_TITLE = 8
 _MAX_TITLE = 90
+
+_SENTENCE_LIKE = re.compile(
+    r"\b(?:is|are|was|were|will|shall|may|can|has|have|please|available|kindly|note\s+that)\b",
+    re.I,
+)
+_DOCUMENT_TYPE = re.compile(
+    r"\b(?:schedule|charges|rates|tariff|policy|charter|terms|notice|guidelines|"
+    r"agreement|declaration|annexure|loan|account|deposit|card)\b", re.I,
+)
 
 # These printed headings identify a document type, not one version family.
 # The cached corpus uses them across unrelated accounts and loan products.
@@ -62,13 +71,20 @@ _BANK_MASTHEAD_PREFIXES = (
 def document_title(text: str, *, scan_lines: int = 12) -> str | None:
     """The document's own title, read off the top of page one.
 
-    Deliberately conservative: a wrong title merges two unrelated documents
-    into one version family, and arbitration would then declare one of them
-    superseded by the other. Returning None is safe; guessing is not.
+    Reject sentence-like customer notices. Prefer the first eligible line with
+    a document-type word among the first scan_lines nonempty lines, falling
+    back to the first eligible substantive line only when none match. Once a
+    notice sentence starts, its wrapped body is not a substantive fallback;
+    a later explicit document-type heading can still identify the document.
     """
     lines = [l.strip() for l in text.splitlines() if l.strip()]
+    fallback = None
+    notice_body = False
     for line in lines[:scan_lines]:
         collapsed = " ".join(line.split())
+        if _SENTENCE_LIKE.search(collapsed):
+            notice_body = True
+            continue
         if len(collapsed) < _MIN_TITLE or len(collapsed) > _MAX_TITLE:
             continue
         if _BOILERPLATE.match(collapsed) or _DATEISH.match(collapsed):
@@ -76,8 +92,11 @@ def document_title(text: str, *, scan_lines: int = 12) -> str | None:
         # A row of column headers is not a title.
         if collapsed.count("  ") > 2:
             continue
-        return collapsed
-    return None
+        if _DOCUMENT_TYPE.search(collapsed):
+            return collapsed
+        if fallback is None and not notice_body:
+            fallback = collapsed
+    return fallback
 
 
 def version_key(title: str | None) -> str | None:
