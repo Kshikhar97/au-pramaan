@@ -171,6 +171,16 @@ def upsert_document(conn, url, kind, discovered_via, **kw) -> int:
     return cur.lastrowid
 
 
+def record_title(conn: sqlite3.Connection, document_id: int, title: str | None) -> bool:
+    """Set only an existing document's title, including an unknown title as NULL.
+
+    Never inserts a document or changes discovery, date or fetch evidence.
+    The caller owns transaction control.
+    """
+    cur = conn.execute("UPDATE documents SET title = ? WHERE id = ?", (title, document_id))
+    return cur.rowcount == 1
+
+
 def record_effective_date(
     conn: sqlite3.Connection, document_id: int,
     effective_date: str | None, effective_date_raw: str | None,
