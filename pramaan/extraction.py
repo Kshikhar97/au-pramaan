@@ -5,7 +5,7 @@ import json
 import re
 import sqlite3
 
-from . import effective_date, ledger
+from . import effective_date, ledger, versions
 
 
 @dataclass
@@ -73,10 +73,22 @@ def record_date(conn: sqlite3.Connection, document_id: int, first_page: str,
     return guess
 
 
+def record_title(conn: sqlite3.Connection, document_id: int, first_page: str) -> str | None:
+    """Read the printed title and retain the reason when no title is found."""
+    title = versions.document_title(first_page)
+    if not ledger.record_title(conn, document_id, title):
+        raise ValueError(f"Unknown document ID: {document_id}")
+    conn.execute("CREATE TABLE IF NOT EXISTS title_notes (document_id INTEGER PRIMARY KEY REFERENCES documents(id) ON DELETE CASCADE, reason TEXT NOT NULL)")
+    reason = 'First eligible printed line in the first 12 nonempty lines' if title else 'No eligible printed title in the first 12 nonempty lines'
+    conn.execute('INSERT OR REPLACE INTO title_notes VALUES (?,?)', (document_id, reason))
+    return title
+
+
 def record_metadata(conn: sqlite3.Connection, document_id: int, first_page: str,
                     confidence: float, note: str | None = None, *, url: str) -> None:
-    """Store date evidence and independent text/table extraction confidence."""
+    """Store printed title, date evidence and text/table extraction confidence."""
     record_date(conn, document_id, first_page, url)
+    record_title(conn, document_id, first_page)
     conn.execute("UPDATE documents SET extraction_confidence=? WHERE id=?",
                  (confidence, document_id))
     conn.execute("UPDATE extraction_notes SET note=? WHERE document_id=?", (note, document_id))

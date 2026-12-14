@@ -18,6 +18,13 @@ So the version key comes from the document's own text, not its address.
 from __future__ import annotations
 
 import re
+import argparse
+import json
+import logging
+from pathlib import Path
+import sqlite3
+import sys
+import unicodedata
 from collections import defaultdict
 
 from . import ledger
@@ -38,6 +45,18 @@ _DATEISH = re.compile(
 
 _MIN_TITLE = 8
 _MAX_TITLE = 90
+
+# These printed headings identify a document type, not one version family.
+# The cached corpus uses them across unrelated accounts and loan products.
+_GENERIC_TITLES = {'attention', 'schedule', 'schedule of', 'schedule of charges',
+                   'service fee reckoner'}
+
+# Bank mastheads observed across unrelated cached notices. Whitespace in these
+# text layers is irregular, so compare compact forms without translating titles.
+_BANK_MASTHEAD_PREFIXES = (
+    'एयूस्मॉल', 'এইউস্মল', 'ಎಯುಸ್ಮಾ', 'ଏୟୁସ୍ମଲ',
+    'એયુસ્મોલ', 'ఏయూస్మా', 'ਏਯੂਸਮਾਲ', 'സ്മോൾഫിനോൻസ',
+)
 
 
 def document_title(text: str, *, scan_lines: int = 12) -> str | None:
@@ -62,39 +81,51 @@ def document_title(text: str, *, scan_lines: int = 12) -> str | None:
 
 
 def version_key(title: str | None) -> str | None:
-    """Normalise a title so spelling and punctuation differences collapse."""
+    """Normalise a printed title without merging generic or non-Latin headings."""
     if not title:
         return None
-    k = title.lower()
-    k = re.sub(r"[^a-z0-9 ]+", " ", k)
+    k = unicodedata.normalize('NFKC', title).casefold()
+    k = ''.join(char if unicodedata.category(char)[0] in {'L', 'N', 'M'} else ' ' for char in k)
+    k = ' '.join(k.split())
+    compact = k.replace(' ', '')
+    if (compact in {value.replace(' ', '') for value in _GENERIC_TITLES}
+            or compact.startswith(_BANK_MASTHEAD_PREFIXES)
+            or re.match(r'^(corporate office|version|संस्करण)\b', k)
+            or '\ufffd' in title
+            or not any(char.isalpha() for char in k)):
+        return None
     k = re.sub(r"\b(the|a|an|of|at|for|and|in|to)\b", " ", k)
     k = re.sub(r"\s+", " ", k).strip()
     return k or None
 
 
-def _as_candidate(row) -> Candidate:
+def _as_candidate(row: sqlite3.Row) -> Candidate:
     d = None
     if row["effective_date"]:
         try:
             d = date.fromisoformat(row["effective_date"])
-        except ValueError:
-            d = None
+        except ValueError as exc:
+            raise ValueError(f"Invalid ledger effective date for {row['url']}: {row['effective_date']!r}") from exc
     return Candidate(
         document_id=row["id"],
         url=row["url"],
         effective_date=d,
-        date_confidence=row["date_confidence"] if "date_confidence" in row.keys() else 0.0,
-        path_class=row["path_class"] or "current",
-        discovered_via=row["discovered_via"] or "link",
+        date_confidence=row["date_confidence"] if row["date_confidence"] is not None else 0.0,
+        path_class=row["path_class"],
+        discovered_via=row["discovered_via"],
         extraction_confidence=row["extraction_confidence"] or 0.0,
     )
 
 
-def families(conn, *, min_members: int = 2) -> dict[str, list]:
+def families(conn: sqlite3.Connection, *, min_members: int = 2) -> dict[str, list[sqlite3.Row]]:
     """Cluster documents by their printed title. Only families with versions."""
-    rows = conn.execute(
-        "SELECT * FROM documents WHERE title IS NOT NULL AND title != ''"
-    ).fetchall()
+    columns = {row[1] for row in conn.execute('PRAGMA table_info(extraction_notes)')}
+    if 'date_confidence' in columns:
+        query = "SELECT d.*, n.date_confidence FROM documents d LEFT JOIN extraction_notes n ON n.document_id=d.id"
+    else:
+        # Missing evidence is explicitly unknown, never a printed-date claim.
+        query = "SELECT d.*, NULL AS date_confidence FROM documents d"
+    rows = conn.execute(query + " WHERE d.title IS NOT NULL AND d.title != '' ORDER BY d.url").fetchall()
 
     groups: dict[str, list] = defaultdict(list)
     for r in rows:
@@ -105,7 +136,7 @@ def families(conn, *, min_members: int = 2) -> dict[str, list]:
     return {k: v for k, v in groups.items() if len(v) >= min_members}
 
 
-def detect(conn, *, write: bool = True) -> list[dict]:
+def detect(conn: sqlite3.Connection, *, write: bool = True) -> list[dict]:
     """Find version families where more than one member is live, and record them.
 
     A family is only interesting if its members disagree about currency: two
@@ -127,16 +158,18 @@ def detect(conn, *, write: bool = True) -> list[dict]:
         if dated[0].effective_date == dated[-1].effective_date:
             continue
 
-        superseded = [c for c in dated[1:]]
+        superseded = [c for c in dated if c.effective_date < dated[0].effective_date]
         entry = {
             "version_key": key,
             "title": live[0]["title"],
             "current_url": ruling.winner.url,
             "current_date": ruling.winner.effective_date.isoformat()
             if ruling.winner.effective_date else None,
+            "current_date_confidence": ruling.winner.date_confidence,
             "superseded": [
                 {"url": c.url,
                  "date": c.effective_date.isoformat() if c.effective_date else None,
+                 "date_confidence": c.date_confidence,
                  "path_class": c.path_class}
                 for c in superseded
             ],
@@ -163,3 +196,103 @@ def detect(conn, *, write: bool = True) -> list[dict]:
     if write:
         conn.commit()
     return found
+
+
+def backfill_titles(conn: sqlite3.Connection) -> dict:
+    """Read cached first pages and update titles only; never fetch or rechunk.
+
+    Unreadable or untitled documents retain NULL with an explicit reason. Dates,
+    fetch provenance, extraction confidence and chunks are left untouched.
+    """
+    import pdfplumber
+    from .extraction import record_title
+    from .extract_html import first_page_text
+
+    logging.getLogger('pdfminer').setLevel(logging.ERROR)
+    rows = conn.execute("SELECT id,url,kind,raw_path FROM documents WHERE raw_path IS NOT NULL AND http_status BETWEEN 200 AND 299 AND fetch_error IS NULL ORDER BY url").fetchall()
+    titled = 0
+    failures = []
+    for index, row in enumerate(rows, 1):
+        try:
+            if row['kind'] == 'pdf':
+                with pdfplumber.open(row['raw_path'], pages=[1]) as pdf:
+                    if not pdf.pages:
+                        raise ValueError('PDF has no first page')
+                    extracted = pdf.pages[0].extract_text(layout=True)
+                    text = extracted if extracted is not None else ''
+            else:
+                text = first_page_text(Path(row['raw_path']).read_bytes(), row['url'])
+            with conn:
+                title = record_title(conn, row['id'], text)
+            titled += int(title is not None)
+        except Exception as exc:
+            reason = f'{type(exc).__name__}: {exc}'
+            failures.append({'url': row['url'], 'error': reason})
+            with conn:
+                record_title(conn, row['id'], '')
+                conn.execute('UPDATE title_notes SET reason=? WHERE document_id=?', (reason, row['id']))
+            print(f"Title backfill failed: {row['url']}: {reason}", file=sys.stderr, flush=True)
+        if index % 50 == 0 or index == len(rows):
+            print(f'Titles processed: {index}/{len(rows)}', file=sys.stderr, flush=True)
+    return {'processed': len(rows), 'titled': titled, 'untitled': len(rows) - titled,
+            'failures': failures}
+
+
+def report(conn: sqlite3.Connection, *, write: bool = True) -> dict:
+    """Report live families and strictly older dated copies, including path counts.
+
+    Live means the ledger's last HTTP status is 200, without another network
+    check. Undated members cannot be labelled superseded. Date ranges cover
+    known dates only; all-undated families have a NULL date range.
+    """
+    live_groups = {
+        key: live for key, rows in families(conn).items()
+        if len(live := [row for row in rows if row['http_status'] == 200]) >= 2
+    }
+    detections = detect(conn, write=write)
+    superseded = [member for detection in detections for member in detection['superseded']]
+    largest = []
+    for key, rows in sorted(live_groups.items(), key=lambda item: (-len(item[1]), item[0]))[:10]:
+        dates = [row['effective_date'] for row in rows if row['effective_date'] is not None]
+        largest.append({'version_key': key, 'title': rows[0]['title'],
+                        'member_count': len(rows), 'dated_members': len(dates),
+                        'date_min': min(dates) if dates else None,
+                        'date_max': max(dates) if dates else None})
+    return {
+        'live_definition': 'Last recorded HTTP status is 200; no network recheck',
+        'live_families_2_plus': len(live_groups),
+        'families_with_live_superseded_different_dates': len(detections),
+        'live_superseded_versions': len(superseded),
+        'live_superseded_on_current_path': sum(member['path_class'] == 'current' for member in superseded),
+        'families_with_superseded_on_current_path': sum(bool(entry['live_superseded_on_current_path']) for entry in detections),
+        'live_documents_with_unusable_family_title': sum(
+            version_key(row['title']) is None
+            for row in conn.execute("SELECT title FROM documents WHERE http_status=200 AND title IS NOT NULL")
+        ),
+        'largest_families': largest,
+        'detections': detections,
+    }
+
+
+def main() -> None:
+    """Run cached title backfill and/or print the full version-family report."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--report', action='store_true', help='Detect live versions and print a JSON report')
+    parser.add_argument('--backfill-titles', action='store_true', help='Populate titles from cached first pages without fetching')
+    args = parser.parse_args()
+    if not (args.report or args.backfill_titles):
+        parser.error('Choose --report and/or --backfill-titles')
+    conn = ledger.connect()
+    try:
+        result = {}
+        if args.backfill_titles:
+            result['title_backfill'] = backfill_titles(conn)
+        if args.report:
+            result.update(report(conn))
+        print(json.dumps(result, indent=2))
+    finally:
+        conn.close()
+
+
+if __name__ == '__main__':
+    main()

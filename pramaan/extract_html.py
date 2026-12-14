@@ -22,6 +22,17 @@ def extract(document_id: int, html: bytes, url: str, *,
                 return extract(document_id, html, url, conn=connection)
         finally:
             connection.close()
+    chunks, text = _parse(html, url)
+    record_metadata(conn, document_id, text, 1.0, url=url)
+    return chunks
+
+
+def first_page_text(html: bytes, url: str) -> str:
+    """Return the same cleaned logical-page text used by HTML extraction."""
+    return _parse(html, url)[1]
+
+
+def _parse(html: bytes, url: str) -> tuple[list[Chunk], str]:
     tree = LexborHTMLParser(html)
     for node in tree.css('script,style,nav,footer,header,[role="navigation"],[id*="cookie"],[class*="cookie"],[id*="Cookie"],[class*="Cookie"]'):
         node.decompose()
@@ -73,5 +84,4 @@ def extract(document_id: int, html: bytes, url: str, *,
         offset += len(text) + 2
 
     walk(root)
-    record_metadata(conn, document_id, '\n\n'.join(first_page), 1.0, url=url)
-    return pack_chunks(chunks)
+    return pack_chunks(chunks), '\n\n'.join(first_page)
