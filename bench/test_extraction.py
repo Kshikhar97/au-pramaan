@@ -47,6 +47,28 @@ class ExtractionChecks(unittest.TestCase):
         self.assertIsNone(row['effective_date'])
         self.assertIn('no OCR', self.conn.execute('SELECT note FROM extraction_notes').fetchone()[0])
 
+    def test_filename_date_fallback_and_printed_precedence(self) -> None:
+        """Both extractors retain weak filename evidence; printed dates win."""
+        url = 'https://example.test/TEST_PRODUCT-Dec2025.pdf'
+        html_extract(self.doc, b'<p>TEST_PRODUCT undated content.</p>', url, conn=self.conn)
+        row = self.conn.execute('SELECT effective_date,extraction_confidence FROM documents').fetchone()
+        self.assertEqual(row['effective_date'], '2025-12-01')
+        self.assertEqual(row['extraction_confidence'], 1.0)
+        self.assertEqual(self.conn.execute('SELECT date_confidence FROM extraction_notes').fetchone()[0], 0.45)
+        page = MagicMock()
+        page.extract_text.return_value = 'TEST_PRODUCT undated content.'
+        page.extract_words.return_value = []
+        page.find_tables.return_value = []
+        document = MagicMock()
+        document.__enter__.return_value.pages = [page]
+        with patch('pramaan.extract_pdf.pdfplumber.open', return_value=document):
+            pdf_extract(self.doc, b'TEST_PDF', url, conn=self.conn)
+        self.assertEqual(self.conn.execute('SELECT effective_date FROM documents').fetchone()[0], '2025-12-01')
+        self.assertEqual(self.conn.execute('SELECT date_confidence FROM extraction_notes').fetchone()[0], 0.45)
+        html_extract(self.doc, b'<p>Effective from 1st October 2026</p>', url, conn=self.conn)
+        self.assertEqual(self.conn.execute('SELECT effective_date FROM documents').fetchone()[0], '2026-10-01')
+        self.assertEqual(self.conn.execute('SELECT date_confidence FROM extraction_notes').fetchone()[0], 0.95)
+
     def test_ragged_table_keeps_coordinates(self) -> None:
         """Missing cells lower confidence, with geometry retained in the ledger."""
         page = MagicMock()

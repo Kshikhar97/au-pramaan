@@ -27,6 +27,11 @@ MONTHS["sept"] = 9
 # "1st October 2026", "12th January, 2026", "10 June 2026"
 _DMY_WORD = re.compile(
     r"\b(\d{1,2})\s*(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})\b")
+# "effective from 1st December 21" -- AU writes two-digit years in older notices.
+# Only accepted directly after an effective-date phrase, never on a bare date,
+# because "21" is otherwise indistinguishable from a day or a quantity.
+_DMY_SHORT = re.compile(
+    r"\b(\d{1,2})\s*(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\.?,?\s+'?(\d{2})\b(?!\d)")
 # "October 1, 2026"
 _MDY_WORD = re.compile(
     r"\b([A-Za-z]{3,9})\.?\s+(\d{1,2})\s*(?:st|nd|rd|th)?,?\s+(\d{4})\b")
@@ -68,6 +73,55 @@ def _build(day: int, month: int, year: int) -> date | None:
         return date(year, month, day)
     except ValueError:
         return None
+
+
+def _parse_short_year(line: str) -> list[tuple[date, str]]:
+    """Two-digit years, only ever used behind an explicit effective-date phrase."""
+    out: list[tuple[date, str]] = []
+    for m in _DMY_SHORT.finditer(line):
+        mon = MONTHS.get(m.group(2).lower().rstrip("."))
+        if not mon:
+            continue
+        yy = int(m.group(3))
+        d = _build(int(m.group(1)), mon, 2000 + yy)
+        if d:
+            out.append((d, m.group(0)))
+    return out
+
+
+def from_filename(url: str) -> DateGuess:
+    """Many AU documents carry their date in the filename, not the body.
+
+    `home-loan-soc-june24.pdf`, `soc-01102026.pdf`, `charges_Dec-2025.pdf`.
+    This is a weaker signal than a printed effective date -- a filename can
+    record when a file was uploaded rather than when its contents take effect --
+    so it is capped below a printed date and never overrides one. But for the
+    Schedule of Charges documents, which routinely print no date at all, it is
+    the only thing distinguishing one version from another.
+    """
+    name = url.rsplit("/", 1)[-1]
+    stem = re.sub(r"\.(pdf|html?)$", "", name, flags=re.I)
+
+    # month-name forms: june24, Dec-2025, oct_2026
+    m = re.search(r"([A-Za-z]{3,9})[\-_ ]?'?(\d{2}|\d{4})(?!\d)", stem)
+    if m:
+        mon = MONTHS.get(m.group(1).lower())
+        if mon:
+            y = int(m.group(2))
+            year = y if y > 100 else 2000 + y
+            if 2015 <= year <= date.today().year + 1:
+                d = _build(1, mon, year)
+                if d:
+                    return DateGuess(d, m.group(0), 0.45, "month and year in filename")
+
+    # all-numeric forms: 01102026, 12-12-2025
+    m = re.search(r"(?<!\d)(\d{2})[\-_]?(\d{2})[\-_]?(\d{4})(?!\d)", stem)
+    if m:
+        d = _build(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+        if d and EARLIEST <= d <= date.today() + timedelta(days=400):
+            return DateGuess(d, m.group(0), 0.45, "date in filename")
+
+    return DateGuess(None, None, 0.0, "no date in filename")
 
 
 def _parse_candidates(line: str) -> list[tuple[date, str]]:
@@ -132,6 +186,8 @@ def find(text: str, *, today: date | None = None) -> DateGuess:
         # "Effective from" often sits on its own line above the date, which is
         # how all three Rates at a Quick Glance sheets are laid out.
         if triggered and not candidates:
+            candidates = _parse_short_year(line)
+        if triggered and not candidates:
             for nxt in non_empty[position + 1: position + 3]:
                 if _CITATION.search(nxt[1]):
                     continue
@@ -175,6 +231,22 @@ def find(text: str, *, today: date | None = None) -> DateGuess:
                          f"rejected: {reason}, too weak")
 
     return DateGuess(value, raw, round(min(score, 1.0), 2), reason)
+
+
+def best(text: str, url: str | None = None, *, today: date | None = None) -> DateGuess:
+    """The printed date if there is one, otherwise the filename's, otherwise none.
+
+    A printed effective date always wins: it states when the content applies,
+    while a filename only hints at it.
+    """
+    printed = find(text, today=today)
+    if printed.value is not None:
+        return printed
+    if url:
+        guessed = from_filename(url)
+        if guessed.value is not None:
+            return guessed
+    return printed
 
 
 def find_in_pdf(path: str, *, pages: int = 2) -> DateGuess:

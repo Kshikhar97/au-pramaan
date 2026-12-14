@@ -53,19 +53,33 @@ def split_paragraph(text: str, limit: int = 900) -> list[str]:
     return parts
 
 
-def record_metadata(conn: sqlite3.Connection, document_id: int, first_page: str,
-                    confidence: float, note: str | None = None) -> None:
-    """Store first-page date findings, confidence and explicit rejection reasons."""
-    guess = effective_date.find(first_page)
+def record_date(conn: sqlite3.Connection, document_id: int, first_page: str,
+                url: str) -> effective_date.DateGuess:
+    """Store the printed or filename date and its separate date confidence.
+
+    Preserve extraction notes and text/table confidence during date-only reruns.
+    """
+    guess = effective_date.best(first_page, url)
     if not ledger.record_effective_date(conn, document_id,
                                         guess.value.isoformat() if guess.value else None,
                                         guess.raw):
         raise ValueError(f"Unknown document ID: {document_id}")
+    conn.execute("CREATE TABLE IF NOT EXISTS extraction_notes (document_id INTEGER PRIMARY KEY REFERENCES documents(id) ON DELETE CASCADE, date_reason TEXT NOT NULL, note TEXT)")
+    columns = {row[1] for row in conn.execute('PRAGMA table_info(extraction_notes)')}
+    if 'date_confidence' not in columns:
+        conn.execute('ALTER TABLE extraction_notes ADD COLUMN date_confidence REAL')
+    conn.execute("INSERT INTO extraction_notes (document_id,date_reason,date_confidence) VALUES (?,?,?) ON CONFLICT(document_id) DO UPDATE SET date_reason=excluded.date_reason,date_confidence=excluded.date_confidence",
+                 (document_id, guess.reason, guess.confidence))
+    return guess
+
+
+def record_metadata(conn: sqlite3.Connection, document_id: int, first_page: str,
+                    confidence: float, note: str | None = None, *, url: str) -> None:
+    """Store date evidence and independent text/table extraction confidence."""
+    record_date(conn, document_id, first_page, url)
     conn.execute("UPDATE documents SET extraction_confidence=? WHERE id=?",
                  (confidence, document_id))
-    conn.execute("CREATE TABLE IF NOT EXISTS extraction_notes (document_id INTEGER PRIMARY KEY REFERENCES documents(id) ON DELETE CASCADE, date_reason TEXT NOT NULL, note TEXT)")
-    conn.execute("INSERT OR REPLACE INTO extraction_notes VALUES (?, ?, ?)",
-                 (document_id, guess.reason, note))
+    conn.execute("UPDATE extraction_notes SET note=? WHERE document_id=?", (note, document_id))
 
 
 def insert_chunks(conn: sqlite3.Connection, document_id: int, chunks: list[Chunk]) -> None:

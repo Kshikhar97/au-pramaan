@@ -89,5 +89,5 @@ def extract(document_id: int, pdf: bytes, url: str, *,
     scanned = page_count > 1 and total_text < 200
     confidence = 0.0 if scanned or total_text == 0 else min(table_scores) if table_scores else 1.0
     note = 'Multi-page PDF under 200 extracted characters; likely scanned; no OCR performed' if scanned else 'No extractable text' if total_text == 0 else 'Ragged tables detected' if confidence < 1 else None
-    record_metadata(conn, document_id, first_page, confidence, note)
+    record_metadata(conn, document_id, first_page, confidence, note, url=url)
     return pack_chunks(chunks)

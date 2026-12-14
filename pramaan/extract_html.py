@@ -73,5 +73,5 @@ def extract(document_id: int, html: bytes, url: str, *,
         offset += len(text) + 2
 
     walk(root)
-    record_metadata(conn, document_id, '\n\n'.join(first_page), 1.0)
+    record_metadata(conn, document_id, '\n\n'.join(first_page), 1.0, url=url)
     return pack_chunks(chunks)
