@@ -1,0 +1,18 @@
+- id: debit-replacement
+  language: en-IN
+  question: what does it cost to replace my debit card
+- id: savings-balance
+  language: en-IN
+  question: minimum balance for savings account
+- id: typo-replacement
+  language: en-IN
+  question: replac my debt card
+- id: out-of-corpus
+  language: en-IN
+  question: what is the capital of France
+- id: hindi-input
+  language: hi-IN
+  question: डेबिट कार्ड बदलने का शुल्क क्या है?
+- id: hinglish-input
+  language: hinglish
+  question: debit card replacement ka charge kya hai
