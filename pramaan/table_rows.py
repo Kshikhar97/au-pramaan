@@ -46,10 +46,12 @@ def records(rows: list[list[str | None]], inherited: str | None = None) -> list[
             continue
         if item.is_section_row:
             continue
-        filled=[c for c in row if c]
+        positions=[i for i,c in enumerate(row) if c]
+        filled=[row[i] for i in positions]
         if not filled: continue
         if item.label in filled and filled.index(item.label)>0:
-            filled=filled[filled.index(item.label):]
+            start=filled.index(item.label)
+            filled=filled[start:];positions=positions[start:]
         label=filled[0] if len(filled)>1 else None
         columns=[c for c in header if c]
         # pdfplumber merged cells often shift the physical columns; align the
@@ -59,7 +61,7 @@ def records(rows: list[list[str | None]], inherited: str | None = None) -> list[
         for j,value in enumerate(filled[1:],1):
             column=columns[j] if logical else None
             if column is None and header:
-                position=next((i for i,c in enumerate(row) if c==value),-1)
+                position=positions[j]
                 column=header[position] if 0<=position<len(header) and header[position] else None
             values.append({'column':column,'value':value})
         known=[v['column'] for v in values if v['column']]

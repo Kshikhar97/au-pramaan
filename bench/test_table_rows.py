@@ -21,6 +21,12 @@ class RowChecks(unittest.TestCase):
         self.assertIsNone(result[0]['section'])
         self.assertTrue(result[0]['reason'])
 
+    def test_repeated_values_keep_their_own_columns(self) -> None:
+        """Repeated cell contents cannot be assigned to the first matching column."""
+        result=records([['S.No.','Name','Location','Status','RTO Status'],
+                        ['1','TEST_PERSON','TEST_LOCATION','TEST_ACTIVE','TEST_ACTIVE']])
+        self.assertEqual([cell['column'] for cell in result[0]['cells']],['Location','Status','RTO Status'])
+
     def test_section_and_continuation(self) -> None:
         """An in-table marker governs rows; wrapped cell text is kept."""
         rows=markdown_rows('| TEST_SECTION | |\n| --- | --- |\n| TEST_LABEL | TEST_FIRST\nTEST_LAST |')
