@@ -3,6 +3,7 @@
 Section B composition and verification are intentionally not implemented here.
 """
 from contextlib import asynccontextmanager
+from collections.abc import AsyncIterator,Callable
 from dataclasses import asdict
 from datetime import date
 import asyncio
@@ -119,10 +120,10 @@ def conflict_queue() -> dict:
         conn.close()
 
 
-def create_app(engine_factory=EvidenceEngine) -> FastAPI:
+def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> FastAPI:
     """Create the API; dependency injection keeps tests independent of model loading."""
     @asynccontextmanager
-    async def lifespan(app):
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.engine=await asyncio.to_thread(engine_factory)
         app.state.startup_loads=1
         app.state.started=time.monotonic()

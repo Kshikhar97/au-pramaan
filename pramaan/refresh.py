@@ -1,5 +1,6 @@
 """Non-overlapping 24-hour corpus refresh with actual fetch/change evidence."""
 import asyncio
+from collections.abc import Awaitable,Callable
 from datetime import datetime,timedelta,timezone
 import json
 
@@ -22,6 +23,7 @@ class RefreshFailure(RuntimeError):
     """A failed job that retains counts already measured before the failure."""
 
     def __init__(self,message: str,counts: dict) -> None:
+        """Attach observed counts to the failure rather than replacing them with zero."""
         super().__init__(message)
         self.counts=counts
 
@@ -94,7 +96,7 @@ def refresh_corpus(job_id: int) -> dict:
 class RefreshService:
     """Schedule real refreshes without overlapping jobs or blocking HTTP handlers."""
 
-    def __init__(self,on_ready,*,worker=refresh_corpus,interval: float = 86400,enabled: bool = True) -> None:
+    def __init__(self,on_ready: Callable[[],Awaitable[None]],*,worker: Callable[[int],dict] = refresh_corpus,interval: float = 86400,enabled: bool = True) -> None:
         """Use an injectable worker/interval for tests; production defaults to 24h."""
         if not 0<interval<=86400: raise ValueError('Refresh interval must be within 24 hours')
         self.on_ready=on_ready;self.worker=worker;self.interval=interval;self.enabled=enabled
