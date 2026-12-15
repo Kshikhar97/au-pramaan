@@ -5,6 +5,7 @@ import sqlite3
 from selectolax.lexbor import LexborHTMLParser
 
 from . import ledger
+from .table_rows import records
 from .extraction import Chunk, insert_chunks, markdown_table, pack_chunks, record_metadata, split_paragraph
 
 
@@ -58,7 +59,11 @@ def _parse(html: bytes, url: str) -> tuple[list[Chunk], str]:
             return
         if tag == 'table':
             rows = [[cell.text(separator=' ', strip=True) for cell in row.css('th,td')] for row in node.css('tr')]
-            text = markdown_table(rows)
+            for record in records(rows):
+                chunks.append(Chunk(record['section'],len(chunks),record['text'],offset,citation=record))
+                first_page.append(record['text'])
+                offset+=len(record['text'])+2
+            return
         elif tag in ('p', 'li', 'blockquote') and not node.css('p,table'):
             text = node.text(separator=' ', strip=True)
         else:

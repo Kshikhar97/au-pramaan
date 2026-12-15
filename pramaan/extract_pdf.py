@@ -8,6 +8,7 @@ import sys
 import pdfplumber
 
 from . import ledger
+from .table_rows import records
 from .extraction import Chunk, insert_chunks, markdown_table, pack_chunks, record_metadata, split_paragraph
 
 
@@ -69,9 +70,17 @@ def extract(document_id: int, pdf: bytes, url: str, *,
                 score = max(0.1, score)
                 table_scores.append(score)
                 table_words = [w for w in words if table.bbox[0] <= w['x0'] <= table.bbox[2] and table.bbox[1] <= w['top'] <= table.bbox[3]]
-                events.append((table.bbox[1], 'table', markdown_table(rows), table_words))
+                for record in records(rows):
+                    box=table.rows[record['row_index']].bbox if isinstance(table.rows,list) and record['row_index']<len(table.rows) else None
+                    record['bbox']=box
+                    record['word_geometry_scope']='row' if box else 'table'
+                    row_words=[w for w in table_words if box[1]<=w['top']<=box[3]] if box else table_words
+                    events.append((table.bbox[1], 'table', record, row_words))
             cursor = 0
             for _, kind, block, block_words in sorted(events, key=lambda event: event[0]):
+                if kind=='table':
+                    chunks.append(Chunk(block['section'],len(chunks),block['text'],None,page_number,block_words,block))
+                    continue
                 heading_style = block_words and (any(w['size'] > typical_size * 1.1 for w in block_words) or all('bold' in w['fontname'].lower() for w in block_words) or block.isupper())
                 if kind == 'line' and heading_style and len(block) <= 100 and not any(c.isdigit() for c in block) and len(block.split()) <= 12:
                     section = block

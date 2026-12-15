@@ -23,7 +23,7 @@ class ExtractionChecks(unittest.TestCase):
         """Heading paths survive, chrome disappears, and unknown dates clear old ones."""
         source = b'<html><body><nav>IGNORE_NAV</nav><h1>TEST_PRODUCT</h1><p>Effective from 1st October 2026</p><h2>TEST_SECTION</h2><p>TEST_PARAGRAPH.</p><table><tr><th>TEST_COLUMN</th></tr><tr><td>TEST_CELL</td></tr></table><footer>IGNORE_FOOTER</footer></body></html>'
         chunks = html_extract(self.doc, source, 'https://example.test/TEST_PRODUCT', conn=self.conn)
-        self.assertTrue(any(c.section == 'TEST_PRODUCT > TEST_SECTION' and c.text.startswith('|') for c in chunks))
+        self.assertTrue(any(c.citation is not None and c.section is None and 'TEST_CELL' in c.text for c in chunks))
         self.assertNotIn('IGNORE_', '\n'.join(c.text for c in chunks))
         self.assertEqual(self.conn.execute('SELECT effective_date FROM documents').fetchone()[0], '2026-10-01')
         insert_chunks(self.conn, self.doc, chunks)

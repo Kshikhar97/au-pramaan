@@ -18,13 +18,14 @@ class Chunk:
     char_start: int | None
     page: int | None = None
     words: list[dict] = field(default_factory=list)
+    citation: dict | None = None
 
 
 def pack_chunks(chunks: list[Chunk], limit: int = 900) -> list[Chunk]:
     """Group neighboring paragraphs without merging tables or crossing sections."""
     packed: list[Chunk] = []
     for chunk in chunks:
-        if (packed and not chunk.text.startswith('|') and not packed[-1].text.startswith('|')
+        if (packed and chunk.citation is None and packed[-1].citation is None and not chunk.text.startswith('|') and not packed[-1].text.startswith('|')
                 and packed[-1].section == chunk.section and packed[-1].page == chunk.page
                 and len(packed[-1].text) + len(chunk.text) + 2 <= limit):
             packed[-1].text += '\n\n' + chunk.text
@@ -97,10 +98,17 @@ def record_metadata(conn: sqlite3.Connection, document_id: int, first_page: str,
 def insert_chunks(conn: sqlite3.Connection, document_id: int, chunks: list[Chunk]) -> None:
     """Replace extracted chunks, preserving page numbers and word coordinates."""
     conn.execute("CREATE TABLE IF NOT EXISTS chunk_layout (chunk_id INTEGER PRIMARY KEY REFERENCES chunks(id) ON DELETE CASCADE, page INTEGER, words_json TEXT NOT NULL)")
+    conn.execute("CREATE TABLE IF NOT EXISTS chunk_citations (chunk_id INTEGER PRIMARY KEY REFERENCES chunks(id) ON DELETE CASCADE, evidence_json TEXT NOT NULL)")
+    # Reuse vectors for exactly unchanged text, even within a changed document.
+    previous={row['text']:row['embedding'] for row in conn.execute('SELECT text,embedding FROM chunks WHERE document_id=?',(document_id,)) if row['embedding'] is not None}
     conn.execute("DELETE FROM chunks WHERE document_id=?", (document_id,))
     for chunk in chunks:
         cur = conn.execute("INSERT INTO chunks (document_id, section, ordinal, text, char_start) VALUES (?, ?, ?, ?, ?)",
                            (document_id, chunk.section, chunk.ordinal, chunk.text, chunk.char_start))
+        if chunk.text in previous:
+            conn.execute('UPDATE chunks SET embedding=? WHERE id=?',(previous[chunk.text],cur.lastrowid))
+        if chunk.citation is not None:
+            conn.execute('INSERT INTO chunk_citations VALUES (?,?)',(cur.lastrowid,json.dumps(chunk.citation)))
         if chunk.page is not None:
             conn.execute("INSERT INTO chunk_layout VALUES (?, ?, ?)",
                          (cur.lastrowid, chunk.page, json.dumps(chunk.words)))

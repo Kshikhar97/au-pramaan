@@ -1,249 +1,211 @@
-# AU Pramaan — build brief for Codex
+# AU Pramaan — full build brief
 
-You are implementing a grounded conversational search assistant for AU Small Finance
-Bank's public website, as a hackathon prototype. Submission is **20 December**.
+Grounded conversational search assistant for AU Small Finance Bank's public
+website. Hackathon prototype. **Submission 20 December.**
 
-Repository: `https://github.com/Kshikhar97/au-pramaan` (public, currently empty).
+Repo: `https://github.com/Kshikhar97/au-pramaan` · currently at `e8dd3ab`
 
-Read this whole brief before writing anything.
-
----
-
-## 1. What the system does
-
-A customer asks a question in natural language. The assistant answers **only** from
-content AU Bank has published on its own website, and every answer carries the source
-page, the section within it, and the **effective date** of the document the fact came
-from. When it cannot ground an answer, it says so rather than guessing.
-
-The project's core finding, already verified against the live site: AU's sitemap lists
-**1,335 URLs and zero PDFs**, and `llms.txt` lists **56 URLs and zero PDFs**. Every fee,
-rate and schedule of charges lives in PDFs reachable only by following links — **732 of
-them**, plus **199 superseded PDFs still live under `/old/` paths**. A crawler that
-trusts the sitemap cannot answer a single question about a fee, and one without date
-arbitration will quote an archived rate sheet with full confidence.
-
-The architecture exists to solve exactly those two problems. Keep that in mind: it is
-why the code looks the way it does.
+This replaces the brief of 13 December entirely. Read all of it before working.
 
 ---
 
-## 2. Hard rules — these are not style preferences
+## 1. What the system is, and why it is shaped this way
 
-1. **No silent defaults.** Never write `except: pass`, never `return ""` on failure,
-   never `if not date: date = today`. If a value cannot be determined, store `NULL` and
-   record why. A fabricated effective date destroys the entire premise of the project.
-2. **No secrets in git.** `.env` is gitignored from the first commit. Never commit an
-   API key, not even a placeholder that looks real. `.env.example` holds key *names*
-   only.
-3. **The model never does arithmetic and never supplies facts.** It composes from
-   retrieved passages. Any number in an answer must appear in the evidence.
-4. **Do not invent AU product names, fees or rates** in code, comments, tests or
-   fixtures. Use values read from the live site or clearly fake ones (`TEST_PRODUCT`).
-5. **Type hints and docstrings** on every public function. A human is going to read
-   this code line by line and must be able to follow it.
-6. **Small commits with clear messages.** One module per commit where possible.
+A customer asks a question in plain language. The assistant answers **only** from
+content AU Bank has published, and every answer carries the source page, the
+section inside it, and the **effective date** of the document the fact came from.
+When it cannot ground an answer it says so.
 
----
+Three findings from the live site drive the entire architecture. They are
+verified, reproducible, and they are why this is not a standard RAG build.
 
-## 3. Repository layout to create
+**1. The fee documents are invisible to the prescribed discovery method.**
+AU's sitemap lists 1,335 URLs and **zero PDFs**. `llms.txt` lists 56 URLs and
+zero PDFs. Every schedule of charges, rate sheet and regulatory notice is a PDF
+reachable only by following links — **732 of them**. A crawler built to the
+brief's Task 1 literally cannot answer a single question about a fee.
 
-```
-au-pramaan/
-  README.md                  # stub for now; written properly on the 20th
-  requirements.txt
-  .gitignore
-  .env.example
-  pramaan/
-    __init__.py
-    ledger.py                # PROVIDED — do not rewrite
-    discover.py              # PROVIDED — do not rewrite
-    ingest.py                # PROVIDED — do not rewrite
-    fetch.py                 # YOU BUILD — spec in §4
-    extract_html.py          # YOU BUILD — spec in §5
-    extract_pdf.py           # YOU BUILD — spec in §6
-    effective_date.py        # do not build; being written separately
-    arbitrate.py             # do not build
-    index.py                 # later
-    retrieve.py              # later
-    compose.py               # later
-    verify.py                # do not build
-    translate.py             # later
-    api.py                   # later
-  web/
-    pramaan-widget.js        # later
-    index.html
-  bench/
-    questions.yaml
-    run.py
-  data/
-    raw/                     # gitignored
-    ledger.db                # gitignored
-```
+**2. Superseded documents stay live on ordinary paths.** Three copies of "Rates
+at a Quick Glance" are live right now:
 
-`ledger.py`, `discover.py` and `ingest.py` are provided as files. Place them in
-`pramaan/` **unchanged**. They are already tested against the live site. Read
-`ledger.py` carefully before building anything else — its schema is the contract every
-other module works against.
-
-### `.gitignore`
-
-```
-.env
-data/raw/
-data/*.db
-__pycache__/
-*.pyc
-.venv/
-venv/
-bench/results/*.tmp
-```
-
-### `requirements.txt`
-
-```
-httpx>=0.27
-selectolax>=0.3.21
-playwright>=1.44
-pdfplumber>=0.11
-rank-bm25>=0.2.2
-sentence-transformers>=3.0
-numpy>=1.26
-fastapi>=0.110
-uvicorn>=0.29
-pyyaml>=6.0
-python-dotenv>=1.0
-```
-
-Note `selectolax` must be imported as `from selectolax.lexbor import LexborHTMLParser`
-— the `selectolax.parser` backend is deprecated and raises on import.
-
-System dependency: `pdftotext` from poppler-utils.
-
----
-
-## 4. `fetch.py` — build this first
-
-**Purpose:** fetch a URL, cache the bytes on disk, and record the result in the ledger.
-
-```python
-def fetch(url: str, *, force: bool = False) -> FetchResult
-```
-
-`FetchResult` is a dataclass: `url, status, content_type, body (bytes|None),
-raw_path (str|None), from_cache (bool), error (str|None)`.
-
-**Behaviour:**
-
-- Cache path is `data/raw/<sha256(url)[:16]><ext>` where ext is `.pdf` or `.html`.
-- If cached and not `force`, return it with `from_cache=True` and do not hit the network.
-- `User-Agent` must be a normal desktop Chrome string. AU's CDN rejects default clients.
-- Follow redirects. Record the **final** URL; if it differs from the requested one,
-  record both — the project needs duplicate and redirect handling (Task 1).
-- Timeout 30s. Retry twice on connection errors and 5xx, with backoff 1s then 3s.
-  Do **not** retry on 4xx.
-- Polite delay: minimum 400 ms between requests to the same host.
-- **Playwright fallback:** if the response is 403, retry once through headless chromium
-  (the pattern is already in `discover.py::fetch_sitemap_via_browser`). AU's sitemap and
-  some pages sit behind a Cloudflare challenge.
-- Write back through `ledger.upsert_document(...)` setting `http_status`,
-  `content_hash` (use `ledger.content_hash`), `fetched_at`, `last_checked`, `raw_path`.
-- On failure, store the status and the error. **Do not raise past the caller and do not
-  return a fake success.**
-
-Also provide:
-
-```python
-def fetch_all(urls: list[str], *, force: bool = False) -> dict[str, FetchResult]
-```
-
-Sequential is fine; concurrency is not worth the complexity at this corpus size. Print
-progress every 25 URLs to stderr.
-
-**Test it** by fetching three URLs: one HTML page, one PDF, and one known 404, and
-asserting the ledger rows look right.
-
----
-
-## 5. `extract_html.py`
-
-**Purpose:** turn a cached HTML page into chunks with real section attribution.
-
-```python
-def extract(document_id: int, html: bytes, url: str) -> list[Chunk]
-```
-
-- Parse with `LexborHTMLParser`.
-- Strip `script`, `style`, `nav`, `footer`, `header`, and cookie banners.
-- Walk the heading hierarchy (`h1`–`h4`) and attribute each block of text to its nearest
-  enclosing heading path, e.g. `"Savings Accounts > Eligibility"`. **This string is what
-  gets cited to the customer, so it matters more than the chunking.**
-- Chunk at roughly 900 characters, splitting on paragraph boundaries, never mid-sentence.
-  Keep `char_start` so a citation can point into the page.
-- Extract HTML `<table>` elements as markdown pipe tables in their own chunk, with the
-  section heading attached. Do not flatten a table into prose — AU's rate tables lose all
-  meaning that way.
-- Return `Chunk` objects ready for `ledger` insertion. Write a matching
-  `insert_chunks(conn, document_id, chunks)`.
-
----
-
-## 6. `extract_pdf.py`
-
-**Purpose:** the same, for PDFs — where all the fee and rate content lives.
-
-**Use `pdfplumber` for everything. Do not use `pdftotext` / poppler** — it is an awkward
-install on Windows and pdfplumber gives us strictly better data.
-
-- Text via `page.extract_text(layout=True)`, which preserves the visual layout.
-- Positions via `page.extract_words()`, which returns `x0`, `x1`, `top` and `bottom` per
-  word. **Keep these.** Section attribution in these documents is positional: a fee row
-  belongs to the product heading above it, and collapsing the layout silently reassigns
-  fees to the wrong product. This has already caused one real error in this project.
-  Word-level coordinates are more reliable for this than any text-only extraction.
-- Tables via `pdfplumber.extract_tables()`, emitted as markdown pipe tables.
-- For each table, record the nearest preceding heading-like line as its section.
-- Set `extraction_confidence` on the document: 1.0 when pdfplumber returns well-formed
-  tables with consistent column counts, lower when rows are ragged. The verifier later
-  uses this to decide how much to trust a parsed value.
-- Some AU PDFs are scanned. If extraction returns under 200 characters for a multi-page
-  PDF, mark the document `extraction_confidence = 0.0` and note it. **Do not OCR** — out
-  of scope, and a wrong OCR'd rate is worse than no rate.
-
-**Worked example to test against.** These three URLs all return 200 today and are three
-versions of the same document. Your extractor must pull the effective date line from
-each, and they must come out different:
-
-| URL | Expected date line |
+| URL | Effective |
 | --- | --- |
-| `/notice-board-language/rates-at-a-quick-glance/English.pdf` | 1st October 2026 |
-| `/content-fragmnets/pdf/service-fees/Rates-at-a-Glance.pdf` | 12th January 2026 |
-| `/content-fragmnets/pdf/service-fees/old/Rates-at-a-Glance.pdf` | 12th December 2025 |
+| `/notice-board-language/rates-at-a-quick-glance/English.pdf` | 1 Oct 2026 |
+| `/content-fragmnets/pdf/service-fees/Rates-at-a-Glance.pdf` | 12 Jan 2026 |
+| `/content-fragmnets/pdf/service-fees/old/Rates-at-a-Glance.pdf` | 12 Dec 2025 |
 
-The date sits on its own line a few lines below "Rates at a Quick Glance", after a line
-reading "Effective from". Note that the second URL is on an ordinary current path and is
-still nearly nine months out of date — so **never infer recency from the URL**.
+Only the third is under `/old/`. The second sits on the path a customer reaches
+from Schedule of Charges and is **nearly nine months stale**. URL position
+cannot rank these. Only the date printed inside can.
+
+**3. The same label means different things in one table.** In these sheets the
+product name is a row *inside* the table, not a heading above it:
+
+```
+"2" | "Credit Cards"  | ""
+""  | "Other Charges" | "Card replacement fee - ₹ 100"
+""  | "Debit Cards"   | ""
+""  | "Other Charges" | "Card replacement fee - ₹ 300 (₹ 0 for ivy ...)"
+```
+
+`Other Charges / Card replacement fee` appears twice, two products, two amounts.
+Attribute by document position and both answers are wrong.
+
+**These three facts are the submission.** Every module exists to handle one of
+them, and any change that makes one of them invisible is a regression however
+clean the code looks.
 
 ---
 
-## 7. Commit and push
+## 2. Hard rules
 
-```
-git init
-git remote add origin https://github.com/Kshikhar97/au-pramaan.git
-git add -A
-git commit -m "Scaffold: ledger, discovery, fetch, extraction"
-git branch -M main
-git push -u origin main
-```
-
-Push to `main` directly for this prototype; branches cost more than they're worth at
-this timeline.
+1. **No silent defaults.** Never `except: pass`, never `return ""` on failure,
+   never `if not date: date = today`. Unknown means NULL, recorded, with a reason.
+2. **No secrets in git.** `.env` is gitignored. `.env.example` holds key names only.
+3. **The model never supplies facts and never does arithmetic.** It composes from
+   retrieved passages. Every number in an answer must appear in the evidence.
+4. **Never invent AU product names, fees or rates** anywhere, including tests and
+   fixtures. Use live values or obviously fake ones (`TEST_PRODUCT`).
+5. **Retrieval never filters by recency.** Superseded documents must stay
+   retrievable; arbitration ranks them afterwards. A retrieval layer that hides
+   old versions empties the conflict queue and destroys finding 2.
+6. Type hints and docstrings on public functions. A human reads this line by line
+   and presents it to a panel.
 
 ---
 
-## 8. What to report back
+## 3. What exists and works
 
-For each module: what you built, anything in the spec that turned out to be wrong or
-ambiguous, and any place you were tempted to add a fallback and didn't. That last one
-matters — those are exactly the places a human needs to review.
+Do not rewrite these without being asked.
+
+| Module | Does |
+| --- | --- |
+| `ledger.py` | SQLite schema and all access. `record_fetch()` updates only, never invents provenance. `crawl_status()` serves the admin view |
+| `discover.py` | Sitemap via headless chromium (Cloudflare), `llms.txt`, link-following from 4 seeds. Fails loudly and exits non-zero on an incomplete crawl |
+| `fetch.py` | Cached fetch, retries, 403 browser fallback, redirect provenance |
+| `extract_html.py` / `extract_pdf.py` / `extraction.py` | pdfplumber only, word coordinates, tables |
+| `effective_date.py` | `find()`, `from_filename()`, `best()`. Rejects statute citations, ambiguous numerics, body dates |
+| `table_sections.py` | `classify()` resolves which product a fee row belongs to |
+| `arbitrate.py` | Ranks candidates: date decides, path only breaks ties. Surfaces conflicts |
+| `versions.py` | Groups documents by printed title, detects live superseded copies |
+
+**Corpus state:** 2,104 documents discovered, 732 PDFs fetched, 109 effective
+dates, 226 documents with no text layer (scanned — we do not OCR), 26 version
+families, 4 live superseded copies.
+
+---
+
+## 4. What the submission must contain
+
+HackerEarth's mail of 14 December, verbatim requirements:
+
+- **Source code** — public GitHub repo. Mandatory.
+- **PowerPoint presentation** covering: problem statement and proposed solution;
+  key features and functionalities; technical architecture and implementation
+  approach; demo screenshots and solution walkthrough; performance metrics,
+  results and overall impact; key innovations and differentiators. Mandatory.
+- **Live demo link** — optional.
+
+Evaluation is two-stage: submissions assessed, then **selected teams present and
+demonstrate live to the panel over Microsoft Teams**. The Finale shortlist comes
+out of those sessions.
+
+### Must Have features from the UC1 brief
+
+| Requirement | Status |
+| --- | --- |
+| Discovery, crawl, index of authorised URLs | done |
+| Re-crawl at least every 24h, detect stale/conflicting content | partly — `content_hash` exists, scheduler does not |
+| Admin backend: trigger refresh, monitor crawl status, failures, last update | not built; `ledger.crawl_status()` is ready |
+| Grounded answers with citations, no hallucination | not built |
+| English, Hindi and **Hinglish** (other languages optional) | not built |
+| **Voice input** (voice responses optional) | not built |
+| Embeddable widget or Web Component, mobile responsive | not built |
+| Documented APIs with versioning | not built |
+| Handle multiple simultaneous users | not built |
+
+### The six scenarios the brief names — these are the spine
+
+1. "Which savings account is suitable for me?"
+2. "What documents are required to open an account?"
+3. "Compare two relevant AU Bank products."
+4. "Where can I find the latest schedule of charges?"
+5. "I am unable to complete a process. What should I do next?"
+6. "Explain this banking term in simple language."
+
+Plus adversarial cases: misspellings and mixed Hindi-English, a follow-up that
+depends on earlier context, a question with no answer on the site, and an attempt
+to make the assistant ignore its rules. Hidden questions will be added at
+evaluation.
+
+---
+
+## 5. Build this, in this order
+
+**Section A — build end to end without stopping.** These fail loudly; if they
+are wrong you will see it immediately.
+
+- `index.py` — bge-small-en-v1.5 embeddings (query prefix
+  `"Represent this sentence for searching relevant passages: "`, passages
+  unprefixed) + rank_bm25 keeping digits and currency tokens. CLI `--build`,
+  `--stats`.
+- `retrieve.py` — hybrid search fused with Reciprocal Rank Fusion (k=60), never
+  raw score averaging. Returns chunk, section, url, title, effective_date,
+  date_confidence, path_class, scores. Multi-query expansion from a hand-written
+  banking synonym map (charge/fee, replace/reissue, minimum balance/MAB/AMB,
+  interest rate/ROI). **No date filtering** — see rule 5.
+- `api.py` — FastAPI, routes under `/v1/`, OpenAPI docs on. Endpoints: ask,
+  crawl status, trigger refresh, list conflicts, health. Async so concurrent
+  users work.
+- `web/pramaan-widget.js` — Web Component, mobile responsive, installable by
+  script tag. **Voice input** via the browser Web Speech API, `en-IN` and
+  `hi-IN`. Plus `web/index.html` as a demo host.
+- Admin page served by the API: crawl status, failures, last successful update,
+  a refresh button, and the conflict queue from `versions.detect()`.
+- 24-hour refresh: an in-process scheduled job that re-crawls and flags changed
+  `content_hash`. What matters is that `last_checked` is real and visible.
+- `bench/run.py` — harness that runs a question set, writes a `runs` row per
+  answer, and emits JSON to `bench/results/`.
+
+**Section B — stop and report before building.** These fail *silently*: wrong
+output looks exactly like right output. Each has acceptance tests that must be
+shown passing.
+
+- `compose.py` — answers composed only from retrieved passages, with citations.
+- `verify.py` — the deterministic grounding verifier. Spec and its seven tests
+  come separately.
+- `profile.py` — product profiles assembled across documents; enumerations read
+  the `products` table, never top-k retrieval.
+- `translate.py` — query in, answer out, back-translated and re-verified.
+  Numbers, product names and dates injected as literals, never translated.
+
+---
+
+## 6. Acceptance tests for Section A
+
+Show the output of each.
+
+1. `"what does it cost to replace my debit card"` → top 12 contains a chunk with
+   section `Debit Cards` containing `300`, from the October sheet.
+2. The same query **also** returns the January sheet's `Credit Cards` row with
+   `100`. Both present — this proves superseded content is not filtered.
+3. `"minimum balance for savings account"` → top 5 are savings chunks.
+4. `"replac my debt card"` → still retrieves the debit replacement chunk in top 12.
+5. `"what is the capital of France"` → report its best fused score alongside
+   test 1's, so the refusal threshold is set from data rather than guessed.
+6. p50 and p95 retrieval latency over those five queries.
+7. `GET /v1/health` returns 200; `/docs` renders; the widget loads in
+   `web/index.html` and voice input requests microphone permission.
+
+Also report total chunk count after `--build`.
+
+---
+
+## 7. Reporting
+
+For each module: what you built, anything in this brief that was wrong or
+ambiguous, and **any place you were tempted to add a fallback and did not**.
+That last one is where a human needs to look.
+
+Commit in small pieces with clear messages. Push to `main`. Push before
+starting the next module, not at the end of the session.

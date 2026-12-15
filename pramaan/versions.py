@@ -92,6 +92,13 @@ def document_title(text: str, *, scan_lines: int = 12) -> str | None:
             continue
         if len(collapsed) < _MIN_TITLE or len(collapsed) > _MAX_TITLE:
             continue
+        # Column labels can appear flattened in PDF text (no pipe delimiters).
+        from .table_rows import HEADER_WORDS
+        if len(HEADER_WORDS.findall(collapsed))>=2:
+            # Subsequent row labels belong to this table, not the masthead.
+            break
+        if re.search(r'no fee|not applicable|\b(?:rs|inr)\.?\s*\d|[\u20b9$]\s*\d|\d\s*%',collapsed,re.I):
+            continue
         # A row of column headers is not a title.
         if collapsed.count("  ") > 2:
             continue
