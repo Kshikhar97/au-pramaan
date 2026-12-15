@@ -5,7 +5,8 @@ import tempfile
 from pathlib import Path
 from unittest.mock import patch
 from fastapi.testclient import TestClient
-from pramaan.api import create_app
+from pramaan.api import create_app,EvidenceEngine
+from pramaan.retrieve import Hit
 from pramaan import ledger
 
 
@@ -31,6 +32,20 @@ class ApiChecks(unittest.TestCase):
             self.assertEqual(client.post('/v1/ask',json={'question':'   '}).status_code,422)
             self.assertEqual(client.post('/v1/ask',json={'question':'TEST','k':0}).status_code,422)
         self.assertEqual(len(loads),1)
+
+    def test_replacement_column_survives_citation_selection(self) -> None:
+        """A replacement header qualifies even when the cell contains only a price."""
+        row={'label':'TEST_VARIANT','cells':[{'column':'Replacement Charges','value':'TEST_VALUE'}]}
+        hit=Hit(1,'TEST_VARIANT\nReplacement Charges: TEST_VALUE','TEST_VARIANT > Replacement Charges',
+                'https://test.invalid/source',None,None,None,'current',1,1,1,.12,citation=row)
+        engine=EvidenceEngine.__new__(EvidenceEngine)
+        class Retriever:
+            def search_for_arbitration(self,question,k): return [hit]
+        engine.retriever=Retriever();engine.minimum_score=.05
+        result=engine.answer('debit card replacement charge')
+        self.assertEqual(result['citations'][0]['row'],row)
+        self.assertEqual(result['mode'],'extractive')
+        self.assertIn('TEST_VALUE',result['answer'])
 
 
 if __name__=='__main__': unittest.main()

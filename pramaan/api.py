@@ -60,7 +60,8 @@ class EvidenceEngine:
         replacement=bool(re.search(r'replac|reissu',question,re.I))
         for hit in candidates:
             if hit.url in seen: continue
-            if replacement and not any(re.search(r'replac|reissu',str(cell['value']),re.I) for cell in (hit.citation or {}).get('cells',[])):
+            row=hit.citation or {}
+            if replacement and not re.search(r'replac|reissu',' '.join([row.get('label') or '']+[str(cell.get('column') or '')+' '+str(cell['value']) for cell in row.get('cells',[])]),re.I):
                 continue
             selected.append(hit);seen.add(hit.url)
             if len(selected)==3: break
@@ -101,6 +102,8 @@ def crawl_status() -> dict:
         # The legacy helper calls any completed run successful. Do not repeat
         # that claim for a failed run; scheduled-job success is reported separately.
         result['last_successful_update']=conn.execute('SELECT MAX(finished_at) FROM crawl_log WHERE failed=0 AND found>0').fetchone()[0]
+        has_errors=conn.execute("SELECT 1 FROM sqlite_master WHERE name='refresh_extraction_errors'").fetchone()
+        result['extraction_failures']=[dict(row) for row in conn.execute('SELECT d.url,e.error FROM refresh_extraction_errors e JOIN documents d ON d.id=e.document_id')] if has_errors else []
         return result
     finally:
         conn.close()

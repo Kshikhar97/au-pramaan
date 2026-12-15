@@ -70,7 +70,7 @@ class Retriever:
         if manifest['model']!=MODEL: raise ValueError('Index model mismatch; rebuild index')
         conn=ledger.connect()
         try:
-            self.rows=conn.execute('SELECT c.*,d.url,d.title,d.discovered_via,d.effective_date,d.path_class,d.extraction_confidence,n.date_confidence,p.evidence_json FROM chunks c JOIN documents d ON d.id=c.document_id LEFT JOIN extraction_notes n ON n.document_id=d.id LEFT JOIN chunk_citations p ON p.chunk_id=c.id ORDER BY c.id').fetchall()
+            self.rows=conn.execute('SELECT c.*,d.url,d.title,d.discovered_via,d.effective_date,d.path_class,d.extraction_confidence,d.content_hash AS source_hash,n.date_confidence,p.evidence_json,l.page AS source_page FROM chunks c JOIN documents d ON d.id=c.document_id LEFT JOIN extraction_notes n ON n.document_id=d.id LEFT JOIN chunk_citations p ON p.chunk_id=c.id LEFT JOIN chunk_layout l ON l.chunk_id=c.id ORDER BY c.id').fetchall()
         finally:
             conn.close()
         if fingerprint(self.rows)!=manifest['fingerprint']: raise ValueError('Chunk corpus changed; run python -m pramaan.index --build')
@@ -113,7 +113,7 @@ class Retriever:
                 if lexical: order=order[scores[order]>0]
                 for rank,index in enumerate(order,1): fused[index]+=1.0/(60+rank)
         order=np.argsort(-fused,kind='stable')[:k]
-        return [Hit(r['id'],r['text'],r['section'],r['url'],r['title'],r['effective_date'],r['date_confidence'],r['path_class'],r['extraction_confidence'],float(best_bm[i]),float(best_vec[i]),float(fused[i]),'retrieval',json.loads(r['evidence_json']) if r['evidence_json'] else None) for i in order if fused[i]>0 for r in [self.rows[i]]]
+        return [Hit(r['id'],r['text'],r['section'],r['url'],r['title'],r['effective_date'],r['date_confidence'],r['path_class'],r['extraction_confidence'],float(best_bm[i]),float(best_vec[i]),float(fused[i]),'retrieval',_row_citation(r)) for i in order if fused[i]>0 for r in [self.rows[i]]]
 
 
     def search_for_arbitration(self, query: str, k: int = 12, expand: bool = True) -> list[Hit]:
@@ -128,7 +128,7 @@ class Retriever:
         for key,urls in sources.items():
             for row in self.family_sections.get(key,[]):
                 if row['id'] in seen or not any(url!=row['url'] for url in urls): continue
-                hits.append(Hit(row['id'],row['text'],row['section'],row['url'],row['title'],row['effective_date'],row['date_confidence'],row['path_class'],row['extraction_confidence'],0.0,0.0,0.0,'version_family',json.loads(row['evidence_json']) if row['evidence_json'] else None))
+                hits.append(Hit(row['id'],row['text'],row['section'],row['url'],row['title'],row['effective_date'],row['date_confidence'],row['path_class'],row['extraction_confidence'],0.0,0.0,0.0,'version_family',_row_citation(row)))
                 seen.add(row['id'])
         return hits
 
@@ -136,6 +136,16 @@ class Retriever:
 @lru_cache(maxsize=1)
 def _retriever(signature: tuple[int,int]) -> Retriever:
     return Retriever()
+
+
+def _row_citation(row: sqlite3.Row) -> dict:
+    """Keep page/character provenance for prose as well as labelled table rows."""
+    evidence=json.loads(row['evidence_json']) if row['evidence_json'] else {}
+    evidence.setdefault('page',row['source_page'])
+    evidence.update(char_start=row['char_start'],ordinal=row['ordinal'],source_hash=row['source_hash'])
+    if evidence.get('source_id') is not None:
+        evidence['char_start_scope']='source_table'
+    return evidence
 
 
 def expand_version_candidates(hits: list[Hit], *, conn: sqlite3.Connection | None = None) -> list[Hit]:

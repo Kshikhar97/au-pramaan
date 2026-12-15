@@ -3,6 +3,7 @@
 <body><main><header><h1>Crawl &amp; conflict monitor</h1><a href="/">Search demo</a></header><p>Live ledger state. A completed crawl and a successful refresh are shown separately.</p>
 <button id="refresh">Refresh corpus</button> <span id="message" role="status" aria-live="polite"></span>
 <div id="summary" class="grid" style="margin-top:20px"></div>
+<p id="job-error" class="error"></p><div id="extraction-errors"></div>
 <h2>Fetch failures</h2><div class="card table-wrap"><table><thead><tr><th>Source</th><th>HTTP status</th><th>Recorded error</th></tr></thead><tbody id="failures"></tbody></table></div>
 <h2>Live version conflicts</h2><div id="families"></div><details class="card"><summary>Recorded conflict queue</summary><div id="queue"></div></details></main>
 <script>
@@ -18,6 +19,9 @@ async function load(){
   const refresh=state.refresh || {};
   for(const [label,value] of [['Documents',state.documents],['Last checked',stamp(state.last_checked)],['Last completed crawl',stamp(state.last_completed_crawl)],['Last successful scheduled/manual refresh',stamp(refresh.last_successful_refresh)],['Refresh status',refresh.active ? 'Running' : refresh.status || 'Idle'],['Next scheduled refresh',stamp(refresh.next_run_at)]]){const card=text('div','',$('summary'));card.className='card';text('div',label,card).className='label';text('div',String(value),card).className='value';}
   $('refresh').disabled=busy || !!refresh.active;
+  $('job-error').textContent=refresh.last_job?.error ? 'Last refresh error: '+refresh.last_job.error : '';
+  $('extraction-errors').replaceChildren();
+  if(state.extraction_failures?.length){text('h2','Extraction failures',$('extraction-errors'));for(const failure of state.extraction_failures){const article=text('article','',$('extraction-errors'));link(failure.url,article);text('p',failure.error,article);}}
   $('failures').replaceChildren();
   for(const failure of state.failures){const row=text('tr','',$('failures'));link(failure.url,text('td','',row));text('td',failure.http_status===null ? 'Unknown' : String(failure.http_status),row);text('td',failure.fetch_error || 'Error details unavailable',row);}
   if(!state.failures.length)text('td','No recorded fetch failures.',$('failures'));

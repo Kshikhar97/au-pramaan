@@ -104,6 +104,9 @@ def build(batch_size: int = 32) -> dict:
     """Encode normalized float32 passage vectors in batches and save lexical tokens."""
     start=time.perf_counter()
     conn=ledger.connect()
+    # Admin/benchmark readers must not interrupt a checkpointed build.
+    conn.execute('PRAGMA busy_timeout=30000')
+    conn.execute('PRAGMA journal_mode=WAL')
     try:
         # Extraction owns section/row attribution; indexing never rewrites evidence.
         rows=conn.execute('SELECT id,text,section,embedding FROM chunks ORDER BY id').fetchall()
@@ -152,7 +155,8 @@ def stats() -> dict:
     info['keyword_bytes']=(INDEX_DIR/'tokens.json.gz').stat().st_size if (INDEX_DIR/'tokens.json.gz').exists() else 0
     info['index_payload_bytes']=info['embedding_bytes']+info['keyword_bytes']
     info['ledger_bytes']=ledger.DB_PATH.stat().st_size
-    info['on_disk_bytes']=info['ledger_bytes']+info['keyword_bytes']+(manifest.stat().st_size if manifest.exists() else 0)
+    info['ledger_sidecar_bytes']=sum(path.stat().st_size for suffix in ('-wal','-shm') if (path:=ledger.DB_PATH.with_name(ledger.DB_PATH.name+suffix)).exists())
+    info['on_disk_bytes']=info['ledger_bytes']+info['ledger_sidecar_bytes']+info['keyword_bytes']+(manifest.stat().st_size if manifest.exists() else 0)
     return info
 
 
