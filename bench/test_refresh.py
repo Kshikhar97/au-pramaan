@@ -6,7 +6,7 @@ import time
 import unittest
 from unittest.mock import patch
 from pramaan import ledger
-from pramaan.refresh import RefreshService,refresh_corpus,SCHEMA
+from pramaan.refresh import RefreshService,RefreshFailure,refresh_corpus,SCHEMA
 from pramaan.fetch import FetchResult
 from pramaan.extraction import Chunk
 
@@ -50,6 +50,15 @@ class RefreshChecks(unittest.IsolatedAsyncioTestCase):
         self.assertIn('TEST_NETWORK_FAILURE',status['last_job']['error'])
         self.assertIsNone(status['last_successful_refresh'])
         self.assertEqual(status['last_job']['origin'],'scheduled')
+        self.assertIsNone(status['last_job']['fetched'])
+
+    async def test_failed_job_retains_measured_counts(self):
+        def worker(job): raise RefreshFailure('TEST_LATE_FAILURE',dict(found=4,fetched=3,failed=1,changed=2))
+        async def reload(): self.fail('A failed worker must not publish an index')
+        service=RefreshService(reload,worker=worker,enabled=False)
+        await service.trigger();await service.close()
+        self.assertEqual(service.status()['last_job']['fetched'],3)
+        self.assertEqual(service.status()['last_job']['status'],'failed')
 
     async def test_hash_changes_only_reextract_changed_document(self):
         urls=['https://test.invalid/unchanged','https://test.invalid/changed']

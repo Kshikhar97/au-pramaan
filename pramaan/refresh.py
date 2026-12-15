@@ -18,6 +18,14 @@ CREATE TABLE IF NOT EXISTS refresh_extraction_errors (
 '''
 
 
+class RefreshFailure(RuntimeError):
+    """A failed job that retains counts already measured before the failure."""
+
+    def __init__(self,message: str,counts: dict) -> None:
+        super().__init__(message)
+        self.counts=counts
+
+
 def refresh_corpus(job_id: int) -> dict:
     """Force real network checks; extract/hash/index only changed source documents."""
     from .discover import discover,kind_of
@@ -51,13 +59,14 @@ def refresh_corpus(job_id: int) -> dict:
             if before['content_hash']==digest and before['extraction_confidence'] is not None:
                 continue
             changed+=1
+            with c:
+                c.execute('INSERT INTO content_changes(job_id,document_id,previous_hash,new_hash,detected_at) VALUES (?,?,?,?,?)',(job_id,before['id'],before['content_hash'],digest,ledger.now()))
             try:
                 with c:
                     extractor=pdf_extract if result.body.startswith(b'%PDF-') else html_extract
                     chunks=extractor(before['id'],result.body,result.url,conn=c)
                     insert_chunks(c,before['id'],chunks)
                     c.execute('DELETE FROM refresh_extraction_errors WHERE document_id=?',(before['id'],))
-                    c.execute('INSERT INTO content_changes(job_id,document_id,previous_hash,new_hash,detected_at) VALUES (?,?,?,?,?)',(job_id,before['id'],before['content_hash'],digest,ledger.now()))
             except Exception as exc:
                 failed+=1;error=f'{type(exc).__name__}: {exc}'
                 errors.append({'url':url,'error':error})
@@ -74,7 +83,8 @@ def refresh_corpus(job_id: int) -> dict:
         return result
     except Exception as exc:
         failed+=1
-        raise RuntimeError(f'Refresh failed: {type(exc).__name__}: {exc}') from exc
+        errors.append({'error':f'{type(exc).__name__}: {exc}'})
+        raise RefreshFailure(f'Refresh failed: {type(exc).__name__}: {exc}',dict(found=found,fetched=fetched,failed=failed,changed=changed)) from exc
     finally:
         ledger.finish_crawl(c,log,found=found,fetched=fetched,failed=failed)
         c.execute('UPDATE crawl_log SET note=? WHERE id=?',(json.dumps({'refresh_job':job_id,'errors':errors}),log))
@@ -136,12 +146,13 @@ class RefreshService:
             error=json.dumps(result.get('errors',[])) if result.get('errors') else None
             state=result['status']
         except Exception as exc:
-            result={};error=f'{type(exc).__name__}: {exc}';state='failed'
+            result=exc.counts if isinstance(exc,RefreshFailure) else {}
+            error=f'{type(exc).__name__}: {exc}';state='failed'
         def finish():
             c=ledger.connect()
             try:
                 c.execute('UPDATE refresh_jobs SET finished_at=?,status=?,found=?,fetched=?,failed=?,changed=?,error=? WHERE id=?',
-                          (ledger.now(),state,result.get('found',0),result.get('fetched',0),result.get('failed',1 if error else 0),result.get('changed',0),error,job_id))
+                          (ledger.now(),state,result.get('found'),result.get('fetched'),result.get('failed'),result.get('changed'),error,job_id))
                 c.commit()
             finally:c.close()
         await asyncio.to_thread(finish)
