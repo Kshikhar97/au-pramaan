@@ -70,7 +70,7 @@ class Retriever:
         if manifest['model']!=MODEL: raise ValueError('Index model mismatch; rebuild index')
         conn=ledger.connect()
         try:
-            self.rows=conn.execute('SELECT c.*,d.url,d.title,d.effective_date,d.path_class,d.extraction_confidence,n.date_confidence,p.evidence_json FROM chunks c JOIN documents d ON d.id=c.document_id LEFT JOIN extraction_notes n ON n.document_id=d.id LEFT JOIN chunk_citations p ON p.chunk_id=c.id ORDER BY c.id').fetchall()
+            self.rows=conn.execute('SELECT c.*,d.url,d.title,d.discovered_via,d.effective_date,d.path_class,d.extraction_confidence,n.date_confidence,p.evidence_json FROM chunks c JOIN documents d ON d.id=c.document_id LEFT JOIN extraction_notes n ON n.document_id=d.id LEFT JOIN chunk_citations p ON p.chunk_id=c.id ORDER BY c.id').fetchall()
         finally:
             conn.close()
         if fingerprint(self.rows)!=manifest['fingerprint']: raise ValueError('Chunk corpus changed; run python -m pramaan.index --build')
