@@ -1,8 +1,12 @@
 """ASGI checks: one resident index, real routes and non-blocking request dispatch."""
 import time
 import unittest
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
 from fastapi.testclient import TestClient
 from pramaan.api import create_app
+from pramaan import ledger
 
 
 class ApiChecks(unittest.TestCase):
@@ -18,7 +22,8 @@ class ApiChecks(unittest.TestCase):
                 return {'answer':'TEST_PRODUCT','citations':[{'quote':'TEST_PRODUCT'}],'refused':False}
         def factory():
             loads.append(1);return Engine()
-        with TestClient(create_app(factory)) as client:
+        connect=ledger.connect
+        with tempfile.TemporaryDirectory() as tmp,patch('pramaan.ledger.connect',side_effect=lambda:connect(Path(tmp)/'ledger.db')),patch.dict('os.environ',{'PRAMAAN_SCHEDULE_REFRESH':'0'}),TestClient(create_app(factory)) as client:
             self.assertEqual(client.get('/v1/health').status_code,200)
             self.assertEqual(client.get('/docs').status_code,200)
             self.assertIn('/v1/ask',client.get('/openapi.json').json()['paths'])

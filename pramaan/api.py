@@ -124,7 +124,12 @@ def create_app(engine_factory=EvidenceEngine) -> FastAPI:
         app.state.startup_loads=1
         app.state.started=time.monotonic()
         app.state.requests=asyncio.Semaphore(4)
-        app.state.refresh_service=None
+        from .refresh import RefreshService
+        async def reload_index() -> None:
+            engine=await asyncio.to_thread(engine_factory)
+            app.state.engine=engine
+        app.state.refresh_service=RefreshService(reload_index,enabled=os.getenv('PRAMAAN_SCHEDULE_REFRESH','1')!='0',interval=float(os.getenv('PRAMAAN_REFRESH_SECONDS','86400')))
+        app.state.refresh_service.start()
         yield
         if app.state.refresh_service is not None:
             await app.state.refresh_service.close()
@@ -132,13 +137,13 @@ def create_app(engine_factory=EvidenceEngine) -> FastAPI:
     app.add_middleware(CORSMiddleware,allow_origins=os.getenv('PRAMAAN_ALLOWED_ORIGINS','*').split(','),allow_methods=['GET','POST'],allow_headers=['Content-Type'],allow_credentials=False)
 
     @app.get('/v1/health')
-    async def health():
+    async def health() -> dict:
         """Report readiness and the resident startup-load count."""
         return {'status':'ok','ready':True,'chunk_count':app.state.engine.chunk_count,
                 'startup_index_loads':app.state.startup_loads,'uptime_seconds':time.monotonic()-app.state.started}
 
     @app.post('/v1/ask')
-    async def ask(request: AskRequest):
+    async def ask(request: AskRequest) -> dict:
         """Answer from cached evidence without blocking the event loop."""
         if not request.question.strip(): raise HTTPException(422,'Question cannot be whitespace')
         async with app.state.requests:
@@ -148,7 +153,7 @@ def create_app(engine_factory=EvidenceEngine) -> FastAPI:
         return result
 
     @app.get('/v1/crawl/status')
-    async def status():
+    async def status() -> dict:
         """Read real crawl timestamps, failure details and scheduler state."""
         result=await asyncio.to_thread(crawl_status)
         service=app.state.refresh_service
@@ -156,26 +161,26 @@ def create_app(engine_factory=EvidenceEngine) -> FastAPI:
         return result
 
     @app.post('/v1/refresh',status_code=202)
-    async def refresh():
+    async def refresh() -> dict:
         """Start a non-overlapping refresh job; no fake completion response."""
         service=app.state.refresh_service
         if service is None: raise HTTPException(503,'Refresh service is not configured')
         return await service.trigger('manual')
 
     @app.get('/v1/conflicts')
-    async def conflicts():
+    async def conflicts() -> dict:
         """Expose version arbitration evidence without hiding older documents."""
         return await asyncio.to_thread(conflict_queue)
 
     @app.get('/')
-    async def demo():
+    async def demo() -> FileResponse:
         """Serve the widget demo host."""
         path=ROOT/'web'/'index.html'
         if not path.exists(): raise HTTPException(503,'Demo host is not installed')
         return FileResponse(path)
 
     @app.get('/admin')
-    async def admin():
+    async def admin() -> FileResponse:
         """Serve the crawl and conflict admin view."""
         path=ROOT/'web'/'admin.html'
         if not path.exists(): raise HTTPException(503,'Admin page is not installed')
