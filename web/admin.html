@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pramaan · Crawl and conflicts</title>
+<style>body{font:16px/1.5 system-ui;margin:0;background:#edf4f0;color:#182f36}main{max-width:1100px;margin:auto;padding:clamp(16px,4vw,36px)}header{display:flex;justify-content:space-between;align-items:center;gap:16px}h1{font-size:clamp(1.5rem,6vw,2.2rem)}a{color:#075b51;overflow-wrap:anywhere}button{background:#075b51;color:white;font:inherit;border:0;border-radius:8px;padding:12px 18px;cursor:pointer}button:disabled{opacity:.6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.card,article{background:white;border:1px solid #cfddd7;border-radius:12px;padding:18px;margin-bottom:16px;overflow-wrap:anywhere}.label{color:#526b70;font-size:.9rem}.value{font-size:1.05rem;font-weight:600}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{padding:10px;border-bottom:1px solid #dbe5e2;text-align:left;vertical-align:top;overflow-wrap:anywhere}.table-wrap{overflow-x:auto}.warning{color:#8c3b20}.error{color:#a12525}small{color:#526b70}h2{margin-top:30px}:focus-visible{outline:3px solid #e5ac3e;outline-offset:3px}</style></head>
+<body><main><header><h1>Crawl &amp; conflict monitor</h1><a href="/">Search demo</a></header><p>Live ledger state. A completed crawl and a successful refresh are shown separately.</p>
+<button id="refresh">Refresh corpus</button> <span id="message" role="status" aria-live="polite"></span>
+<div id="summary" class="grid" style="margin-top:20px"></div>
+<h2>Fetch failures</h2><div class="card table-wrap"><table><thead><tr><th>Source</th><th>HTTP status</th><th>Recorded error</th></tr></thead><tbody id="failures"></tbody></table></div>
+<h2>Live version conflicts</h2><div id="families"></div><details class="card"><summary>Recorded conflict queue</summary><div id="queue"></div></details></main>
+<script>
+const $=id=>document.getElementById(id);let busy=false;
+function text(tag,value,parent){const el=document.createElement(tag);el.textContent=value;parent.append(el);return el;}
+function stamp(value){return value ? new Date(value).toLocaleString() : 'Not recorded';}
+function link(url,parent){try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw Error('Unsupported URL');const a=text('a',url,parent);a.href=parsed.href;a.target='_blank';a.rel='noopener noreferrer';}catch(error){text('span','Source URL unavailable',parent);}}
+async function json(url,options){const r=await fetch(url,options);if(!r.ok)throw Error('HTTP '+r.status+': '+await r.text());return r.json();}
+async function load(){
+ try{
+  const [state,conflicts]=await Promise.all([json('/v1/crawl/status'),json('/v1/conflicts')]);
+  $('summary').replaceChildren();
+  const refresh=state.refresh || {};
+  for(const [label,value] of [['Documents',state.documents],['Last checked',stamp(state.last_checked)],['Last completed crawl',stamp(state.last_completed_crawl)],['Last successful scheduled/manual refresh',stamp(refresh.last_successful_refresh)],['Refresh status',refresh.active ? 'Running' : refresh.status || 'Idle'],['Next scheduled refresh',stamp(refresh.next_run_at)]]){const card=text('div','',$('summary'));card.className='card';text('div',label,card).className='label';text('div',String(value),card).className='value';}
+  $('refresh').disabled=busy || !!refresh.active;
+  $('failures').replaceChildren();
+  for(const failure of state.failures){const row=text('tr','',$('failures'));link(failure.url,text('td','',row));text('td',failure.http_status===null ? 'Unknown' : String(failure.http_status),row);text('td',failure.fetch_error || 'Error details unavailable',row);}
+  if(!state.failures.length)text('td','No recorded fetch failures.',$('failures'));
+  $('families').replaceChildren();
+  for(const family of conflicts.families){const article=text('article','',$('families'));text('h3',family.title,article);text('p','Preferred effective date: '+(family.current_date || 'Unknown'),article);link(family.current_url,article);for(const old of family.superseded){const p=text('p','Superseded: '+(old.date || 'Undated')+' · '+old.path_class+' path',article);if(old.path_class==='current')p.className='warning';link(old.url,article);}}
+  if(!conflicts.families.length)text('p','No dated live version conflicts detected.',$('families'));
+  $('queue').replaceChildren();for(const item of conflicts.queue)text('p',stamp(item.detected_at)+' — '+item.reason,$('queue'));
+ }catch(error){$('message').textContent='Could not read status: '+error.message;$('message').className='error';}
+}
+$('refresh').addEventListener('click',async()=>{busy=true;$('refresh').disabled=true;$('message').className='';$('message').textContent='Requesting refresh…';try{const result=await json('/v1/refresh',{method:'POST'});$('message').textContent='Refresh job '+result.job_id+' started. Status updates automatically.';}catch(error){$('message').textContent='Refresh could not start: '+error.message;$('message').className='error';}finally{busy=false;await load();}});
+load();setInterval(load,10000);
+</script></body></html>
