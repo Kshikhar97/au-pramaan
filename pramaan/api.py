@@ -32,6 +32,7 @@ class AskRequest(BaseModel):
     question: str=Field(min_length=1,max_length=2000)
     language: str=Field(default='en-IN',pattern=r'^(en-IN|hi-IN|en|hi|hinglish)$')
     k: int=Field(default=12,ge=1,le=30)
+    session_id: str | None=Field(default=None,max_length=100)
 
 
 class EvidenceEngine:
@@ -161,6 +162,8 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
         app.state.startup_loads=1
         app.state.started=time.monotonic()
         app.state.requests=asyncio.Semaphore(4)
+        from .context import Conversations
+        app.state.conversations=Conversations()
         from .refresh import RefreshService
         async def reload_index() -> None:
             engine=await asyncio.to_thread(engine_factory)
@@ -183,13 +186,20 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
     async def ask(request: AskRequest) -> dict:
         """Answer from cached evidence without blocking the event loop."""
         if not request.question.strip(): raise HTTPException(422,'Question cannot be whitespace')
-        verdict=guard.question(request.question)
-        if not verdict.allowed:return safe_response(verdict.message,verdict.category)
-        route=classify(request.question)
-        if route.category in ('secure_channel','out_of_scope'):return routed_response(route)
-        async with app.state.requests:
-            engine=app.state.engine
-            result=await asyncio.to_thread(engine.answer,request.question,request.k)
+        session_id,resolved,verdict=app.state.conversations.prepare(request.session_id,request.question)
+        if not verdict.allowed:
+            result=safe_response(verdict.message,verdict.category)
+            result['session_id']=session_id
+            return result
+        route=classify(resolved)
+        if route.category in ('secure_channel','out_of_scope'):
+            result=routed_response(route)
+        else:
+            async with app.state.requests:
+                engine=app.state.engine
+                result=await asyncio.to_thread(engine.answer,resolved,request.k)
+        result['session_id']=session_id
+        app.state.conversations.finish(session_id,request.question,result)
         result['input_language']=request.language
         return result
 
