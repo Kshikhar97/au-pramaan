@@ -170,7 +170,9 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
         app.state.encoder_task=asyncio.create_task(warm_encoder())
         app.state.startup_loads=1
         app.state.started=time.monotonic()
-        app.state.requests=asyncio.Semaphore(4)
+        from .workers import Workers
+        app.state.workers=Workers(workers=2,capacity=8,timeout=float(os.getenv('PRAMAAN_REQUEST_TIMEOUT','30')))
+        app.state.workers.start()
         from .context import Conversations
         app.state.conversations=Conversations()
         from .refresh import RefreshService
@@ -181,6 +183,7 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
         app.state.refresh_service=RefreshService(reload_index,enabled=os.getenv('PRAMAAN_SCHEDULE_REFRESH','1')!='0',interval=float(os.getenv('PRAMAAN_REFRESH_SECONDS','86400')))
         app.state.refresh_service.start()
         yield
+        await app.state.workers.close()
         await app.state.encoder_task
         if app.state.refresh_service is not None:
             await app.state.refresh_service.close()
@@ -190,7 +193,7 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
     @app.get('/v1/health')
     async def health() -> dict:
         """Report readiness and the resident startup-load count."""
-        return {'status':'ok','ready':True,'encoder_ready':getattr(app.state.engine,'encoder_ready',True),'encoder_error':app.state.warm_error,'chunk_count':app.state.engine.chunk_count,
+        return {'status':'ok','ready':True,'encoder_ready':getattr(app.state.engine,'encoder_ready',True),'encoder_error':app.state.warm_error,'queue_depth':app.state.workers.queue.qsize(),'chunk_count':app.state.engine.chunk_count,
                 'startup_seconds':app.state.startup_seconds,'startup_index_loads':app.state.startup_loads,'uptime_seconds':time.monotonic()-app.state.started}
 
     @app.post('/v1/ask')
@@ -206,9 +209,8 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
         if route.category in ('secure_channel','out_of_scope'):
             result=routed_response(route)
         else:
-            async with app.state.requests:
-                engine=app.state.engine
-                result=await asyncio.to_thread(engine.answer,resolved,request.k)
+            engine=app.state.engine
+            result=await app.state.workers.submit(engine.answer,resolved,request.k)
         result['session_id']=session_id
         app.state.conversations.finish(session_id,request.question,result)
         result['input_language']=request.language
