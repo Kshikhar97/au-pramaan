@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel,Field
 
-from . import ledger,versions
+from . import ledger,versions,guard
 from .arbitrate import Candidate,arbitrate
 from .index import model
 from .retrieve import Retriever
@@ -53,6 +53,8 @@ class EvidenceEngine:
         from .verify import Evidence
         from .facts import subject_of,for_subject
         start=time.perf_counter()
+        verdict=guard.question(question)
+        if not verdict.allowed: return safe_response(verdict.message,verdict.category)
         from .answering import retrieval_question
         hits=self.retriever.search_for_arbitration(retrieval_question(question),k)
         metadata={row['id']:row for row in self.retriever.rows}
@@ -76,14 +78,37 @@ class EvidenceEngine:
             evidence.append(Evidence(f['text'],f['url'],f['section'],f['effective_date'],f['last_checked'],f['title'],
                                      f['subject'],f['subject'],f['value'],0.0,f['http_status']==200,
                                      f['chunk_id'],_row_citation(source) if source is not None else None))
+        from dataclasses import replace
+        cleaned=[];injection_count=0
+        for item in evidence:
+            text,count=guard.evidence(item.text);injection_count+=count
+            if text.strip():cleaned.append(replace(item,text=text))
+        evidence=cleaned
         from .answering import respond
         answer=respond(question,evidence,threshold=getattr(self,'minimum_score',0.0286))
-        return {'answer':answer.text,'citations':answer.citations,'verified':answer.verified,
+        if verdict.category=='advice_boundary':answer.text=verdict.message+'\n\n'+answer.text
+        output=guard.display(answer.text)
+        if not output.allowed:return safe_response(output.message,output.category)
+        if injection_count:
+            conn=ledger.connect()
+            try:
+                conn.execute('CREATE TABLE IF NOT EXISTS operations (id INTEGER PRIMARY KEY,created_at TEXT,category TEXT,count INTEGER,details TEXT)')
+                conn.execute('INSERT INTO operations(created_at,category,count,details) VALUES (?,?,?,?)',(ledger.now(),'evidence_injection',injection_count,'Instruction-like source text removed; inspect cited sources'))
+                conn.commit()
+            finally:conn.close()
+        return {'evidence_injection_count':injection_count,'operations_flagged':bool(injection_count),'evidence_boundary':'untrusted_source_data','guard_category':verdict.category,'answer':answer.text,'citations':answer.citations,'verified':answer.verified,
                 'status':answer.status,'refused':answer.status in ('refused','cannot_confirm'),
                 'verification_attempts':answer.attempts,'verification_failures':answer.verification_failures,'mode':'verified_extractive',
                 'best_fused_score':max((h.fused_score for h in hits),default=0.0),
                 'subject':subject,'subject_fact_count':len(facts),'subject_candidates':[{'url':f['url'],'section':f['section'],'value':f['value'],'conditions':f['conditions'],'effective_date':f['effective_date']} for f in facts],
                 'latency_ms':(time.perf_counter()-start)*1000}
+
+
+def safe_response(message: str,category: str) -> dict:
+    """Return a complete, non-echoing, labelled safety outcome."""
+    return {'answer':message,'status':'refused','refused':True,'citations':[],
+            'verified':False,'verification_attempts':0,'guard_category':category,
+            'mode':'guarded','complete':True}
 
 
 def crawl_status() -> dict:
@@ -145,6 +170,8 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
     async def ask(request: AskRequest) -> dict:
         """Answer from cached evidence without blocking the event loop."""
         if not request.question.strip(): raise HTTPException(422,'Question cannot be whitespace')
+        verdict=guard.question(request.question)
+        if not verdict.allowed:return safe_response(verdict.message,verdict.category)
         async with app.state.requests:
             engine=app.state.engine
             result=await asyncio.to_thread(engine.answer,request.question,request.k)
