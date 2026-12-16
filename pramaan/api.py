@@ -140,6 +140,8 @@ def crawl_status() -> dict:
         result['last_successful_update']=conn.execute('SELECT MAX(finished_at) FROM crawl_log WHERE failed=0 AND found>0').fetchone()[0]
         has_errors=conn.execute("SELECT 1 FROM sqlite_master WHERE name='refresh_extraction_errors'").fetchone()
         result['extraction_failures']=[dict(row) for row in conn.execute('SELECT d.url,e.error FROM refresh_extraction_errors e JOIN documents d ON d.id=e.document_id')] if has_errors else []
+        if conn.execute("SELECT 1 FROM sqlite_master WHERE name='robots_exclusions'").fetchone():result['robots_exclusions']=[dict(row) for row in conn.execute('SELECT * FROM robots_exclusions')]
+        else:result['robots_exclusions']=[]
         return result
     finally:
         conn.close()

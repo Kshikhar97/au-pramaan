@@ -13,6 +13,7 @@ import asyncio
 from urllib.parse import urljoin, urlparse
 
 import httpx
+from . import robots
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
 BASE = "https://www.au.bank.in"
@@ -20,7 +21,7 @@ SITEMAP = f"{BASE}/sitemap.xml"
 LLMS_TXT = f"{BASE}/llms.txt"
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+      "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 PramaanBot/1.0")
 
 # Pages that link to the document libraries the maps omit.
 SEED_PAGES = [
@@ -48,11 +49,13 @@ async def fetch_sitemap_via_browser() -> list[str]:
     """
     from playwright.async_api import async_playwright
 
+    await asyncio.to_thread(robots.require,SITEMAP)
     urls: list[str] = []
     async with async_playwright() as p:
         browser = await p.chromium.launch(args=["--no-sandbox"])
         page = await browser.new_page(user_agent=UA)
         try:
+            await robots.attach(page)
             await page.goto(SITEMAP, wait_until="domcontentloaded", timeout=60000)
             await page.wait_for_timeout(4000)
             body = await page.content()
@@ -66,6 +69,7 @@ async def fetch_sitemap_via_browser() -> list[str]:
 
 
 def fetch_llms_txt(client: httpx.Client) -> list[str]:
+    robots.require(LLMS_TXT)
     r = client.get(LLMS_TXT)
     r.raise_for_status()
     # llms.txt is markdown; the URLs we want are inside link targets.
@@ -80,10 +84,12 @@ async def _page_html_via_browser(url: str) -> str:
     """
     from playwright.async_api import async_playwright
 
+    await asyncio.to_thread(robots.require,url)
     async with async_playwright() as p:
         browser = await p.chromium.launch(args=["--no-sandbox"])
         try:
             page = await browser.new_page(user_agent=UA)
+            await robots.attach(page)
             await page.goto(url, wait_until="domcontentloaded", timeout=60000)
             await page.wait_for_timeout(3000)
             return await page.content()
@@ -110,6 +116,7 @@ def follow_links(
     for seed in seeds:
         html: str | None = None
         try:
+            robots.require(seed)
             r = client.get(seed)
             if r.status_code == 200:
                 html = r.text

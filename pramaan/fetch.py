@@ -11,11 +11,11 @@ from urllib.parse import urlparse
 
 import httpx
 
-from . import ledger
+from . import ledger,robots
 
 RAW_DIR = ledger.DB_PATH.parent / "raw"
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+      "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 PramaanBot/1.0")
 _last_request: dict[str, float] = {}
 _lock = threading.Lock()
 
@@ -54,6 +54,9 @@ def _browser(url: str) -> tuple[str, int, str | None, bytes]:
             page.on("download", downloads.append)
             # Route all navigations, including redirects, through the politeness gate.
             def route_request(route):
+                if route.request.is_navigation_request():
+                    try:robots.require(route.request.url)
+                    except robots.RobotsDenied:route.abort('blockedbyclient');return
                 _pace(route.request.url)
                 route.continue_()
             page.route("**/*", route_request)
@@ -110,8 +113,14 @@ def _fetch(conn: sqlite3.Connection, url: str, *, force: bool) -> FetchResult:
                 body = path.read_bytes()
                 content_type = "application/pdf" if body.startswith(b"%PDF-") else "text/html" if path.suffix == ".html" else None
                 return FetchResult(row["final_url"] or url, row["http_status"], content_type, body, str(path), True, None)
+        try:robots.require(url)
+        except robots.RobotsDenied as exc:
+            result.error=str(exc)
+            conn.execute('CREATE TABLE IF NOT EXISTS robots_exclusions(url TEXT PRIMARY KEY,checked_at TEXT,reason TEXT)')
+            conn.execute('INSERT OR REPLACE INTO robots_exclusions VALUES (?,?,?)',(url,ledger.now(),result.error))
+            return result
         with httpx.Client(headers={"User-Agent": UA}, timeout=30, follow_redirects=True,
-                          event_hooks={"request": [lambda request: _pace(str(request.url))]}) as client:
+                          event_hooks={"request": [lambda request: (robots.require(str(request.url)),_pace(str(request.url)))]}) as client:
             for attempt in range(3):
                 try:
                     response = client.get(url)
