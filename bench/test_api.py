@@ -40,11 +40,14 @@ class ApiChecks(unittest.TestCase):
                 'https://test.invalid/source',None,None,None,'current',1,1,1,.12,citation=row)
         engine=EvidenceEngine.__new__(EvidenceEngine)
         class Retriever:
+            rows=[{'id':1,'last_checked':None,'http_status':200}]
             def search_for_arbitration(self,question,k): return [hit]
         engine.retriever=Retriever();engine.minimum_score=.05
-        result=engine.answer('debit card replacement charge')
-        self.assertEqual(result['citations'][0]['row'],row)
-        self.assertEqual(result['mode'],'extractive')
+        connect=ledger.connect
+        with tempfile.TemporaryDirectory() as tmp,patch('pramaan.ledger.connect',side_effect=lambda:connect(Path(tmp)/'ledger.db')):
+            result=engine.answer('TEST_QUESTION')
+        self.assertEqual(result['citations'][0]['quote'],hit.text)
+        self.assertEqual(result['mode'],'verified_extractive')
         self.assertIn('TEST_VALUE',result['answer'])
 
 

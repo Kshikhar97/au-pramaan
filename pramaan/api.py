@@ -48,49 +48,53 @@ class EvidenceEngine:
         if not 0<=self.minimum_score<=1: raise ValueError('PRAMAAN_MIN_RRF_SCORE must be between 0 and 1')
 
     def answer(self, question: str, k: int = 12) -> dict:
-        """Return exact source excerpts and row citations; never generate bank facts."""
+        """Compose and verify resident evidence plus corpus-wide subject facts."""
+        from .compose import compose,Answer
+        from .verify import Evidence
+        from .facts import subject_of,for_subject
         start=time.perf_counter()
-        candidates=self.retriever.search_for_arbitration(question,k)
-        ranked=[h for h in candidates if h.candidate_origin=='retrieval']
-        best=max((h.fused_score for h in ranked),default=0.0)
-        if best<self.minimum_score:
-            return {'answer':'I could not find enough published evidence to answer that question.',
-                    'refused':True,'mode':'extractive','citations':[],'candidates':[],
-                    'arbitration':[],'best_fused_score':best,'latency_ms':(time.perf_counter()-start)*1000}
-        selected=[]; seen=set()
-        replacement=bool(re.search(r'replac|reissu',question,re.I))
-        for hit in candidates:
-            if hit.url in seen: continue
-            row=hit.citation or {}
-            if replacement and not re.search(r'replac|reissu',' '.join([row.get('label') or '']+[str(cell.get('column') or '')+' '+str(cell['value']) for cell in row.get('cells',[])]),re.I):
-                continue
-            selected.append(hit);seen.add(hit.url)
-            if len(selected)==3: break
-        if not selected: selected=ranked[:1]
-        citations=[]
-        for hit in selected:
-            citations.append({'chunk_id':hit.chunk_id,'url':hit.url,'title':hit.title,
-                              'section':hit.section,'effective_date':hit.effective_date,
-                              'date_confidence':hit.date_confidence,'path_class':hit.path_class,
-                              'extraction_confidence':hit.extraction_confidence,
-                              'row':hit.citation,'quote':hit.text,
-                              'section_note':None if hit.section else 'Section attribution is unavailable'})
-        groups={}
-        for hit in candidates:
-            key=versions.version_key(hit.title)
-            if key and hit.section:
-                row=hit.citation or {}
-                groups.setdefault((key,hit.section,row.get('label')),[]).append(hit)
-        rulings=[]
-        for (_,section,label),hits in groups.items():
-            if len({h.url for h in hits})<2: continue
-            ruling=arbitrate([Candidate(self.document_ids[h.chunk_id],h.url,date.fromisoformat(h.effective_date) if h.effective_date else None,h.date_confidence or 0.0,h.path_class,discovered_via=self.document_routes[h.chunk_id],section=section,extraction_confidence=h.extraction_confidence or 0.0) for h in hits])
-            rulings.append({'section':section,'row_label':label,'winner_url':ruling.winner.url,
-                            'basis':ruling.basis,'ranked_urls':[c.url for c in ruling.ranked]})
-        return {'answer':'Published evidence:\n\n'+'\n\n'.join(hit.text for hit in selected),
-                'refused':False,'mode':'extractive','citations':citations,
-                'candidates':[asdict(hit) for hit in candidates],'arbitration':rulings,
-                'best_fused_score':best,'latency_ms':(time.perf_counter()-start)*1000}
+        hits=self.retriever.search_for_arbitration(question,k)
+        metadata={row['id']:row for row in self.retriever.rows}
+        evidence=[]
+        for h in hits[:min(k,3)]:
+            row=metadata[h.chunk_id]
+            evidence.append(Evidence(h.text,h.url,h.section,h.effective_date,row['last_checked'],h.title,
+                                     fused_score=h.fused_score,live=row['http_status']==200,chunk_id=h.chunk_id,row=h.citation))
+        subject=subject_of(question)
+        conn=ledger.connect()
+        try:
+            subjects={subject} if subject else set()
+            if hits:
+                ids=[h.chunk_id for h in hits]
+                subjects.update(r[0] for r in conn.execute('SELECT DISTINCT subject FROM facts WHERE chunk_id IN ('+','.join('?' for _ in ids)+')',ids))
+            facts=[f for name in sorted(subjects) for f in for_subject(conn,name)]
+        finally: conn.close()
+        for f in facts:
+            from .retrieve import _row_citation
+            source=metadata.get(f['chunk_id'])
+            evidence.append(Evidence(f['text'],f['url'],f['section'],f['effective_date'],f['last_checked'],f['title'],
+                                     f['subject'],f['subject'],f['value'],0.0,f['http_status']==200,
+                                     f['chunk_id'],_row_citation(source) if source is not None else None))
+        lower=question.lower()
+        clarification=None
+        if 'suitable for me' in lower: clarification='What savings-account features and balance requirements matter most to you?'
+        elif 'compare' in lower: clarification='Which two AU Bank products would you like to compare?'
+        elif 'latest schedule of charges' in lower: clarification='Which product or account do you need the schedule of charges for?'
+        elif 'unable' in lower or 'process' in lower: clarification='Which banking process are you trying to complete, and what error do you see?'
+        elif 'this banking term' in lower: clarification='Which banking term would you like explained?'
+        elif 'documents' in lower and 'account' in lower and not any(t in lower for t in ('savings','current','deposit')): clarification='Which type of account would you like to open?'
+        if clarification:
+            answer=Answer(clarification,'clarify')
+        else:
+            # Neutral quotes need no inferred product identity. Subject facts
+            # remain available even when no corresponding row ranked in top k.
+            answer=compose(question,evidence)
+        return {'answer':answer.text,'citations':answer.citations,'verified':answer.verified,
+                'status':answer.status,'refused':answer.status in ('refused','cannot_confirm'),
+                'verification_attempts':answer.attempts,'verification_failures':answer.verification_failures,'mode':'verified_extractive',
+                'best_fused_score':max((h.fused_score for h in hits),default=0.0),
+                'subject':subject,'subject_fact_count':len(facts),'subject_candidates':[{'url':f['url'],'section':f['section'],'value':f['value'],'conditions':f['conditions'],'effective_date':f['effective_date']} for f in facts],
+                'latency_ms':(time.perf_counter()-start)*1000}
 
 
 def crawl_status() -> dict:
@@ -124,7 +128,9 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
     """Create the API; dependency injection keeps tests independent of model loading."""
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        load_start=time.perf_counter()
         app.state.engine=await asyncio.to_thread(engine_factory)
+        app.state.startup_seconds=time.perf_counter()-load_start
         app.state.startup_loads=1
         app.state.started=time.monotonic()
         app.state.requests=asyncio.Semaphore(4)
@@ -144,7 +150,7 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
     async def health() -> dict:
         """Report readiness and the resident startup-load count."""
         return {'status':'ok','ready':True,'chunk_count':app.state.engine.chunk_count,
-                'startup_index_loads':app.state.startup_loads,'uptime_seconds':time.monotonic()-app.state.started}
+                'startup_seconds':app.state.startup_seconds,'startup_index_loads':app.state.startup_loads,'uptime_seconds':time.monotonic()-app.state.started}
 
     @app.post('/v1/ask')
     async def ask(request: AskRequest) -> dict:

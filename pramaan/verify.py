@@ -23,6 +23,8 @@ class Evidence:
     value: str | None = None
     fused_score: float = 0.0
     live: bool | None = None
+    chunk_id: int | None = None
+    row: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -81,7 +83,8 @@ def verify(draft: str | list[Claim],evidence: list[Evidence],question: str = '')
         scope=_scope(text)
         eligible=[e for e in evidence if (claim.url is None or e.url==claim.url)
                   and (claim.section is None or e.section==claim.section)
-                  and (scope is None or scope in normalize(e.section or ''))]
+                  and (scope is None or scope in normalize(e.section or '')
+                       or (claim.url is not None and claim.section is not None and normalize(text)==normalize(e.text)))]
         n=normalize(text)
         supported=False
         for e in eligible:

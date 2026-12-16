@@ -79,6 +79,8 @@ def refresh_corpus(job_id: int) -> dict:
                     c.execute('INSERT OR REPLACE INTO refresh_extraction_errors VALUES (?,?)',(before['id'],error))
         # Fingerprints/lexical artifacts must reflect removed or new chunks too.
         if changed: index.build()
+        from .facts import populate
+        populate(c)
         versions.detect(c)
         result={'found':found,'fetched':fetched,'failed':failed,'changed':changed,'errors':errors,
                 'status':'succeeded' if failed==0 else 'partial'}

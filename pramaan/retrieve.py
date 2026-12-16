@@ -70,7 +70,7 @@ class Retriever:
         if manifest['model']!=MODEL: raise ValueError('Index model mismatch; rebuild index')
         conn=ledger.connect()
         try:
-            self.rows=conn.execute('SELECT c.*,d.url,d.title,d.discovered_via,d.effective_date,d.path_class,d.extraction_confidence,d.content_hash AS source_hash,n.date_confidence,p.evidence_json,l.page AS source_page FROM chunks c JOIN documents d ON d.id=c.document_id LEFT JOIN extraction_notes n ON n.document_id=d.id LEFT JOIN chunk_citations p ON p.chunk_id=c.id LEFT JOIN chunk_layout l ON l.chunk_id=c.id ORDER BY c.id').fetchall()
+            self.rows=conn.execute('SELECT c.*,d.url,d.title,d.discovered_via,d.effective_date,d.path_class,d.extraction_confidence,d.last_checked,d.http_status,d.content_hash AS source_hash,n.date_confidence,p.evidence_json,l.page AS source_page FROM chunks c JOIN documents d ON d.id=c.document_id LEFT JOIN extraction_notes n ON n.document_id=d.id LEFT JOIN chunk_citations p ON p.chunk_id=c.id LEFT JOIN chunk_layout l ON l.chunk_id=c.id ORDER BY c.id').fetchall()
         finally:
             conn.close()
         if fingerprint(self.rows)!=manifest['fingerprint']: raise ValueError('Chunk corpus changed; run python -m pramaan.index --build')
@@ -82,11 +82,14 @@ class Retriever:
         if self.vectors.shape[1]!=manifest['embedding_dimension']: raise ValueError('Embedding dimensions do not match')
         from .versions import version_key
         self.family_sections={}
+        self.rows_by_id={row['id']:row for row in self.rows}
         title_keys={title:version_key(title) for title in {row['title'] for row in self.rows}}
         for row in self.rows:
             key=title_keys[row['title']]
             if key and row['section']:
-                self.family_sections.setdefault((key,row['section']),[]).append(row)
+                from .facts import subject_of
+                subject=subject_of(row['text'],row['section'])
+                self.family_sections.setdefault((key,subject or row['section']),[]).append(row)
 
     def search(self, query: str, k: int = 12, expand: bool = True) -> list[Hit]:
         """Fuse ranked lists for each variant using RRF (constant 60).
@@ -119,10 +122,12 @@ class Retriever:
     def search_for_arbitration(self, query: str, k: int = 12, expand: bool = True) -> list[Hit]:
         """Expand versions within this resident, internally consistent snapshot."""
         from .versions import version_key
+        from .facts import subject_of
         hits=self.search(query,k,expand)
         sources={}
         for hit in hits:
-            key=(version_key(hit.title),hit.section)
+            from .facts import subject_of
+            key=(version_key(hit.title),subject_of(hit.text,hit.section) or hit.section)
             if key[0] and key[1]: sources.setdefault(key,set()).add(hit.url)
         seen={h.chunk_id for h in hits}
         for key,urls in sources.items():
@@ -130,6 +135,21 @@ class Retriever:
                 if row['id'] in seen or not any(url!=row['url'] for url in urls): continue
                 hits.append(Hit(row['id'],row['text'],row['section'],row['url'],row['title'],row['effective_date'],row['date_confidence'],row['path_class'],row['extraction_confidence'],0.0,0.0,0.0,'version_family',_row_citation(row)))
                 seen.add(row['id'])
+        # The facts path spans the entire corpus, even unrelated version
+        # families and section spellings. Appended evidence has no ranking vote.
+        from .facts import for_subject
+        conn=ledger.connect()
+        try:
+            subjects={subject_of(query)}-{None}
+            if seen:
+                subjects.update(r[0] for r in conn.execute('SELECT DISTINCT subject FROM facts WHERE chunk_id IN ('+','.join('?' for _ in seen)+')',list(seen)))
+            facts=[f for subject in subjects for f in for_subject(conn,subject)]
+        finally: conn.close()
+        for fact in facts:
+            row=self.rows_by_id.get(fact['chunk_id'])
+            if row is None or row['id'] in seen: continue
+            hits.append(Hit(row['id'],row['text'],row['section'],row['url'],row['title'],row['effective_date'],row['date_confidence'],row['path_class'],row['extraction_confidence'],0.0,0.0,0.0,'subject_fact',_row_citation(row)))
+            seen.add(row['id'])
         return hits
 
 
@@ -173,9 +193,12 @@ def expand_version_candidates(hits: list[Hit], *, conn: sqlite3.Connection | Non
         for document in membership.get(hit.url,[]):
             if document['url']==hit.url:
                 continue
-            rows=conn.execute('SELECT * FROM chunks WHERE document_id=? AND section=? ORDER BY ordinal,id',
-                              (document['id'],hit.section)).fetchall()
+            from .facts import subject_of
+            subject=subject_of(hit.text,hit.section)
+            rows=conn.execute('SELECT * FROM chunks WHERE document_id=? ORDER BY ordinal,id',(document['id'],)).fetchall()
             for row in rows:
+                if (subject_of(row['text'],row['section'])!=subject if subject else row['section']!=hit.section):
+                    continue
                 if row['id'] in seen:
                     continue
                 seen.add(row['id'])

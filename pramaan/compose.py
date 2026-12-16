@@ -23,11 +23,12 @@ class Answer:
     citations: list[dict] = field(default_factory=list)
     verified: bool = False
     attempts: int = 0
+    verification_failures: list[dict] = field(default_factory=list)
 
 
 def _citation(e: Evidence) -> dict:
     return dict(url=e.url,section=e.section,effective_date=e.effective_date,
-                last_checked=e.last_checked,title=e.title,quote=e.text)
+                last_checked=e.last_checked,title=e.title,quote=e.text,chunk_id=e.chunk_id,row=e.row)
 
 
 def _draft(question: str,evidence: list[Evidence],forbidden: list[str]) -> list[Claim]:
@@ -54,7 +55,7 @@ def compose(question: str,evidence: list[Evidence],*,product: str | None = None,
     groups={};unscoped=[]
     for e in selected:
         if e.product and e.subject and e.section and e.value is not None:
-            groups.setdefault((e.product,e.subject,e.section),[]).append(e)
+            groups.setdefault((e.product,e.subject),[]).append(e)
         else: unscoped.append(e)
     ordered=list(unscoped);conflicts=[]
     for members in groups.values():
@@ -66,7 +67,7 @@ def compose(question: str,evidence: list[Evidence],*,product: str | None = None,
             if not all(e.live is True for e in members):
                 return Answer('I cannot confirm which conflicting documents are live. Please check the official page: '+members[0].url,'cannot_confirm')
             conflicts.append((members[ruling.winner.document_id],members))
-    forbidden=[]
+    forbidden=[];failures=[]
     for attempt in range(1,3):
         claims=recompose(question,ordered,forbidden)
         check=verify(claims,ordered,question)
@@ -77,7 +78,7 @@ def compose(question: str,evidence: list[Evidence],*,product: str | None = None,
         if claims and check.passed and required<=present:
             used=[]
             for claim in claims:
-                matches=[e for e in ordered if e.url==claim.url and e.section==claim.section]
+                matches=[e for e in ordered if e.url==claim.url and e.section==claim.section and e.text==claim.text]
                 if not matches: break
                 used.append((claim,matches[0]))
             else:
@@ -86,10 +87,11 @@ def compose(question: str,evidence: list[Evidence],*,product: str | None = None,
                     current='The most recent dated source states' if winner.effective_date else 'The preferred source states; its effective date is unknown'
                     lines.append(current+': '+winner.text)
                     lines.append('Other live AU documents state a different figure:')
-                    lines.extend((e.title or e.url)+' (effective '+(e.effective_date or 'unknown')+'): '+e.text for e in members if e is not winner)
+                    lines.extend((e.title or e.url)+' (effective '+(e.effective_date or 'unknown')+'): '+e.text for e in members if e is not winner and e.value!=winner.value)
                 if not conflicts: lines=[claim.text for claim,_ in used]
                 # Metadata comes only from the evidence object, never the model.
-                return Answer('\n\n'.join(lines),'answered',[_citation(e) for _,e in used],True,attempt)
+                return Answer('\n\n'.join(lines),'answered',[_citation(e) for _,e in used],True,attempt,failures)
         forbidden=check.unmatched or [c.text for c in claims]
+        failures.append({'attempt':attempt,'unmatched':forbidden})
     official=selected[0].url
-    return Answer('I cannot confirm the current answer. Please check the official page: '+official,'cannot_confirm',attempts=2)
+    return Answer('I cannot confirm the current answer. Please check the official page: '+official,'cannot_confirm',attempts=2,verification_failures=failures)
