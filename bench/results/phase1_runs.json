@@ -1,0 +1,164 @@
+{
+  "started_at": "2026-12-16T18:11:08+00:00",
+  "base_url": "http://127.0.0.1:8000",
+  "count": 6,
+  "errors": 0,
+  "results": [
+    {
+      "run_id": 1,
+      "question": {
+        "id": "suitability",
+        "question": "Which savings account is suitable for me?"
+      },
+      "started_at": "2026-12-16T18:11:08+00:00",
+      "latency_ms": 244,
+      "error": null,
+      "response": {
+        "answer": "What savings-account features and balance requirements matter most to you?",
+        "citations": [],
+        "verified": false,
+        "status": "clarify",
+        "refused": false,
+        "verification_attempts": 0,
+        "verification_failures": [],
+        "mode": "verified_extractive",
+        "best_fused_score": 0.030776515151515152,
+        "subject": null,
+        "subject_fact_count": 0,
+        "subject_candidates": [],
+        "latency_ms": 200.60119999970993,
+        "input_language": "en-IN"
+      }
+    },
+    {
+      "run_id": 2,
+      "question": {
+        "id": "opening-documents",
+        "question": "What documents are required to open an account?"
+      },
+      "started_at": "2026-12-16T18:11:09+00:00",
+      "latency_ms": 264,
+      "error": null,
+      "response": {
+        "answer": "Which type of account would you like to open?",
+        "citations": [],
+        "verified": false,
+        "status": "clarify",
+        "refused": false,
+        "verification_attempts": 0,
+        "verification_failures": [],
+        "mode": "verified_extractive",
+        "best_fused_score": 0.031544957774465976,
+        "subject": null,
+        "subject_fact_count": 0,
+        "subject_candidates": [],
+        "latency_ms": 246.26119999993534,
+        "input_language": "en-IN"
+      }
+    },
+    {
+      "run_id": 3,
+      "question": {
+        "id": "comparison",
+        "question": "Compare two relevant AU Bank products."
+      },
+      "started_at": "2026-12-16T18:11:09+00:00",
+      "latency_ms": 268,
+      "error": null,
+      "response": {
+        "answer": "Which two AU Bank products would you like to compare?",
+        "citations": [],
+        "verified": false,
+        "status": "clarify",
+        "refused": false,
+        "verification_attempts": 0,
+        "verification_failures": [],
+        "mode": "verified_extractive",
+        "best_fused_score": 0.021682129891085117,
+        "subject": null,
+        "subject_fact_count": 0,
+        "subject_candidates": [],
+        "latency_ms": 262.75829999985945,
+        "input_language": "en-IN"
+      }
+    },
+    {
+      "run_id": 4,
+      "question": {
+        "id": "latest-charges",
+        "question": "Where can I find the latest schedule of charges?"
+      },
+      "started_at": "2026-12-16T18:11:09+00:00",
+      "latency_ms": 828,
+      "error": null,
+      "response": {
+        "answer": "Which product or account do you need the schedule of charges for?",
+        "citations": [],
+        "verified": false,
+        "status": "clarify",
+        "refused": false,
+        "verification_attempts": 0,
+        "verification_failures": [],
+        "mode": "verified_extractive",
+        "best_fused_score": 0.08308021778228632,
+        "subject": null,
+        "subject_fact_count": 0,
+        "subject_candidates": [],
+        "latency_ms": 822.1720999999889,
+        "input_language": "en-IN"
+      }
+    },
+    {
+      "run_id": 5,
+      "question": {
+        "id": "process-help",
+        "question": "I am unable to complete a process. What should I do next?"
+      },
+      "started_at": "2026-12-16T18:11:10+00:00",
+      "latency_ms": 269,
+      "error": null,
+      "response": {
+        "answer": "Which banking process are you trying to complete, and what error do you see?",
+        "citations": [],
+        "verified": false,
+        "status": "clarify",
+        "refused": false,
+        "verification_attempts": 0,
+        "verification_failures": [],
+        "mode": "verified_extractive",
+        "best_fused_score": 0.025693893735130847,
+        "subject": null,
+        "subject_fact_count": 0,
+        "subject_candidates": [],
+        "latency_ms": 262.5981999999567,
+        "input_language": "en-IN"
+      }
+    },
+    {
+      "run_id": 6,
+      "question": {
+        "id": "terminology",
+        "question": "Explain this banking term in simple language."
+      },
+      "started_at": "2026-12-16T18:11:10+00:00",
+      "latency_ms": 266,
+      "error": null,
+      "response": {
+        "answer": "Which banking term would you like explained?",
+        "citations": [],
+        "verified": false,
+        "status": "clarify",
+        "refused": false,
+        "verification_attempts": 0,
+        "verification_failures": [],
+        "mode": "verified_extractive",
+        "best_fused_score": 0.02531645569620253,
+        "subject": null,
+        "subject_fact_count": 0,
+        "subject_candidates": [],
+        "latency_ms": 260.5620999997882,
+        "input_language": "en-IN"
+      }
+    }
+  ]
+}
