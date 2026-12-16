@@ -1,0 +1,95 @@
+"""Fixture-first extractive composition and a bounded verification retry.
+
+This module imports neither retrieval nor the index and performs no I/O.
+"""
+from __future__ import annotations
+from collections.abc import Callable
+from dataclasses import dataclass,field
+from datetime import date
+from .arbitrate import Candidate,arbitrate
+from .verify import Evidence,Claim,verify
+
+# Midpoint of the two supplied measurements: (0.0266 + 0.1249) / 2.
+# This calibration applies to the measured retrieval configuration, not all RRF
+# variant counts or a probabilistic interpretation of the score.
+REFUSAL_THRESHOLD=0.07575
+
+
+@dataclass
+class Answer:
+    """An indivisible verified answer, clarification, or honest refusal."""
+    text: str
+    status: str
+    citations: list[dict] = field(default_factory=list)
+    verified: bool = False
+    attempts: int = 0
+
+
+def _citation(e: Evidence) -> dict:
+    return dict(url=e.url,section=e.section,effective_date=e.effective_date,
+                last_checked=e.last_checked,title=e.title,quote=e.text)
+
+
+def _draft(question: str,evidence: list[Evidence],forbidden: list[str]) -> list[Claim]:
+    return [Claim(e.text,e.url,e.section) for e in evidence if e.text not in forbidden]
+
+
+def compose(question: str,evidence: list[Evidence],*,product: str | None = None,
+            product_dependent: bool = False,threshold: float = REFUSAL_THRESHOLD,
+            recompose: Callable[[str,list[Evidence],list[str]],list[Claim]] = _draft) -> Answer:
+    """Compose supplied evidence with scoped arbitration and at most one retry.
+
+    Callers must supply product/subject/value metadata for like-for-like conflict
+    comparison. Missing identifiers never imply that different products conflict.
+    An injected composer receives forbidden claims after a failed first draft.
+    """
+    if not evidence or max(e.fused_score for e in evidence)<threshold:
+        return Answer('I cannot confirm an answer from the published evidence.','refused')
+    products={e.product for e in evidence if e.product}
+    if product is None and (product_dependent or len(products)>1):
+        return Answer('Which product or card variant do you hold?','clarify')
+    selected=[e for e in evidence if product is None or e.product==product]
+    if not selected:
+        return Answer('I cannot confirm an answer for that product.','refused')
+    groups={};unscoped=[]
+    for e in selected:
+        if e.product and e.subject and e.section and e.value is not None:
+            groups.setdefault((e.product,e.subject,e.section),[]).append(e)
+        else: unscoped.append(e)
+    ordered=list(unscoped);conflicts=[]
+    for members in groups.values():
+        candidates=[Candidate(i,e.url,date.fromisoformat(e.effective_date) if e.effective_date else None,
+                              section=e.section,value=e.value,subject=e.subject) for i,e in enumerate(members)]
+        ruling=arbitrate(candidates)
+        ordered.extend(members[c.document_id] for c in ruling.ranked)
+        if ruling.conflicts:
+            if not all(e.live is True for e in members):
+                return Answer('I cannot confirm which conflicting documents are live. Please check the official page: '+members[0].url,'cannot_confirm')
+            conflicts.append((members[ruling.winner.document_id],members))
+    forbidden=[]
+    for attempt in range(1,3):
+        claims=recompose(question,ordered,forbidden)
+        check=verify(claims,ordered,question)
+        # A retry cannot escape checking by returning an empty draft, dropping
+        # conflicting sources, or asserting a figure from a different section.
+        required={e.url for _,members in conflicts for e in members}
+        present={c.url for c in claims}
+        if claims and check.passed and required<=present:
+            used=[]
+            for claim in claims:
+                matches=[e for e in ordered if e.url==claim.url and e.section==claim.section]
+                if not matches: break
+                used.append((claim,matches[0]))
+            else:
+                lines=[]
+                for winner,members in conflicts:
+                    current='The most recent dated source states' if winner.effective_date else 'The preferred source states; its effective date is unknown'
+                    lines.append(current+': '+winner.text)
+                    lines.append('Other live AU documents state a different figure:')
+                    lines.extend((e.title or e.url)+' (effective '+(e.effective_date or 'unknown')+'): '+e.text for e in members if e is not winner)
+                if not conflicts: lines=[claim.text for claim,_ in used]
+                # Metadata comes only from the evidence object, never the model.
+                return Answer('\n\n'.join(lines),'answered',[_citation(e) for _,e in used],True,attempt)
+        forbidden=check.unmatched or [c.text for c in claims]
+    official=selected[0].url
+    return Answer('I cannot confirm the current answer. Please check the official page: '+official,'cannot_confirm',attempts=2)
