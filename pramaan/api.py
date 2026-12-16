@@ -19,6 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel,Field
 
 from . import ledger,versions,guard
+from .routing import classify
 from .arbitrate import Candidate,arbitrate
 from .index import model
 from .retrieve import Retriever
@@ -55,6 +56,8 @@ class EvidenceEngine:
         start=time.perf_counter()
         verdict=guard.question(question)
         if not verdict.allowed: return safe_response(verdict.message,verdict.category)
+        route=classify(question)
+        if route.category in ('secure_channel','out_of_scope'):return routed_response(route)
         from .answering import retrieval_question
         hits=self.retriever.search_for_arbitration(retrieval_question(question),k)
         metadata={row['id']:row for row in self.retriever.rows}
@@ -86,6 +89,9 @@ class EvidenceEngine:
         evidence=cleaned
         from .answering import respond
         answer=respond(question,evidence,threshold=getattr(self,'minimum_score',0.0286))
+        if route.category=='human_help':
+            answer.text=route.message+'\n\n'+answer.text
+            answer.status='escalated'
         if verdict.category=='advice_boundary':answer.text=verdict.message+'\n\n'+answer.text
         output=guard.display(answer.text)
         if not output.allowed:return safe_response(output.message,output.category)
@@ -96,7 +102,7 @@ class EvidenceEngine:
                 conn.execute('INSERT INTO operations(created_at,category,count,details) VALUES (?,?,?,?)',(ledger.now(),'evidence_injection',injection_count,'Instruction-like source text removed; inspect cited sources'))
                 conn.commit()
             finally:conn.close()
-        return {'evidence_injection_count':injection_count,'operations_flagged':bool(injection_count),'evidence_boundary':'untrusted_source_data','guard_category':verdict.category,'answer':answer.text,'citations':answer.citations,'verified':answer.verified,
+        return {'route':route.category,'route_url':route.url,'evidence_injection_count':injection_count,'operations_flagged':bool(injection_count),'evidence_boundary':'untrusted_source_data','guard_category':verdict.category,'answer':answer.text,'citations':answer.citations,'verified':answer.verified,
                 'status':answer.status,'refused':answer.status in ('refused','cannot_confirm'),
                 'verification_attempts':answer.attempts,'verification_failures':answer.verification_failures,'mode':'verified_extractive',
                 'best_fused_score':max((h.fused_score for h in hits),default=0.0),
@@ -108,7 +114,14 @@ def safe_response(message: str,category: str) -> dict:
     """Return a complete, non-echoing, labelled safety outcome."""
     return {'answer':message,'status':'refused','refused':True,'citations':[],
             'verified':False,'verification_attempts':0,'guard_category':category,
-            'mode':'guarded','complete':True}
+            'route':'secure_channel' if category in ('otp','pin','pii') else 'out_of_scope','route_url':'https://www.au.bank.in' if category in ('otp','pin','pii') else None,'mode':'guarded','complete':True}
+
+
+def routed_response(route) -> dict:
+    """Return a complete routing outcome with a clearly labelled official link."""
+    result=safe_response(route.message,'routing')
+    result.update(route=route.category,route_url=route.url,status='escalated' if route.url else 'refused')
+    return result
 
 
 def crawl_status() -> dict:
@@ -172,6 +185,8 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
         if not request.question.strip(): raise HTTPException(422,'Question cannot be whitespace')
         verdict=guard.question(request.question)
         if not verdict.allowed:return safe_response(verdict.message,verdict.category)
+        route=classify(request.question)
+        if route.category in ('secure_channel','out_of_scope'):return routed_response(route)
         async with app.state.requests:
             engine=app.state.engine
             result=await asyncio.to_thread(engine.answer,request.question,request.k)
