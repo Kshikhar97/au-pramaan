@@ -32,18 +32,18 @@ class Conversations:
             resolved=question
             if s.pending:
                 if 'this banking term' in s.pending.casefold():resolved='Explain '+question+' in simple language'
-                elif 'compare' in s.pending.casefold():resolved='Compare '+question
+                elif 'compare' in s.pending.casefold():resolved=('Compare '+question if re.search(r'compare two|compare.*relevant',s.pending,re.I) else s.pending+' and '+question)
                 else:resolved=s.pending+'\nCustomer clarification: '+question
             elif s.turns and (len(question.split())<8 or re.search(r'what about|and for|और|uske|iske',question,re.I)):
                 resolved=s.turns[-1]+'\nFollow-up: '+question
             s.updated=now
             return session_id,resolved,verdict
 
-    def finish(self,session_id: str,question: str,result: dict) -> None:
+    def finish(self,session_id: str,question: str,result: dict,resolved: str | None = None) -> None:
         """Retain redacted user context; never store raw rejected input or secrets."""
         with self.lock:
             s=self.sessions.get(session_id)
             if s is None:return
             s.turns=(s.turns+[guard.redact(question)])[-6:]
-            s.pending=guard.redact(question) if result.get('status')=='clarify' else None
+            s.pending=guard.redact(resolved or question) if result.get('status')=='clarify' else None
             s.updated=time.monotonic()

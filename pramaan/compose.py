@@ -24,6 +24,9 @@ class Answer:
     verified: bool = False
     attempts: int = 0
     verification_failures: list[dict] = field(default_factory=list)
+    chips: list[str] = field(default_factory=list)
+    claims_checked: int = 0
+    claims_struck: int = 0
 
 
 def _citation(e: Evidence) -> dict:
@@ -36,7 +39,7 @@ def _draft(question: str,evidence: list[Evidence],forbidden: list[str]) -> list[
 
 
 def compose(question: str,evidence: list[Evidence],*,product: str | None = None,
-            product_dependent: bool = False,threshold: float = REFUSAL_THRESHOLD,
+            product_dependent: bool = False,score: float | None = None,threshold: float = REFUSAL_THRESHOLD,
             recompose: Callable[[str,list[Evidence],list[str]],list[Claim]] = _draft) -> Answer:
     """Compose supplied evidence with scoped arbitration and at most one retry.
 
@@ -44,7 +47,7 @@ def compose(question: str,evidence: list[Evidence],*,product: str | None = None,
     comparison. Missing identifiers never imply that different products conflict.
     An injected composer receives forbidden claims after a failed first draft.
     """
-    if not evidence or max(e.fused_score for e in evidence)<threshold:
+    if not evidence or (max(e.fused_score for e in evidence) if score is None else score)<threshold:
         return Answer('I cannot confirm an answer from the published evidence.','refused')
     products={e.product for e in evidence if e.product}
     needs_clarification=product is None and (product_dependent or len(products)>1)
@@ -66,10 +69,11 @@ def compose(question: str,evidence: list[Evidence],*,product: str | None = None,
             if not all(e.live is True for e in members):
                 return Answer('I cannot confirm which conflicting documents are live. Please check the official page: '+members[0].url,'cannot_confirm')
             conflicts.append((members[ruling.winner.document_id],members))
-    forbidden=[];failures=[]
+    forbidden=[];failures=[];checked=struck=0
     for attempt in range(1,3):
         claims=recompose(question,ordered,forbidden)
         check=verify(claims,ordered,question)
+        checked+=len(claims);struck+=len(check.unmatched)
         # A retry cannot escape checking by returning an empty draft, dropping
         # conflicting sources, or asserting a figure from a different section.
         required={(e.url,e.section,e.text) for _,members in conflicts for e in members}
@@ -87,12 +91,12 @@ def compose(question: str,evidence: list[Evidence],*,product: str | None = None,
                     lines.append(current+': '+winner.text)
                     lines.append('Other live AU documents state a different figure:')
                     lines.extend((e.title or e.url)+' (effective '+(e.effective_date or 'unknown')+'): '+e.text for e in members if e is not winner and e.value!=winner.value)
-                if not conflicts: lines=[claim.text for claim,_ in used]
+                if not conflicts: lines=list(dict.fromkeys(claim.text for claim,_ in used))
                 # Metadata comes only from the evidence object, never the model.
                 text='\n\n'.join(lines)
                 if needs_clarification: text+='\n\nWhich product or card variant do you hold?'
-                return Answer(text,'clarify' if needs_clarification else 'answered',[_citation(e) for _,e in used],True,attempt,failures)
+                return Answer(text,'clarify' if needs_clarification else 'answered',[_citation(e) for _,e in used],True,attempt,failures,claims_checked=checked,claims_struck=struck)
         forbidden=check.unmatched or [c.text for c in claims]
         failures.append({'attempt':attempt,'unmatched':forbidden})
     official=selected[0].url
-    return Answer('I cannot confirm the current answer. Please check the official page: '+official,'cannot_confirm',attempts=2,verification_failures=failures)
+    return Answer('I cannot confirm the current answer. Please check the official page: '+official,'cannot_confirm',attempts=2,verification_failures=failures,claims_checked=checked,claims_struck=struck)

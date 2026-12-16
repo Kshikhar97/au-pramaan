@@ -9,7 +9,7 @@ class AnsweringTests(unittest.TestCase):
   for q,text,status in cases:
    with self.subTest(q=q):
     a=respond(q,[Evidence(text,'https://test.invalid/TEST_DOCUMENT','TEST_SECTION',fused_score=.03062)])
-    self.assertEqual(a.status,status);self.assertTrue(a.verified);self.assertTrue(a.citations);self.assertIn(text,a.text)
+    self.assertEqual(a.status,status);self.assertTrue(a.verified);self.assertTrue(a.citations);self.assertIn(text,a.text+'\n'+'\n'.join(c['quote'] for c in a.citations))
     if status=='clarify':self.assertEqual(a.text.count('?'),1)
  def test_locator_returns_link(self):
   a=respond('which document covers charges',[Evidence('TEST_DOCUMENT tariff','https://test.invalid/TEST_DOCUMENT','TEST_SECTION',fused_score=.1249)])

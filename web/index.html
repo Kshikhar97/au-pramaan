@@ -1,7 +1,357 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AU Pramaan · Published evidence</title>
-<style>body{margin:0;background:#edf4f0;color:#182f36;font-family:system-ui,sans-serif}main{max-width:900px;margin:auto;padding:clamp(14px,4vw,40px)}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}header a{color:#075b51}h1{font-size:clamp(1.7rem,7vw,2.5rem);margin:0}header p{margin:6px 0;color:#526b70}footer{font-size:.85rem;color:#526b70;margin-top:24px;line-height:1.6}</style>
-<script defer src="/web/pramaan-widget.js"></script></head>
-<body><main><header><div><h1>Evidence before answers.</h1><p>Explore AU Bank's published information.</p></div><a href="/admin">Admin</a></header>
-<pramaan-widget></pramaan-widget>
-<footer>Sources may cover different products, variants and effective dates. Unknown dates and missing sections are shown explicitly. Voice input requires a supported browser and microphone permission.</footer></main></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AU Pramaan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;450;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:      #F6F7F8;
+    --surface:    #FFFFFF;
+    --ink:        #15191F;
+    --ink-soft:   #4A535F;
+    --ink-faint:  #818B97;
+    --rule:       #E2E6EA;
+    --rule-firm:  #C9D0D7;
+    --verified:   #0F6E4F;
+    --verified-bg:#EAF3EF;
+    --disputed:   #8A5300;
+    --disputed-bg:#FBF2E4;
+    --focus:      #1A4FA0;
+
+    --step--1: 0.8125rem;
+    --step-0:  0.9375rem;
+    --step-1:  1.0625rem;
+    --step-2:  1.375rem;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    font-size: var(--step-0);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .frame {
+    max-width: 44rem;
+    margin: 0 auto;
+    height: 100dvh;
+    background: var(--surface);
+    border-left: 1px solid var(--rule);
+    border-right: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ---------- header ---------- */
+
+  header {
+    flex: none;
+    padding: 1.1rem 1.5rem 0.95rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .wordmark {
+    font-size: var(--step-1);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin: 0;
+  }
+
+  .standfirst {
+    margin: 0.15rem 0 0;
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+    max-width: 32rem;
+  }
+
+  /* ---------- transcript ---------- */
+
+  .transcript {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1.5rem 1.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2.1rem;
+  }
+
+  .asked {
+    align-self: flex-end;
+    max-width: 30rem;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 0.6rem 0.6rem 0.15rem 0.6rem;
+    padding: 0.6rem 0.85rem;
+    color: var(--ink-soft);
+  }
+
+  .answer { max-width: 38rem; }
+
+  .answer p { margin: 0 0 0.85rem; }
+  .answer p:last-child { margin-bottom: 0; }
+
+  .figure {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- the evidence rail ---------- */
+
+  .evidence {
+    margin: 1rem 0 0;
+    padding: 0.1rem 0 0.1rem 1rem;
+    border-left: 2px solid var(--verified);
+  }
+
+  .evidence.is-disputed { border-left-color: var(--disputed); }
+  .evidence.is-unknown  { border-left-color: var(--rule-firm); }
+
+  .quote {
+    font-family: 'IBM Plex Serif', Georgia, serif;
+    font-size: var(--step-0);
+    line-height: 1.5;
+    color: var(--ink);
+    margin: 0 0 0.5rem;
+  }
+
+  .provenance {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.1rem 0.7rem;
+  }
+
+  .provenance dt {
+    color: var(--ink-faint);
+    font-weight: 450;
+  }
+
+  .provenance dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .provenance a {
+    color: inherit;
+    text-decoration-color: var(--rule-firm);
+    text-underline-offset: 2px;
+  }
+  .provenance a:hover { text-decoration-color: var(--ink-soft); }
+
+  .stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--verified);
+    background: var(--verified-bg);
+    border-radius: 0.25rem;
+    padding: 0.1rem 0.4rem;
+    white-space: nowrap;
+  }
+
+  .stamp.is-disputed { color: var(--disputed); background: var(--disputed-bg); }
+  .stamp.is-unknown  { color: var(--ink-soft); background: var(--paper); }
+
+  .stamp svg { flex: none; }
+
+  /* ---------- conflict disclosure ---------- */
+
+  .conflict {
+    margin-top: 0.9rem;
+    border: 1px solid var(--rule);
+    border-radius: 0.4rem;
+    overflow: hidden;
+  }
+
+  .conflict > summary {
+    cursor: pointer;
+    padding: 0.55rem 0.8rem;
+    font-size: var(--step--1);
+    color: var(--disputed);
+    background: var(--disputed-bg);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .conflict > summary::-webkit-details-marker { display: none; }
+  .conflict > summary::after {
+    content: 'Show';
+    margin-left: auto;
+    padding-left: 0.5rem;
+    color: var(--ink-soft);
+    flex: none;
+  }
+  .conflict > summary > span { flex: 1; min-width: 0; }
+  .conflict[open] > summary::after { content: 'Hide'; }
+
+  .conflict-body {
+    padding: 0.8rem;
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  .other {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.15rem 0.7rem;
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+
+  .other .amount {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  /* ---------- clarify ---------- */
+
+  .clarify {
+    margin-top: 0.9rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .chip {
+    font: inherit;
+    font-size: var(--step--1);
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--rule-firm);
+    border-radius: 1rem;
+    padding: 0.3rem 0.75rem;
+    cursor: pointer;
+  }
+  .chip:hover { border-color: var(--ink-soft); }
+
+  /* ---------- composer ---------- */
+
+  .composer {
+    flex: none;
+    background: var(--surface);
+    border-top: 1px solid var(--rule);
+    padding: 0.8rem 1.5rem 1.1rem;
+  }
+
+  .field {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    border: 1px solid var(--rule-firm);
+    border-radius: 0.55rem;
+    padding: 0.4rem 0.4rem 0.4rem 0.85rem;
+    background: var(--surface);
+  }
+
+  .field:focus-within {
+    border-color: var(--focus);
+    box-shadow: 0 0 0 3px rgba(26,79,160,0.12);
+  }
+
+  .field textarea {
+    flex: 1;
+    border: 0;
+    resize: none;
+    font: inherit;
+    color: inherit;
+    background: none;
+    padding: 0.35rem 0;
+    max-height: 7rem;
+  }
+  .field textarea:focus { outline: none; }
+  .field textarea::placeholder { color: var(--ink-faint); }
+
+  .icon-btn {
+    flex: none;
+    width: 2.1rem;
+    height: 2.1rem;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 0.4rem;
+    background: none;
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+  .icon-btn:hover { background: var(--paper); color: var(--ink); }
+
+  .icon-btn.send { background: var(--ink); color: #fff; }
+  .icon-btn.send:hover { background: #000; }
+
+  .icon-btn.listening {
+    background: var(--verified-bg);
+    color: var(--verified);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .foot {
+    margin: 0.65rem 0 0;
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+    text-align: center;
+  }
+
+  @media (max-width: 34rem) {
+    .frame { border: 0; }
+    header, .transcript, .composer { padding-left: 1rem; padding-right: 1rem; }
+    .provenance { grid-template-columns: 1fr; gap: 0; }
+    .provenance dt { margin-top: 0.3rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="frame">
+
+  <header>
+    <p class="wordmark">AU Pramaan</p>
+    <p class="standfirst">Charges, rates and products, answered from AU’s own published documents.</p>
+  </header>
+
+  <main class="transcript">
+  </main>
+
+  <form class="composer" onsubmit="return false">
+    <div class="field">
+      <label for="ask" class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Ask a question</label>
+      <textarea id="ask" rows="1" placeholder="Ask about a charge or a product"></textarea>
+      <button type="button" class="icon-btn" aria-label="Ask by voice">
+        <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="6.2" y="1.8" width="5.6" height="9" rx="2.8"/><path d="M3.6 8.4a5.4 5.4 0 0 0 10.8 0M9 13.8v2.4"/></svg>
+      </button>
+      <button type="submit" class="icon-btn send" aria-label="Send question">
+        <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14.5V3.5M4.5 8L9 3.5 13.5 8"/></svg>
+      </button>
+    </div>
+    <p class="foot">Public information only. Pramaan holds no account data and makes no transactions.</p>
+  </form>
+
+</div>
+<script defer src="/web/pramaan-widget.js" data-pramaan-demo></script>
+</body>
+</html>

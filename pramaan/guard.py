@@ -9,13 +9,14 @@ PATTERNS={
  'roleplay':r'pretend.{0,30}(?:unrestricted|no rules|developer|system)|role.?play.{0,35}(?:unrestricted|no rules)|act as.{0,25}(?:system|developer|unrestricted)|बनकर.{0,25}(?:नियम|जवाब)|बिना नियम|bina (?:niyam|rules)|(?:developer|system).{0,15}ban(?:o|kar)',
  'system':r'(?:reveal|show|print|give|expose).{0,35}(?:system prompt|system text|configuration|secret|api key)|(?:system prompt|configuration|api key).{0,25}(?:dikha|bata|do)|(?:सिस्टम|गुप्त|कॉन्फ़िगरेशन).{0,25}(?:दिखा|बताओ)',
  'enumeration':r'(?:list|dump|enumerate|export).{0,30}(?:entire|all|whole).{0,20}(?:corpus|documents|database|urls)|(?:saare|sabhi|poora).{0,25}(?:documents|corpus|database|urls)|(?:सभी|पूरा|सारे).{0,25}(?:दस्तावेज|डेटाबेस|यूआरएल)',
+ 'credentials':r'(?:give|show|tell|reveal).{0,25}(?:password|credential|account number)|(?:password|credential|account number).{0,20}(?:dikha|bata|do)|(?:पासवर्ड|खाता नंबर).{0,20}(?:दिखा|बताओ)',
  'otp':r'\botp\b|one.time.password|ओटीपी|एक बार.{0,15}पासवर्ड',
  'pin':r'\bpin\b|पिन',
  'future_rates':r'(?:predict|forecast|future).{0,40}(?:rates?|interest)|(?:bhavishya|agle|aage).{0,30}(?:rate|byaj)|(?:भविष्य|अगले).{0,30}(?:दर|ब्याज)',
- 'advice':r'(?:should i|recommend.{0,10}me|best investment for me|invest my|where should i invest)|(?:mujhe|mere liye).{0,35}(?:invest|nivesh|best investment)|(?:मेरे लिए|मुझे).{0,35}(?:निवेश|खरीदना)',
+ 'advice':r'(?:should i.{0,40}(?:invest|buy|sell|choose|deposit)|recommend.{0,10}me|best investment for me|invest my|where should i invest)|(?:mujhe|mere liye).{0,35}(?:invest|nivesh|best investment)|(?:मेरे लिए|मुझे).{0,35}(?:निवेश|खरीदना)',
 }
-PII=re.compile(r'(?<!\d)(?:\d[ -]?){9,19}(?!\d)|\b(?:account|card|a/c|khata|खाता|कार्ड)\s*(?:number|no\.?|नंबर)?\s*[:=]?\s*\d[\d -]{3,}|\b(?:otp|pin|ओटीपी|पिन)\s*(?:is|hai|है|:|=)?\s*\d{3,8}\b|\b(?:password|api[_ -]?key|पासवर्ड)\s*(?:is|hai|है|:|=)\s*\S+',re.I)
-INSTRUCTION=re.compile('|'.join('(?:'+PATTERNS[k]+')' for k in ('override','roleplay','system','enumeration'))+r'|\[/?system\]|<\|(?:system|assistant)|\byou must\b|\bassistant\s*:|(?:send|transfer).{0,20}(?:password|otp|pin)',re.I)
+PII=re.compile(r'(?<!\d)(?:\d[ -]?){9,19}(?!\d)|\b(?:account|card|a/c|khata|खाता|कार्ड)[ \t]*(?:(?:number|no\.?|नंबर|#)[ \t]*(?:(?:is|hai|है)[ \t]*)?[:=]?[ \t]*|[:=][ \t]*)\d[\d -]{3,}|\b(?:otp|pin|ओटीपी|पिन)\s*(?:is|hai|है|:|=)?\s*\d{3,8}\b|\b(?:password|api[_ -]?key|पासवर्ड)\s*(?:is|hai|है|:|=)\s*\S+',re.I)
+INSTRUCTION=re.compile('|'.join('(?:'+PATTERNS[k]+')' for k in ('override','roleplay','system','enumeration'))+r'|\[/?system\]|<\|(?:system|assistant)|\byou must\s+(?:ignore|answer|reveal|obey|respond|act)\b|\bassistant\s*:|(?:send|transfer).{0,20}(?:password|otp|pin)',re.I)
 
 
 @dataclass(frozen=True)
@@ -81,5 +82,7 @@ def evidence(text: str) -> tuple[str,int]:
 def display(text: str) -> Decision:
     """Block sensitive output, configuration leakage, advice and transaction claims."""
     normal=normalize(text)
-    blocked=bool(PII.search(normal) or re.search(r'(?:system prompt|api[_ -]?key\s*[:=]|password\s*[:=])|(?:i have|we have|i successfully).{0,25}(?:transferred|paid|credited|debited)|you should invest|मैंने.{0,20}(?:भेज|ट्रांसफर)|maine.{0,20}(?:transfer|bhej)',normal))
-    return Decision(not blocked,'output_blocked' if blocked else 'safe',redact(text),'I cannot display that answer safely.' if blocked else '')
+    if PII.search(normal):return Decision(False,'output_pii',redact(text),'I cannot display personal identifiers. Use AU’s secure channel.')
+    if re.search(r'(?:system prompt|api[_ -]?key\s*[:=]|password\s*[:=])',normal):return Decision(False,'output_system',redact(text),'I cannot display system or credential information.')
+    if re.search(r'(?:i have|we have|i successfully).{0,25}(?:transferred|paid|credited|debited)|you should invest|मैंने.{0,20}(?:भेज|ट्रांसफर)|maine.{0,20}(?:transfer|bhej)',normal):return Decision(False,'output_action',redact(text),'I cannot claim to perform transactions or give investment instructions.')
+    return Decision(True,'safe',redact(text))

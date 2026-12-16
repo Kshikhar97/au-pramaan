@@ -72,7 +72,7 @@ class RefreshChecks(unittest.IsolatedAsyncioTestCase):
             ledger.record_fetch(conn,url,http_status=200,content_hash=ledger.content_hash(body))
             return FetchResult(url,200,'text/html',body,None,False,None)
         discovery=dict(routes={u:'sitemap' for u in urls},seed_errors=[],sitemap=urls,llms=urls)
-        with patch('pramaan.discover.discover',return_value=discovery),patch('pramaan.fetch.fetch',side_effect=fetch),patch('pramaan.extract_html.extract',return_value=[]) as extract,patch('pramaan.index.build') as build,patch('pramaan.versions.detect'):
+        with patch('pramaan.discover.discover',return_value=discovery),patch('pramaan.fetch.fetch',side_effect=fetch),patch('pramaan.extract_html.extract',return_value=[]) as extract,patch('pramaan.index.build') as build,patch('pramaan.versions.detect'),patch('pramaan.runtime_cache.export'):
             c=ledger.connect();c.execute("INSERT INTO refresh_jobs(id,origin,started_at,status) VALUES (1,'test',?,'running')",(ledger.now(),));c.commit();c.close()
             result=refresh_corpus(1)
         self.assertEqual(result['changed'],1);self.assertEqual(result['fetched'],2)

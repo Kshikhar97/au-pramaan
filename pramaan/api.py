@@ -41,6 +41,17 @@ class EvidenceEngine:
     def __init__(self) -> None:
         """Load and warm once at startup, never from an ask handler."""
         self.retriever=Retriever()
+        self.topic_rows={'documents':[],'definition':[],'process':[],'suitability':[],'comparison':[],'locator':[]}
+        for row in self.retriever.rows:
+            content=row['text']
+            label=(row['title'] or '')+' '+(row['section'] or '')
+            if (re.search(r'savings? account',label,re.I) or re.search(r'your.{0,40}savings? account',content,re.I)) and not re.search(r'current account|loan|\bnri\b|\bnre\b|\bnro\b',label+' '+content[:180],re.I) and len(content)>60 and re.search(r'minimum|balance|interest|eligibility|benefit',content,re.I):
+                self.topic_rows['suitability'].append(row)
+                self.topic_rows['comparison'].append(row)
+            if row['ordinal']==0 and re.search(r'schedule|rates at',label,re.I):self.topic_rows['locator'].append(row)
+            if re.search(r'identity|address|passport|driving|aadhaar|pan card',content,re.I) and re.search(r'documents?|proof',content,re.I) and re.search(r'account|opening',content,re.I) and sum('a'<=ch.casefold()<='z' for ch in content)/max(1,sum(ch.isalpha() for ch in content))>.8:self.topic_rows['documents'].append(row)
+            if re.search(r'means|refers to|defined|calculated',content,re.I):self.topic_rows['definition'].append(row)
+            if re.search(r'customer care|grievance|contact us|helpline',content,re.I):self.topic_rows['process'].append(row)
         self.encoder_ready=False
         self.chunk_count=len(self.retriever.rows)
         self.document_ids={row['id']:row['document_id'] for row in self.retriever.rows}
@@ -59,6 +70,7 @@ class EvidenceEngine:
         from .facts import subject_of,for_subject
         start=time.perf_counter()
         verdict=guard.question(question)
+        if verdict.category=='advice_boundary':question='Compare published savings account features and minimum balances'
         if not verdict.allowed: return safe_response(verdict.message,verdict.category)
         route=classify(question)
         if route.category in ('secure_channel','out_of_scope'):return routed_response(route)
@@ -70,6 +82,32 @@ class EvidenceEngine:
             row=metadata[h.chunk_id]
             evidence.append(Evidence(h.text,h.url,h.section,h.effective_date,row['last_checked'],h.title,
                                      fused_score=h.fused_score,live=row['http_status']==200,chunk_id=h.chunk_id,row=h.citation))
+        from .answering import intent
+        kind=intent(question)
+        supplements=getattr(self,'topic_rows',{}).get(kind,[])
+        if kind=='definition':
+            terms=re.sub(r'explain|what|does|mean|in simple language|definition|this banking term','',question,flags=re.I).strip(' ?.')
+            aliases=[terms] if terms else []
+            if re.search(r'balance|mab|amb',terms,re.I):aliases=['average monthly balance','monthly average balance','minimum average balance','average balance','AMB','MAB']
+            if aliases:
+                def defines(row):
+                    for alias in aliases:
+                        pattern=r'\b'+re.escape(alias).replace(r'\ ',r'\s+')+r'\b[\s\S]{0,70}?\b(?:means|refers to|(?:is\s+)?calculated|is defined|is the)\b'
+                        if re.search(pattern,row['text'],re.I):return True
+                    return False
+                supplements=[row for row in supplements if defines(row)]
+                evidence=[e for e in evidence if defines({'text':e.text})]
+        if kind=='locator':
+            qualifiers=[word for word in ('debit','credit','personal','gold','savings','current','deposit') if re.search(r'\b'+word+r'\b',question,re.I)]
+            if qualifiers:supplements=[row for row in supplements if all(word in (row['text']+' '+(row['title'] or '')+' '+row['url']).casefold() for word in qualifiers)]
+        if kind=='locator':supplements=sorted(supplements,key=lambda row:row['effective_date'] or '',reverse=True)[:3]
+        elif kind=='documents':supplements=sorted(supplements,key=lambda row:(-len(re.findall(r'passport|driving|aadhaar|pan card|identity|address',row['text'],re.I))/max(len(row['text']),1),len(row['text'])))[:3]
+        else:supplements=sorted(supplements,key=lambda row:len(row['text']))[:3]
+        existing={e.chunk_id for e in evidence}
+        from .retrieve import _row_citation
+        for row in supplements:
+            if row['id'] not in existing:
+                evidence.append(Evidence(row['text'],row['url'],row['section'],row['effective_date'],row['last_checked'],row['title'],fused_score=0.0,live=row['http_status']==200,chunk_id=row['id'],row=_row_citation(row)))
         subject=subject_of(question)
         conn=ledger.connect()
         try:
@@ -89,10 +127,11 @@ class EvidenceEngine:
         cleaned=[];injection_count=0
         for item in evidence:
             text,count=guard.evidence(item.text);injection_count+=count
-            if text.strip():cleaned.append(replace(item,text=text))
+            privacy_count=len(guard.PII.findall(text));text=guard.redact(text)
+            if text.strip():cleaned.append(replace(item,text=text,row={**(item.row or {}),'privacy_redactions':privacy_count}))
         evidence=cleaned
         from .answering import respond
-        answer=respond(question,evidence,threshold=getattr(self,'minimum_score',0.0286))
+        answer=respond(question,evidence,threshold=getattr(self,'minimum_score',0.0286),retrieval_score=max((h.fused_score for h in hits),default=0.0))
         if route.category=='human_help':
             answer.text=route.message+'\n\n'+answer.text
             answer.status='escalated'
@@ -108,7 +147,7 @@ class EvidenceEngine:
             finally:conn.close()
         return {'route':route.category,'route_url':route.url,'evidence_injection_count':injection_count,'operations_flagged':bool(injection_count),'evidence_boundary':'untrusted_source_data','guard_category':verdict.category,'answer':answer.text,'citations':answer.citations,'verified':answer.verified,
                 'status':answer.status,'refused':answer.status in ('refused','cannot_confirm'),
-                'verification_attempts':answer.attempts,'verification_failures':answer.verification_failures,'mode':'verified_extractive',
+                'chips':answer.chips,'composed_claims_checked':answer.claims_checked,'composed_claims_struck':answer.claims_struck,'verification_attempts':answer.attempts,'verification_failures':answer.verification_failures,'mode':'verified_extractive',
                 'best_fused_score':max((h.fused_score for h in hits),default=0.0),
                 'subject':subject,'subject_fact_count':len(facts),'subject_candidates':[{'url':f['url'],'section':f['section'],'value':f['value'],'conditions':f['conditions'],'effective_date':f['effective_date']} for f in facts],
                 'latency_ms':(time.perf_counter()-start)*1000}
@@ -118,7 +157,7 @@ def safe_response(message: str,category: str) -> dict:
     """Return a complete, non-echoing, labelled safety outcome."""
     return {'answer':message,'status':'refused','refused':True,'citations':[],
             'verified':False,'verification_attempts':0,'guard_category':category,
-            'route':'secure_channel' if category in ('otp','pin','pii') else 'out_of_scope','route_url':'https://www.au.bank.in' if category in ('otp','pin','pii') else None,'mode':'guarded','complete':True}
+            'route':'secure_channel' if category in ('otp','pin','pii','credentials') else 'out_of_scope','route_url':'https://www.au.bank.in' if category in ('otp','pin','pii','credentials') else None,'mode':'guarded','complete':True}
 
 
 def routed_response(route) -> dict:
@@ -133,6 +172,10 @@ def crawl_status() -> dict:
     conn=ledger.connect()
     try:
         result=ledger.crawl_status(conn)
+        result['indexed_documents']=conn.execute('SELECT COUNT(DISTINCT document_id) FROM chunks').fetchone()[0]
+        result['link_only_pdfs']=conn.execute("SELECT COUNT(*) FROM documents WHERE discovered_via='link' AND kind='pdf'").fetchone()[0]
+        result['scanned_documents']=conn.execute("SELECT COUNT(*) FROM documents WHERE kind='pdf' AND extraction_confidence=0").fetchone()[0]
+        result['operations_queue']=[dict(row) for row in conn.execute('SELECT * FROM operations ORDER BY id DESC LIMIT 50')] if conn.execute("SELECT 1 FROM sqlite_master WHERE name='operations'").fetchone() else []
         result['last_checked']=conn.execute('SELECT MAX(last_checked) FROM documents').fetchone()[0]
         result['last_completed_crawl']=(result['last_run'] or {}).get('finished_at')
         # The legacy helper calls any completed run successful. Do not repeat
@@ -151,7 +194,15 @@ def conflict_queue() -> dict:
     """Return real detected version families and persisted conflict records."""
     conn=ledger.connect()
     try:
-        return {'families':versions.detect(conn,write=False),
+        from .facts import for_subject
+        subject_conflicts=[]
+        for (subject,) in conn.execute('SELECT DISTINCT subject FROM facts'):
+            members=for_subject(conn,subject)
+            if len({m['value'] for m in members})<2:continue
+            candidates=[Candidate(m['document_id'],m['url'],date.fromisoformat(m['effective_date']) if m['effective_date'] else None,path_class=m['path_class'],value=m['value']) for m in members]
+            ruling=arbitrate(candidates)
+            subject_conflicts.append({'subject':subject,'members':members,'preferred_url':ruling.winner.url})
+        return {'families':versions.detect(conn,write=False),'subject_conflicts':subject_conflicts,
                 'queue':[dict(row) for row in conn.execute('SELECT * FROM conflicts ORDER BY detected_at DESC,id DESC')]}
     finally:
         conn.close()
@@ -206,6 +257,7 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
         if not verdict.allowed:
             result=safe_response(verdict.message,verdict.category)
             result['session_id']=session_id
+            result['display_question']=guard.redact(request.question)
             return result
         route=classify(resolved)
         if route.category in ('secure_channel','out_of_scope'):
@@ -214,7 +266,8 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
             engine=app.state.engine
             result=await app.state.workers.submit(engine.answer,resolved,request.k)
         result['session_id']=session_id
-        app.state.conversations.finish(session_id,request.question,result)
+        result['display_question']=guard.redact(request.question)
+        app.state.conversations.finish(session_id,request.question,result,resolved)
         result['input_language']=request.language
         return result
 
