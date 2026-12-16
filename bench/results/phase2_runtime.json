@@ -1,0 +1,48 @@
+{
+  "startup": {
+    "process_cold": true,
+    "file_cache": "uncontrolled",
+    "observer_launch_to_health_seconds": 2.621127900000829,
+    "health": {
+      "status": "ok",
+      "ready": true,
+      "encoder_ready": false,
+      "encoder_error": null,
+      "chunk_count": 66837,
+      "startup_seconds": 2.650025499999174,
+      "startup_index_loads": 1,
+      "uptime_seconds": 0.4564336000003095
+    },
+    "first_query_ms": 17524.680099999387
+  },
+  "profile": {
+    "snapshot_load_seconds": 2.130220900000495,
+    "encoder_load_seconds": 16.39733399999932,
+    "samples": [
+      {
+        "total_ms": 1047.9975999996896,
+        "expansion_ms": 186.47759999930713
+      },
+      {
+        "total_ms": 703.0420999999478,
+        "expansion_ms": 4.821800000172516
+      },
+      {
+        "total_ms": 635.9853999992993,
+        "expansion_ms": 5.898999999772059
+      },
+      {
+        "total_ms": 614.0083000000232,
+        "expansion_ms": 5.55510000049253
+      },
+      {
+        "total_ms": 700.1522000000477,
+        "expansion_ms": 5.370500000026368
+      }
+    ],
+    "devanagari_any_documents": 178,
+    "devanagari_50_chars_documents": 104,
+    "devanagari_majority_documents": 60
+  },
+  "qualification": "Fresh process, OS file cache uncontrolled. Listener/index become available before encoder_ready; cold first request includes encoder warm-up. No new embeddings."
+}

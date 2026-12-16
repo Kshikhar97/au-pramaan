@@ -41,13 +41,16 @@ class EvidenceEngine:
     def __init__(self) -> None:
         """Load and warm once at startup, never from an ask handler."""
         self.retriever=Retriever()
-        model()
-        self.retriever.search('banking fees',k=1)
+        self.encoder_ready=False
         self.chunk_count=len(self.retriever.rows)
         self.document_ids={row['id']:row['document_id'] for row in self.retriever.rows}
         self.document_routes={row['id']:row['discovered_via'] for row in self.retriever.rows}
         self.minimum_score=float(os.getenv('PRAMAAN_MIN_RRF_SCORE','0.0286'))
         if not 0<=self.minimum_score<=1: raise ValueError('PRAMAAN_MIN_RRF_SCORE must be between 0 and 1')
+
+    def warm(self) -> None:
+        """Warm the one CPU encoder in the background; expose readiness separately."""
+        model();self.retriever.search('banking fees',k=1);self.encoder_ready=True
 
     def answer(self, question: str, k: int = 12) -> dict:
         """Compose and verify resident evidence plus corpus-wide subject facts."""
@@ -159,6 +162,12 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
         load_start=time.perf_counter()
         app.state.engine=await asyncio.to_thread(engine_factory)
         app.state.startup_seconds=time.perf_counter()-load_start
+        app.state.warm_error=None
+        async def warm_encoder() -> None:
+            if not hasattr(app.state.engine,'warm'):return
+            try:await asyncio.to_thread(app.state.engine.warm)
+            except Exception as exc:app.state.warm_error=type(exc).__name__
+        app.state.encoder_task=asyncio.create_task(warm_encoder())
         app.state.startup_loads=1
         app.state.started=time.monotonic()
         app.state.requests=asyncio.Semaphore(4)
@@ -167,10 +176,12 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
         from .refresh import RefreshService
         async def reload_index() -> None:
             engine=await asyncio.to_thread(engine_factory)
+            if hasattr(engine,'warm'):await asyncio.to_thread(engine.warm)
             app.state.engine=engine
         app.state.refresh_service=RefreshService(reload_index,enabled=os.getenv('PRAMAAN_SCHEDULE_REFRESH','1')!='0',interval=float(os.getenv('PRAMAAN_REFRESH_SECONDS','86400')))
         app.state.refresh_service.start()
         yield
+        await app.state.encoder_task
         if app.state.refresh_service is not None:
             await app.state.refresh_service.close()
     app=FastAPI(title='AU Pramaan API',version='1.0.0',lifespan=lifespan)
@@ -179,7 +190,7 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
     @app.get('/v1/health')
     async def health() -> dict:
         """Report readiness and the resident startup-load count."""
-        return {'status':'ok','ready':True,'chunk_count':app.state.engine.chunk_count,
+        return {'status':'ok','ready':True,'encoder_ready':getattr(app.state.engine,'encoder_ready',True),'encoder_error':app.state.warm_error,'chunk_count':app.state.engine.chunk_count,
                 'startup_seconds':app.state.startup_seconds,'startup_index_loads':app.state.startup_loads,'uptime_seconds':time.monotonic()-app.state.started}
 
     @app.post('/v1/ask')

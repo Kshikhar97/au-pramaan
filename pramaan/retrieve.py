@@ -5,6 +5,8 @@ import gzip
 import json
 import re
 import sqlite3
+import threading
+ENCODER_LOCK=threading.Lock()
 
 import numpy as np
 from rank_bm25 import BM25Okapi
@@ -64,8 +66,19 @@ def query_variants(query: str, expand: bool = True) -> list[str]:
 class Retriever:
     """Load one consistent corpus snapshot, including superseded and undated rows."""
 
-    def __init__(self) -> None:
+    def __init__(self,*,use_cache: bool = True) -> None:
         """Load citation metadata and both indexes, rejecting stale artifacts."""
+        cached=None
+        if use_cache:
+            from .runtime_cache import load
+            cached=load()
+        if cached is not None:
+            self.rows=cached['rows'];self.bm25=cached['bm25'];self.vectors=cached['vectors']
+            self.rows_by_id={row['id']:row for row in self.rows}
+            self.family_sections={key:[self.rows_by_id[i] for i in members] for key,members in cached['families'].items()}
+            return
+        import sys
+        print('Serving snapshot absent or explicitly bypassed: loading ledger (slow path)',file=sys.stderr,flush=True)
         manifest=json.loads((INDEX_DIR/'manifest.json').read_text())
         if manifest['model']!=MODEL: raise ValueError('Index model mismatch; rebuild index')
         conn=ledger.connect()
@@ -101,7 +114,8 @@ class Retriever:
         if k<1: raise ValueError('k must be positive')
         if not query.strip(): return []
         variants=query_variants(query,expand)
-        embeddings=model().encode([QUERY_PREFIX+v for v in variants],normalize_embeddings=True,convert_to_numpy=True,show_progress_bar=False)
+        with ENCODER_LOCK:
+            embeddings=model().encode([QUERY_PREFIX+v for v in variants],normalize_embeddings=True,convert_to_numpy=True,show_progress_bar=False)
         fused=np.zeros(len(self.rows),dtype=np.float64)
         best_bm=np.zeros(len(self.rows))
         best_vec=np.full(len(self.rows),-1.0)
@@ -121,9 +135,11 @@ class Retriever:
 
     def search_for_arbitration(self, query: str, k: int = 12, expand: bool = True) -> list[Hit]:
         """Expand versions within this resident, internally consistent snapshot."""
+        import time
         from .versions import version_key
         from .facts import subject_of
         hits=self.search(query,k,expand)
+        expansion_start=time.perf_counter()
         sources={}
         for hit in hits:
             from .facts import subject_of
@@ -150,6 +166,7 @@ class Retriever:
             if row is None or row['id'] in seen: continue
             hits.append(Hit(row['id'],row['text'],row['section'],row['url'],row['title'],row['effective_date'],row['date_confidence'],row['path_class'],row['extraction_confidence'],0.0,0.0,0.0,'subject_fact',_row_citation(row)))
             seen.add(row['id'])
+        self.last_expansion_ms=(time.perf_counter()-expansion_start)*1000
         return hits
 
 

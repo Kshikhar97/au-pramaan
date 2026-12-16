@@ -7,6 +7,9 @@ from pathlib import Path
 import re
 import sys
 import sqlite3
+import threading
+MODEL_LOCK=threading.Lock()
+_MODEL_INSTANCE=None
 from typing import TYPE_CHECKING, Sequence
 
 if TYPE_CHECKING:
@@ -31,10 +34,14 @@ def tokenize(text: str) -> list[str]:
 @lru_cache(maxsize=1)
 def model() -> "SentenceTransformer":
     """Load the specified BGE encoder on CPU, shared across queries."""
-    from sentence_transformers import SentenceTransformer
-    import torch
-    torch.set_num_threads(min(4, torch.get_num_threads()))
-    return SentenceTransformer(MODEL, device='cpu')
+    global _MODEL_INSTANCE
+    with MODEL_LOCK:
+        if _MODEL_INSTANCE is None:
+            from sentence_transformers import SentenceTransformer
+            import torch
+            torch.set_num_threads(min(4, torch.get_num_threads()))
+            _MODEL_INSTANCE=SentenceTransformer(MODEL,device='cpu',local_files_only=True)
+        return _MODEL_INSTANCE
 
 
 def prepare_tables(conn: sqlite3.Connection) -> int:
