@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parent
 
 
 def run(questions: list[dict],base_url: str,output: Path,*,db: Path | None = None) -> dict:
-    """Record verbatim API outcomes; verification stays NULL until Section B exists."""
+    """Record API outcomes; preserve verifier results only when actually measured."""
     conn=ledger.connect(db) if db else ledger.connect()
     results=[]
     try:

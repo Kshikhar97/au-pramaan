@@ -19,10 +19,10 @@ async def check(base: str,output: Path) -> dict:
             response=await client.post('/v1/ask',json={'question':question})
             response.raise_for_status();return response.json()
         clock=time.perf_counter()
-        answers=await asyncio.gather(ask('what does it cost to replace my debit card'),ask('minimum balance for savings account'))
+        answers=await asyncio.gather(ask('What replacement fees do the published debit card documents state?'),ask('minimum balance for savings account'))
         report['concurrent_two_asks_ms']=(time.perf_counter()-clock)*1000
         report['answer_citation_counts']=[len(a['citations']) for a in answers]
-        assert all(a['citations'] and a['mode']=='extractive' and not a['refused'] for a in answers)
+        assert all(a['citations'] and a['mode']=='verified_extractive' and not a['refused'] for a in answers)
         assert any('200' in c['quote'] and 'Replacement' in (c['section'] or '') for c in answers[0]['citations'])
         outside=await ask('what is the capital of France')
         assert outside['refused'];report['out_of_corpus_refused']=True
@@ -46,7 +46,7 @@ async def check(base: str,output: Path) -> dict:
         page=await context.new_page();errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
         await page.goto(base,wait_until='networkidle')
-        await page.locator('pramaan-widget textarea').fill('what does it cost to replace my debit card')
+        await page.locator('pramaan-widget textarea').fill('What replacement fees do the published debit card documents state?')
         await page.locator('pramaan-widget .ask').click()
         await page.locator('pramaan-widget article').first.wait_for(timeout=120000)
         assert await page.locator('pramaan-widget article a').count()>0

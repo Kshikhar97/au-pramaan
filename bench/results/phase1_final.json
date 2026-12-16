@@ -750,14 +750,30 @@
   "timing_notes": {
     "warm_file_cache_launch_to_ready_seconds": 56.6532327,
     "warm_file_cache_lifespan_seconds": 54.9192835,
-    "earlier_cold_read_launch_to_ready_seconds": 228.001421,
-    "earlier_cold_read_lifespan_seconds": 225.9267947,
-    "note": "Fresh API processes. OS/model file caches were warm in the final run; first-request timing includes actual retrieval even for a clarification."
+    "note": "Fresh API processes. OS caches were not explicitly flushed; these are observed starts, not controlled disk-cold benchmarks. The final start benefited from warm files. First-request timing includes retrieval even for a clarification.",
+    "earlier_observed_process_launch_to_ready_seconds": 228.001421,
+    "earlier_observed_lifespan_seconds": 225.9267947
   },
   "limitations": [
     "The six literal brief prompts are underspecified and all produced clarification questions. Zero verifier blocks is not six verified factual answers.",
     "The concrete savings-account document query was refused before verification at score about 0.0306. RRF variant count makes the fixed threshold a false-refusal risk.",
     "The minimum-average-balance explanation returned published balance figures, not a useful definition. Verification checks grounding, not answer relevance.",
     "Facts backfill recognizes explicit debit/credit replacement labels. Other fact subjects participate when present in facts; no claim of exhaustive automatic fact extraction is made."
-  ]
+  ],
+  "retrieval_regression": {
+    "checks": {
+      "1_debit_replacement_top3_section": true,
+      "2_superseded_content_top12": true,
+      "3_savings_top5": true,
+      "4_typo_debit_replacement_top3": true,
+      "5_score_thresholds": true,
+      "6_two_documents_different_replacement_values": true,
+      "7_steady_state_p50_under_800ms": true
+    },
+    "p50_ms": 571.6303999997763,
+    "p95_ms": 830.077639999945,
+    "in_domain_best_score": 0.11590822947975742,
+    "out_of_corpus_best_score": 0.025396825396825397,
+    "expanded_candidate_count": 76
+  }
 }
