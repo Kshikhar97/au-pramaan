@@ -1,0 +1,12 @@
+- id: suitability
+  question: Which savings account is suitable for me?
+- id: opening-documents
+  question: What documents are required to open an account?
+- id: comparison
+  question: Compare two relevant AU Bank products.
+- id: latest-charges
+  question: Where can I find the latest schedule of charges?
+- id: process-help
+  question: I am unable to complete a process. What should I do next?
+- id: terminology
+  question: Explain this banking term in simple language.

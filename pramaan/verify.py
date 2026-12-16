@@ -84,7 +84,7 @@ def verify(draft: str | list[Claim],evidence: list[Evidence],question: str = '')
         eligible=[e for e in evidence if (claim.url is None or e.url==claim.url)
                   and (claim.section is None or e.section==claim.section)
                   and (scope is None or scope in normalize(e.section or '')
-                       or (claim.url is not None and claim.section is not None and normalize(text)==normalize(e.text)))]
+                       or (claim.url is not None and claim.section==e.section and normalize(text)==normalize(e.text)))]
         n=normalize(text)
         supported=False
         for e in eligible:

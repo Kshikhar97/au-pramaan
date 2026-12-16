@@ -31,8 +31,9 @@ def run(questions: list[dict],base_url: str,output: Path,*,db: Path | None = Non
                 answer=payload.get('answer') if payload and error is None else None
                 citations=payload.get('citations') if payload and error is None else []
                 with conn:
-                    cur=conn.execute('INSERT INTO runs(started_at,question_id,language,answer,citations,verified,latency_ms) VALUES (?,?,?,?,?,NULL,?)',
-                                     (started,str(question['id']),question.get('language','en-IN'),answer,json.dumps(citations,ensure_ascii=False),elapsed))
+                    verified=payload.get('verified') if payload and payload.get('status') in ('answered','cannot_confirm') else None
+                    cur=conn.execute('INSERT INTO runs(started_at,question_id,language,answer,citations,verified,latency_ms) VALUES (?,?,?,?,?,?,?)',
+                                     (started,str(question['id']),question.get('language','en-IN'),answer,json.dumps(citations,ensure_ascii=False),verified,elapsed))
                 result={'run_id':cur.lastrowid,'question':question,'started_at':started,'latency_ms':elapsed,'error':error,'response':payload}
                 results.append(result)
                 print(json.dumps({'id':question['id'],'run_id':cur.lastrowid,'latency_ms':elapsed,'refused':payload.get('refused') if payload else None,'citations':len(citations),'error':error}),flush=True)

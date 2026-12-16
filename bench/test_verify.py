@@ -45,6 +45,9 @@ class AdversarialTests(unittest.TestCase):
         self.assertFalse(verify('debit card replacement is Rs 200',[source('Annual fee Rs 200; replacement fee Rs 300')]).passed)
     def test_fee_conditions_cannot_be_dropped(self):
         self.assertFalse(verify('debit card replacement is Rs 200',[source('Replacement fee Rs 200 only for TEST_PRODUCT')]).passed)
+    def test_exact_cited_quote_with_unknown_section(self):
+        evidence=source('Debit card replacement fee Rs 200',section=None)
+        self.assertTrue(verify([Claim(evidence.text,evidence.url,None)],[evidence]).passed)
 
 
 if __name__=='__main__': unittest.main(verbosity=2)

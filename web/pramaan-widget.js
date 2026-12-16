@@ -52,7 +52,9 @@ class PramaanWidget extends HTMLElement {
       const response=await fetch(base+'/v1/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,language:this.shadowRoot.querySelector('select').value}),signal:AbortSignal.timeout(45000)});
       if (!response.ok) throw new Error('Search returned HTTP '+response.status);
       const data=await response.json();
+      if (data.status==='clarify') {const text=document.createElement('p');text.textContent=data.answer;root.append(text);this.status('Please add this detail to your question.');return;}
       if (data.refused) {const text=document.createElement('p');text.textContent=data.answer;root.append(text);this.status('No sufficiently supported answer found.');return;}
+      const answer=document.createElement('p');answer.style.whiteSpace='pre-wrap';answer.textContent=data.answer;root.append(answer);
       this.status('Published evidence — check the card or account variant and effective date.');
       for (const citation of data.citations) {
         const article=document.createElement('article');
