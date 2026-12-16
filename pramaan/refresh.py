@@ -84,6 +84,8 @@ def refresh_corpus(job_id: int) -> dict:
         versions.detect(c)
         from .runtime_cache import export
         export()
+        from .runtime_cache import load,topics
+        data=load();topics(data['rows'])
         result={'found':found,'fetched':fetched,'failed':failed,'changed':changed,'errors':errors,
                 'status':'succeeded' if failed==0 else 'partial'}
         return result

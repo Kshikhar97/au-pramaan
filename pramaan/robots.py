@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import re,threading,time
 from urllib.parse import urlsplit
 import httpx
+from typing import Any
 
 AGENT='PramaanBot'
 CACHE={};LOCK=threading.Lock()
@@ -73,7 +74,7 @@ def require(url: str) -> None:
     if not rules.allowed(url):raise RobotsDenied(rules.error or 'Excluded by robots.txt')
 
 
-async def attach(page) -> None:
+async def attach(page: Any) -> None:
     """Guard browser document redirects as well as their initial navigation."""
     import asyncio
     async def intercept(route):

@@ -31,6 +31,9 @@ class ApiChecks(unittest.TestCase):
             for _ in range(2): self.assertEqual(client.post('/v1/ask',json={'question':'TEST_QUESTION'}).status_code,200)
             self.assertEqual(client.post('/v1/ask',json={'question':'   '}).status_code,422)
             self.assertEqual(client.post('/v1/ask',json={'question':'TEST','k':0}).status_code,422)
+            too_long='123456789012'+('x'*2100)
+            invalid=client.post('/v1/ask',json={'question':too_long})
+            self.assertEqual(invalid.status_code,422);self.assertNotIn('123456789012',invalid.text)
         self.assertEqual(len(loads),1)
 
     def test_replacement_column_survives_citation_selection(self) -> None:

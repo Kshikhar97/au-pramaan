@@ -1,6 +1,6 @@
 """Versioned asynchronous serving of resident, verbatim, row-cited evidence.
 
-Section B composition and verification are intentionally not implemented here.
+Guarded, verified answers with explicit routing, continuity and bounded CPU work.
 """
 from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator,Callable
@@ -12,14 +12,15 @@ from pathlib import Path
 import re
 import time
 
-from fastapi import FastAPI,HTTPException
+from fastapi import FastAPI,HTTPException,Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse,JSONResponse
+from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel,Field
 
 from . import ledger,versions,guard
-from .routing import classify
+from .routing import classify,Route
 from .arbitrate import Candidate,arbitrate
 from .index import model
 from .retrieve import Retriever
@@ -41,17 +42,8 @@ class EvidenceEngine:
     def __init__(self) -> None:
         """Load and warm once at startup, never from an ask handler."""
         self.retriever=Retriever()
-        self.topic_rows={'documents':[],'definition':[],'process':[],'suitability':[],'comparison':[],'locator':[]}
-        for row in self.retriever.rows:
-            content=row['text']
-            label=(row['title'] or '')+' '+(row['section'] or '')
-            if (re.search(r'savings? account',label,re.I) or re.search(r'your.{0,40}savings? account',content,re.I)) and not re.search(r'current account|loan|\bnri\b|\bnre\b|\bnro\b',label+' '+content[:180],re.I) and len(content)>60 and re.search(r'minimum|balance|interest|eligibility|benefit',content,re.I):
-                self.topic_rows['suitability'].append(row)
-                self.topic_rows['comparison'].append(row)
-            if row['ordinal']==0 and re.search(r'schedule|rates at',label,re.I):self.topic_rows['locator'].append(row)
-            if re.search(r'identity|address|passport|driving|aadhaar|pan card',content,re.I) and re.search(r'documents?|proof',content,re.I) and re.search(r'account|opening',content,re.I) and sum('a'<=ch.casefold()<='z' for ch in content)/max(1,sum(ch.isalpha() for ch in content))>.8:self.topic_rows['documents'].append(row)
-            if re.search(r'means|refers to|defined|calculated',content,re.I):self.topic_rows['definition'].append(row)
-            if re.search(r'customer care|grievance|contact us|helpline',content,re.I):self.topic_rows['process'].append(row)
+        from .runtime_cache import topics
+        self.topic_rows=topics(self.retriever.rows,self.retriever.rows_by_id)
         self.encoder_ready=False
         self.chunk_count=len(self.retriever.rows)
         self.document_ids={row['id']:row['document_id'] for row in self.retriever.rows}
@@ -160,7 +152,7 @@ def safe_response(message: str,category: str) -> dict:
             'route':'secure_channel' if category in ('otp','pin','pii','credentials') else 'out_of_scope','route_url':'https://www.au.bank.in' if category in ('otp','pin','pii','credentials') else None,'mode':'guarded','complete':True}
 
 
-def routed_response(route) -> dict:
+def routed_response(route: Route) -> dict:
     """Return a complete routing outcome with a clearly labelled official link."""
     result=safe_response(route.message,'routing')
     result.update(route=route.category,route_url=route.url,status='escalated' if route.url else 'refused')
@@ -241,6 +233,10 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
         if app.state.refresh_service is not None:
             await app.state.refresh_service.close()
     app=FastAPI(title='AU Pramaan API',version='1.0.0',lifespan=lifespan)
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(request: Request,exc: RequestValidationError) -> JSONResponse:
+        """Never echo raw validated fields, which may contain volunteered identifiers."""
+        return JSONResponse(safe_response('Please check the request format and question length. Do not include personal identifiers.','invalid_request'),status_code=422)
     app.add_middleware(CORSMiddleware,allow_origins=os.getenv('PRAMAAN_ALLOWED_ORIGINS','*').split(','),allow_methods=['GET','POST'],allow_headers=['Content-Type'],allow_credentials=False)
 
     @app.get('/v1/health')

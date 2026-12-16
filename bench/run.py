@@ -31,10 +31,10 @@ def run(questions: list[dict],base_url: str,output: Path,*,db: Path | None = Non
                 answer=guard.redact(payload.get('answer')) if payload and error is None else None
                 citations=payload.get('citations') if payload and error is None else []
                 with conn:
-                    verified=payload.get('verified') if payload and payload.get('status') in ('answered','cannot_confirm') else None
+                    verified=payload.get('verified') if payload and payload.get('verification_attempts',0)>0 else None
                     cur=conn.execute('INSERT INTO runs(started_at,question_id,language,answer,citations,verified,latency_ms) VALUES (?,?,?,?,?,?,?)',
                                      (started,str(question['id']),question.get('language','en-IN'),answer,guard.redact(json.dumps(citations,ensure_ascii=False)),verified,elapsed))
-                safe_question={**question,'question':guard.redact(question['question'])}
+                safe_question=guard.sanitize(question)
                 if payload is not None:payload=guard.sanitize(payload)
                 result={'run_id':cur.lastrowid,'question':safe_question,'started_at':started,'latency_ms':elapsed,'error':error,'response':payload}
                 results.append(result)

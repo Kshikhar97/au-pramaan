@@ -59,3 +59,19 @@ def respond(question: str,evidence: list[Evidence],*,threshold: float | None = N
     elif kind=='documents':answer.text+='\n\nRequirements can depend on the account and applicant category; I can narrow this to yours.'
     elif kind=='locator':answer.text='Published schedules:\n\n'+'\n\n'.join(dict.fromkeys((e.title or 'Source document')+'\n'+e.url for e in selected))
     return answer
+
+
+def topic_catalogue(rows: list) -> dict:
+    """Prepare lexical topic candidates once, outside the serving cold start."""
+    topics={'documents':[],'definition':[],'process':[],'suitability':[],'comparison':[],'locator':[]}
+    for row in rows:
+        content=row['text']
+        label=(row['title'] or '')+' '+(row['section'] or '')
+        if (re.search(r'savings? account',label,re.I) or re.search(r'your.{0,40}savings? account',content,re.I)) and not re.search(r'current account|loan|\bnri\b|\bnre\b|\bnro\b',label+' '+content[:180],re.I) and len(content)>60 and re.search(r'minimum|balance|interest|eligibility|benefit',content,re.I):
+            topics['suitability'].append(row)
+            topics['comparison'].append(row)
+        if row['ordinal']==0 and re.search(r'schedule|rates at',label,re.I):topics['locator'].append(row)
+        if re.search(r'identity|address|passport|driving|aadhaar|pan card',content,re.I) and re.search(r'documents?|proof',content,re.I) and re.search(r'account|opening',content,re.I) and sum('a'<=ch.casefold()<='z' for ch in content)/max(1,sum(ch.isalpha() for ch in content))>.8:topics['documents'].append(row)
+        if re.search(r'means|refers to|defined|calculated',content,re.I):topics['definition'].append(row)
+        if re.search(r'customer care|grievance|contact us|helpline',content,re.I):topics['process'].append(row)
+    return topics

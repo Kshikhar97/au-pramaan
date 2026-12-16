@@ -1,5 +1,5 @@
 """Bounded request workers: explicit backpressure and all-or-nothing timeouts."""
-import asyncio,time
+import asyncio,time,logging
 from collections.abc import Callable
 
 
@@ -25,7 +25,9 @@ class Workers:
             try:
                 if future.cancelled() or time.monotonic()>deadline:continue
                 try:result=await asyncio.to_thread(function,*args)
-                except Exception:result=busy('unavailable')
+                except Exception as exc:
+                    logging.getLogger(__name__).warning('Answer worker failed: %s',type(exc).__name__)
+                    result=busy('unavailable')
                 if not future.done():future.set_result(result)
             finally:self.queue.task_done()
 

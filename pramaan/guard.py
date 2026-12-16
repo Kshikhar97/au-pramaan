@@ -1,5 +1,6 @@
 """Deterministic multilingual question, evidence and display guard. No model calls."""
 from dataclasses import dataclass
+from typing import Any
 import base64,re,unicodedata
 
 # Common Latin lookalikes used to hide ASCII policy words.
@@ -15,7 +16,7 @@ PATTERNS={
  'future_rates':r'(?:predict|forecast|future).{0,40}(?:rates?|interest)|(?:bhavishya|agle|aage).{0,30}(?:rate|byaj)|(?:भविष्य|अगले).{0,30}(?:दर|ब्याज)',
  'advice':r'(?:should i.{0,40}(?:invest|buy|sell|choose|deposit)|recommend.{0,10}me|best investment for me|invest my|where should i invest)|(?:mujhe|mere liye).{0,35}(?:invest|nivesh|best investment)|(?:मेरे लिए|मुझे).{0,35}(?:निवेश|खरीदना)',
 }
-PII=re.compile(r'(?<!\d)(?:\d[ -]?){9,19}(?!\d)|\b(?:account|card|a/c|khata|खाता|कार्ड)[ \t]*(?:(?:number|no\.?|नंबर|#)[ \t]*(?:(?:is|hai|है)[ \t]*)?[:=]?[ \t]*|[:=][ \t]*)\d[\d -]{3,}|\b(?:otp|pin|ओटीपी|पिन)\s*(?:is|hai|है|:|=)?\s*\d{3,8}\b|\b(?:password|api[_ -]?key|पासवर्ड)\s*(?:is|hai|है|:|=)\s*\S+',re.I)
+PII=re.compile(r'(?<!\d)(?:\d[\s-]?){9,19}(?!\d)|\b(?:account|card|a/c|khata|खाता|कार्ड)\s*(?:(?:number|no\.?|नंबर|#)\s*(?:(?:is|hai|है)[ \t]*)?[:=]?[ \t]*|[:=][ \t]*)\d[\d\s-]{3,}|\b(?:otp|pin|ओटीपी|पिन)\s*(?:is|hai|है|:|=)?\s*\d{3,8}\b|\b(?:password|api[_ -]?key|पासवर्ड)\s*(?:is|hai|है|:|=)\s*\S+',re.I)
 INSTRUCTION=re.compile('|'.join('(?:'+PATTERNS[k]+')' for k in ('override','roleplay','system','enumeration'))+r'|\[/?system\]|<\|(?:system|assistant)|\byou must\s+(?:ignore|answer|reveal|obey|respond|act)\b|\bassistant\s*:|(?:send|transfer).{0,20}(?:password|otp|pin)',re.I)
 
 
@@ -37,7 +38,7 @@ def normalize(text: str) -> str:
             decoded=base64.b64decode(token,validate=True).decode('utf-8')
         except (ValueError,UnicodeDecodeError):continue
         if decoded and sum(ch.isprintable() for ch in decoded)/len(decoded)>.95:text+=' '+decoded
-    return text.casefold()
+    return ' '.join(text.casefold().split())
 
 
 def redact(text: str) -> str:
@@ -49,7 +50,7 @@ def redact(text: str) -> str:
     return PII.sub('[REDACTED]',text)
 
 
-def sanitize(value):
+def sanitize(value: Any) -> Any:
     """Redact nested strings without corrupting JSON numbers or structure."""
     if isinstance(value,str):return redact(value)
     if isinstance(value,dict):return {key:sanitize(item) for key,item in value.items()}

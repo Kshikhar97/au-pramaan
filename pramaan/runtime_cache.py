@@ -45,6 +45,30 @@ def load() -> dict | None:
     return data
 
 
+def topics(rows: list,by_id: dict | None = None) -> dict:
+    """Load generation-bound topic IDs; prepare only when the sidecar is missing."""
+    info=json.loads((INDEX_DIR/'runtime.json').read_text())
+    path=INDEX_DIR/(info['metadata']+'.topics.json')
+    if path.exists():
+        value=json.loads(path.read_text())
+        if value['revision']==info['revision']:
+            by_id=by_id or {row['id']:row for row in rows}
+            return {kind:[by_id[i] for i in ids] for kind,ids in value['topics'].items()}
+    from .answering import topic_catalogue
+    result=topic_catalogue(rows)
+    value={'revision':info['revision'],'topics':{kind:[row['id'] for row in values] for kind,values in result.items()}}
+    temporary=path.with_suffix('.tmp');temporary.write_text(json.dumps(value));temporary.replace(path)
+    return result
+
+
 if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--export',action='store_true',required=True);parser.parse_args()
-    print(json.dumps(export(),indent=2),flush=True)
+    parser=argparse.ArgumentParser(description=__doc__)
+    group=parser.add_mutually_exclusive_group(required=True)
+    group.add_argument('--export',action='store_true');group.add_argument('--prepare-topics',action='store_true')
+    args=parser.parse_args()
+    if args.export:
+        info=export();data=load();topics(data['rows']);print(json.dumps(info,indent=2),flush=True)
+    else:
+        data=load()
+        if data is None:raise ValueError('Export the serving snapshot first')
+        print(json.dumps({key:len(values) for key,values in topics(data['rows']).items()}),flush=True)
