@@ -73,8 +73,8 @@ def compose(question: str,evidence: list[Evidence],*,product: str | None = None,
         check=verify(claims,ordered,question)
         # A retry cannot escape checking by returning an empty draft, dropping
         # conflicting sources, or asserting a figure from a different section.
-        required={e.url for _,members in conflicts for e in members}
-        present={c.url for c in claims}
+        required={(e.url,e.section,e.text) for _,members in conflicts for e in members}
+        present={(c.url,c.section,c.text) for c in claims}
         if claims and check.passed and required<=present:
             used=[]
             for claim in claims:

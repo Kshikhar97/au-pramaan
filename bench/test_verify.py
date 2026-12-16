@@ -48,6 +48,10 @@ class AdversarialTests(unittest.TestCase):
     def test_exact_cited_quote_with_unknown_section(self):
         evidence=source('Debit card replacement fee Rs 200',section=None)
         self.assertTrue(verify([Claim(evidence.text,evidence.url,None)],[evidence]).passed)
+    def test_percent_is_not_currency(self):
+        self.assertFalse(verify('Rs 200',[source('200%')]).passed)
+    def test_negative_is_not_positive(self):
+        self.assertFalse(verify('Rs 200',[source('Rs -200')]).passed)
 
 
 if __name__=='__main__': unittest.main(verbosity=2)

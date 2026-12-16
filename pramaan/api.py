@@ -83,6 +83,7 @@ class EvidenceEngine:
         elif 'unable' in lower or 'process' in lower: clarification='Which banking process are you trying to complete, and what error do you see?'
         elif 'this banking term' in lower: clarification='Which banking term would you like explained?'
         elif 'documents' in lower and 'account' in lower and not any(t in lower for t in ('savings','current','deposit')): clarification='Which type of account would you like to open?'
+        elif subject and re.search(r'\bmy\b',lower): clarification='Which card variant and account do you hold?'
         if clarification:
             answer=Answer(clarification,'clarify')
         else:

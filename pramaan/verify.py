@@ -45,9 +45,10 @@ class Verification:
 def normalize(text: str) -> str:
     """Normalize currency spellings and numeric formatting without arithmetic."""
     text=unicodedata.normalize('NFKC',text).casefold()
+    text=re.sub(r'%|\bper\s+cent\b',' percent ',text)
     text=re.sub(r'(?<=\d),(?=\d)','',text)
     text=re.sub(r'\b(?:rs\.?|inr|rupees)\s*|[\u20b9$\u20ac\u00a3]',' ',text)
-    return ' '.join(re.findall(r'\d+(?:\.\d+)?|[^\W\d_]+',text))
+    return ' '.join(re.findall(r'[+-]?\d+(?:\.\d+)?|[^\W\d_]+',text))
 
 
 def _scope(text: str) -> str | None:
