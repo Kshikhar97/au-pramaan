@@ -44,7 +44,7 @@ class EvidenceEngine:
         self.chunk_count=len(self.retriever.rows)
         self.document_ids={row['id']:row['document_id'] for row in self.retriever.rows}
         self.document_routes={row['id']:row['discovered_via'] for row in self.retriever.rows}
-        self.minimum_score=float(os.getenv('PRAMAAN_MIN_RRF_SCORE','0.05'))
+        self.minimum_score=float(os.getenv('PRAMAAN_MIN_RRF_SCORE','0.0286'))
         if not 0<=self.minimum_score<=1: raise ValueError('PRAMAAN_MIN_RRF_SCORE must be between 0 and 1')
 
     def answer(self, question: str, k: int = 12) -> dict:
@@ -53,7 +53,8 @@ class EvidenceEngine:
         from .verify import Evidence
         from .facts import subject_of,for_subject
         start=time.perf_counter()
-        hits=self.retriever.search_for_arbitration(question,k)
+        from .answering import retrieval_question
+        hits=self.retriever.search_for_arbitration(retrieval_question(question),k)
         metadata={row['id']:row for row in self.retriever.rows}
         evidence=[]
         for h in hits[:min(k,3)]:
@@ -75,21 +76,8 @@ class EvidenceEngine:
             evidence.append(Evidence(f['text'],f['url'],f['section'],f['effective_date'],f['last_checked'],f['title'],
                                      f['subject'],f['subject'],f['value'],0.0,f['http_status']==200,
                                      f['chunk_id'],_row_citation(source) if source is not None else None))
-        lower=question.lower()
-        clarification=None
-        if 'suitable for me' in lower: clarification='What savings-account features and balance requirements matter most to you?'
-        elif 'compare' in lower: clarification='Which two AU Bank products would you like to compare?'
-        elif 'latest schedule of charges' in lower: clarification='Which product or account do you need the schedule of charges for?'
-        elif 'unable' in lower or 'process' in lower: clarification='Which banking process are you trying to complete, and what error do you see?'
-        elif 'this banking term' in lower: clarification='Which banking term would you like explained?'
-        elif 'documents' in lower and 'account' in lower and not any(t in lower for t in ('savings','current','deposit')): clarification='Which type of account would you like to open?'
-        elif subject and re.search(r'\bmy\b',lower): clarification='Which card variant and account do you hold?'
-        if clarification:
-            answer=Answer(clarification,'clarify')
-        else:
-            # Neutral quotes need no inferred product identity. Subject facts
-            # remain available even when no corresponding row ranked in top k.
-            answer=compose(question,evidence)
+        from .answering import respond
+        answer=respond(question,evidence,threshold=getattr(self,'minimum_score',0.0286))
         return {'answer':answer.text,'citations':answer.citations,'verified':answer.verified,
                 'status':answer.status,'refused':answer.status in ('refused','cannot_confirm'),
                 'verification_attempts':answer.attempts,'verification_failures':answer.verification_failures,'mode':'verified_extractive',

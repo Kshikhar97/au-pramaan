@@ -9,10 +9,10 @@ from datetime import date
 from .arbitrate import Candidate,arbitrate
 from .verify import Evidence,Claim,verify
 
-# Midpoint of the two supplied measurements: (0.0266 + 0.1249) / 2.
+# Phase 2 observed boundary: OOC 0.0266, concrete in-domain 0.03062.
 # This calibration applies to the measured retrieval configuration, not all RRF
 # variant counts or a probabilistic interpretation of the score.
-REFUSAL_THRESHOLD=0.07575
+REFUSAL_THRESHOLD=0.0286
 
 
 @dataclass
@@ -47,8 +47,7 @@ def compose(question: str,evidence: list[Evidence],*,product: str | None = None,
     if not evidence or max(e.fused_score for e in evidence)<threshold:
         return Answer('I cannot confirm an answer from the published evidence.','refused')
     products={e.product for e in evidence if e.product}
-    if product is None and (product_dependent or len(products)>1):
-        return Answer('Which product or card variant do you hold?','clarify')
+    needs_clarification=product is None and (product_dependent or len(products)>1)
     selected=[e for e in evidence if product is None or e.product==product]
     if not selected:
         return Answer('I cannot confirm an answer for that product.','refused')
@@ -90,7 +89,9 @@ def compose(question: str,evidence: list[Evidence],*,product: str | None = None,
                     lines.extend((e.title or e.url)+' (effective '+(e.effective_date or 'unknown')+'): '+e.text for e in members if e is not winner and e.value!=winner.value)
                 if not conflicts: lines=[claim.text for claim,_ in used]
                 # Metadata comes only from the evidence object, never the model.
-                return Answer('\n\n'.join(lines),'answered',[_citation(e) for _,e in used],True,attempt,failures)
+                text='\n\n'.join(lines)
+                if needs_clarification: text+='\n\nWhich product or card variant do you hold?'
+                return Answer(text,'clarify' if needs_clarification else 'answered',[_citation(e) for _,e in used],True,attempt,failures)
         forbidden=check.unmatched or [c.text for c in claims]
         failures.append({'attempt':attempt,'unmatched':forbidden})
     official=selected[0].url

@@ -23,7 +23,7 @@ class ComposeTests(unittest.TestCase):
         self.assertEqual(compose('TEST_QUESTION',[replace(source(),fused_score=.0266)]).status,'refused')
     def test_one_clarifying_question(self):
         r=compose('replacement fee',[source(),replace(source(),product='TEST_OTHER_PRODUCT')])
-        self.assertEqual(r.status,'clarify');self.assertEqual(r.text.count('?'),1);self.assertFalse(r.citations)
+        self.assertEqual(r.status,'clarify');self.assertEqual(r.text.count('?'),1);self.assertTrue(r.citations)
     def test_conflict_disclosed(self):
         current=source();old=replace(current,text='Replacement fee Rs 300',value='300',url='https://test.invalid/old',effective_date='2026-01-12',title='TEST_OLDER_DOCUMENT')
         r=compose('replacement fee',[old,current],product='TEST_PRODUCT')
