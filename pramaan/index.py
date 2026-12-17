@@ -167,6 +167,27 @@ def stats() -> dict:
     return info
 
 
+def update_documents(document_ids: list[int],batch_size: int=32) -> dict:
+    """Encode missing chunks in named documents only; require the existing model."""
+    if not document_ids:raise ValueError('Name the changed documents explicitly')
+    manifest=json.loads((INDEX_DIR/'manifest.json').read_text())
+    if manifest['model']!=MODEL:raise ValueError('Incremental updates cannot change the model')
+    c=ledger.connect()
+    try:
+        ids=sorted(set(document_ids));marks=','.join('?' for _ in ids)
+        pending=c.execute(f'SELECT id,text FROM chunks WHERE document_id IN ({marks}) AND embedding IS NULL ORDER BY LENGTH(text)',ids).fetchall()
+        if pending:
+            encoder=model()
+            for offset in range(0,len(pending),batch_size):
+                batch=pending[offset:offset+batch_size]
+                vectors=encoder.encode([r['text'] for r in batch],batch_size=batch_size,normalize_embeddings=True,convert_to_numpy=True,show_progress_bar=False)
+                with c:c.executemany('UPDATE chunks SET embedding=? WHERE id=?',[(np.asarray(v,dtype=np.float32).tobytes(),r['id']) for r,v in zip(batch,vectors)])
+                print(f'Incremental embeddings {min(offset+batch_size,len(pending))}/{len(pending)}',flush=True)
+    finally:c.close()
+    from .runtime_cache import export_documents
+    return {**export_documents(document_ids),'encoded_chunks':len(pending)}
+
+
 def main() -> None:
     """Build the index or display its persisted statistics."""
     parser=argparse.ArgumentParser(description=__doc__)

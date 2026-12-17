@@ -34,8 +34,19 @@ def first_page_text(html: bytes, url: str) -> str:
 
 
 def _parse(html: bytes, url: str) -> tuple[list[Chunk], str]:
+    from .html_chrome import load,normalize
+    chrome=load()
     tree = LexborHTMLParser(html)
-    for node in tree.css('script,style,nav,footer,header,[role="navigation"],[id*="cookie"],[class*="cookie"],[id*="Cookie"],[class*="Cookie"]'):
+    def prune(node) -> None:
+        if node.tag != '-text' and normalize(node.text(separator=' ',strip=True)) in chrome:
+            node.decompose();return
+        child=node.child
+        while child is not None:
+            following=child.next
+            if child.tag != '-text':prune(child)
+            child=following
+    if tree.root is not None:prune(tree.root)
+    for node in tree.css('script,style,nav,footer,header,aside,form,button,[role="navigation"],[role="menu"],[role="button"],[aria-roledescription="carousel"],[data-calculator-config],[id*="cookie"],[class*="cookie"],[id*="Cookie"],[class*="Cookie"]'):
         node.decompose()
     root = tree.body or tree.root
     if root is None:
@@ -47,6 +58,10 @@ def _parse(html: bytes, url: str) -> tuple[list[Chunk], str]:
 
     def walk(node) -> None:
         nonlocal offset
+        if normalize(node.text(separator=' ',strip=True)) in chrome:
+            return
+        # Links and interactive controls are navigation, not passage claims.
+        if node.tag=='a' or 'onclick' in node.attributes:return
         tag = node.tag
         if tag in ('h1', 'h2', 'h3', 'h4'):
             text = node.text(separator=' ', strip=True)
@@ -70,9 +85,10 @@ def _parse(html: bytes, url: str) -> tuple[list[Chunk], str]:
             child = node.child
             while child is not None:
                 if child.tag == '-text':
+                    # Loose DOM labels are UI fragments, not narrative blocks.
+                    # Retain them for date/title analysis, never as passages.
                     text = child.text(strip=True)
-                    if text:
-                        emit(text)
+                    if text:first_page.append(text)
                 else:
                     walk(child)
                 child = child.next
@@ -82,7 +98,11 @@ def _parse(html: bytes, url: str) -> tuple[list[Chunk], str]:
 
     def emit(text: str, *, table: bool = False) -> None:
         nonlocal offset
+        if normalize(text) in chrome:return
         first_page.append(text)
+        # Complete narrative paragraphs and table records are content. Short
+        # standalone labels cannot inherit an unrelated preceding product title.
+        if not table and (len(text)<80 or not text.rstrip().endswith(('.',':','?','!'))):return
         section = ' > '.join(label for _, label in headings) or None
         for part in [text] if table else split_paragraph(text):
             chunks.append(Chunk(section, len(chunks), part, offset + text.index(part)))
