@@ -8,6 +8,7 @@ from .verify import Evidence
 def intent(question: str) -> str:
     """Classify a question by the answer it requests, not its uncertainty alone."""
     q=question.casefold()
+    if re.search(r'\bfd\b|fixed deposit',q) and re.search(r'\brate|interest',q):return 'fd_rate'
     if re.search(r'where.*(?:find|schedule)|which document covers|is there a page|schedule of charges',q):return 'locator'
     if re.search(r'\bkyc|identity proof|address proof|documents?.{0,30}(?:required|needed|open)|(?:required|needed).{0,30}documents?',q):return 'documents'
     if 'suitable' in q:return 'suitability'
@@ -56,10 +57,11 @@ def respond(question: str,evidence: list[Evidence],*,threshold: float | None = N
 
 def topic_catalogue(rows: list) -> dict:
     """Prepare lexical topic candidates once, outside the serving cold start."""
-    topics={'documents':[],'definition':[],'process':[],'suitability':[],'comparison':[],'locator':[]}
+    topics={'documents':[],'definition':[],'process':[],'suitability':[],'comparison':[],'locator':[],'fd_rate':[]}
     for row in rows:
         content=row['text']
         label=(row['title'] or '')+' '+(row['section'] or '')
+        if '/interest-rates/fixed-deposit-interest-rates' in row['url'] and row.get('evidence_json'):topics['fd_rate'].append(row)
         if (re.search(r'savings? account',label,re.I) or re.search(r'your.{0,40}savings? account',content,re.I)) and not re.search(r'current account|loan|\bnri\b|\bnre\b|\bnro\b',label+' '+content[:180],re.I) and len(content)>60 and re.search(r'minimum|balance|interest|eligibility|benefit',content,re.I):
             topics['suitability'].append(row)
             topics['comparison'].append(row)

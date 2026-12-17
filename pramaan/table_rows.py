@@ -41,7 +41,7 @@ def records(rows: list[list[str | None]], inherited: str | None = None) -> list[
     output=[]
     for item in classify(clean):
         row=clean[item.row_index]
-        if is_header(row):
+        if is_header(row) or (row and re.fullmatch(r'tenures?',row[0],re.I) and any('interest rate' in v.casefold() for v in row[1:])):
             header=row
             continue
         if item.is_section_row:

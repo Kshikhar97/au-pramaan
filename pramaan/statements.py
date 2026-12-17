@@ -5,7 +5,7 @@ re-derived by the verifier from the cited evidence, including its scope.
 """
 from dataclasses import dataclass
 import re
-from .verify import Evidence
+from .verify import Evidence,normalize
 
 @dataclass(frozen=True)
 class Fact:
@@ -20,15 +20,24 @@ def extract(e: Evidence) -> list[Fact]:
     """Recognize only explicit supported source structures; never infer products."""
     text=' '.join(e.text.split());context=(e.section or '')+' '+text
     facts=[]
+    def contains(value: str) -> bool:
+        return bool(value) and ' '+normalize(value)+' ' in ' '+normalize(e.text)+' '
     def add(kind: str,**fields: str) -> None:
         facts.append(Fact(kind,fields,e.url,e.section,e.chunk_id))
+    row=e.row or {};scope=row.get('table_context') or ''
+    if 'fixed deposit' in scope.casefold() and contains(scope) and contains(row.get('label','')) and not re.search(r'non.callable',scope,re.I):
+        limit=re.search(r'less than\s+(?:INR\s*)?([\d.]+)\s*Crore',scope,re.I)
+        audience='senior citizens' if re.search(r'^2\.\s*Senior Citizen',scope,re.I) else 'regular customers' if re.search(r'^1\.a\)',scope,re.I) else None
+        for cell in row.get('cells',[]):
+            if audience and limit and contains(cell['value']) and contains(cell.get('column') or '') and re.fullmatch(r'Interest Rates \(per annum\)',cell.get('column') or '',re.I) and re.fullmatch(r'\d+(?:\.\d+)?%',cell['value']):
+                add('fd_rate',product='Fixed Deposit',audience=audience,tenure=row['label'],rate=cell['value'],scope=scope,deposit_limit=limit[1]+' crore',effective_date=e.effective_date or '')
     if re.search(r'debit card|credit card',context,re.I):
         card='debit' if re.search(r'debit card',context,re.I) else 'credit'
         product=(e.section or '').split('>')[0].strip()
         if not product or len(product)>100:product=card+' card'
         # Prefer a column-bound replacement cell, never another fee on the row.
         cells=(e.row or {}).get('cells',[])
-        values=[v['value'] for v in cells if re.search(r'replacement',v.get('column') or '',re.I)]
+        values=[v['value'] for v in cells if re.search(r'replacement',v.get('column') or '',re.I) and contains(v['value']) and contains(v['column'])]
         if values:
             for value in values:
                 match=re.search(r'(?:Rs\.?\s*|INR\s*|₹\s*)([\d,]+(?:\.\d+)?)(.*)',value,re.I) or re.fullmatch(r'([\d,]+(?:\.\d+)?)(.*)',value,re.I)
@@ -55,7 +64,7 @@ def draft(question: str,evidence: list[Evidence],forbidden: list[str]) -> list[F
     """Select typed facts for one known intent; absence is a coverage result."""
     from .answering import intent
     kind=intent(question)
-    wanted={'suitability':'basic_balance','documents':'opening_documents','locator':'schedule','process':'grievance','definition':'definition'}.get(kind)
+    wanted={'suitability':'basic_balance','documents':'opening_documents','locator':'schedule','process':'grievance','definition':'definition','fd_rate':'fd_rate'}.get(kind)
     if kind=='definition' and 'this banking term' in question.casefold():return []
     if kind=='comparison':return []
     if wanted is None:
@@ -80,11 +89,31 @@ def draft(question: str,evidence: list[Evidence],forbidden: list[str]) -> list[F
         for f in rest:
             if f.fields['amount'] not in {v.fields['amount'] for v in distinct}:distinct.append(f)
         return distinct[:2]
+    if wanted=='fd_rate':
+        selected=[]
+        for f in result:
+            if tenure_matches(f.fields['tenure'],question) and f.fields['audience'] not in {v.fields['audience'] for v in selected}:selected.append(f)
+        return selected
     return result[:3] if wanted=='schedule' else result[:1]
+
+def tenure_matches(label: str,question: str) -> bool:
+    """Compare month/day boundaries as tuples; never calculate an interest rate."""
+    query=re.search(r'(\d+)\s*[- ]?months?(?:\s*(?:and|plus)?\s*(\d+)\s*days?)?',question,re.I)
+    parts=re.split(r'\s+to\s+',label,flags=re.I)
+    if not query or len(parts)!=2:return False
+    def boundary(value: str) -> tuple[int,int] | None:
+        m=re.search(r'(\d+)\s*months?(?:\s*(\d+)\s*days?)?',value,re.I)
+        return (int(m[1]),int(m[2] or 0)) if m else None
+    low,high=map(boundary,parts);point=(int(query[1]),int(query[2] or 0))
+    return low is not None and high is not None and low<=point<=high
 
 def render(facts: list[Fact],evidence: list[Evidence]) -> tuple[str,str]:
     """Render verified fields through fixed frames, never free-text completion."""
     f=facts[0];v=f.fields
+    if f.kind=='fd_rate':
+        rates={f.fields['audience']:f.fields['rate'] for f in facts}
+        if set(rates)!={'regular customers','senior citizens'}:raise ValueError('Both requested customer-category rates need evidence')
+        return ('For the '+v['tenure']+' bracket, the annual FD rates are '+rates['regular customers']+' for regular customers and '+rates['senior citizens']+' for eligible senior citizens. These rates are for deposits below Rs '+v['deposit_limit']+', effective '+(v['effective_date'] or 'date unknown')+'.','answered')
     if f.kind=='opening_documents':return ('For Pradhan Mantri Jan-Dhan Yojana, the listed documents are PAN/Form 60, a recent photograph, and proof of identity and address. Which account and applicant category should I check for you?','clarify')
     if f.kind=='basic_balance':return ('The cited basic savings account rules specify no minimum balance. Which matters most to you when choosing an AU account: the balance requirement, fees or features?','clarify')
     if f.kind=='schedule':return ('AU publishes separate fee schedules for different products. Use the linked schedules below, and tell me the account, card or loan you need.','answered')

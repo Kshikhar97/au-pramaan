@@ -22,7 +22,7 @@ class IncrementalChecks(unittest.TestCase):
             c.execute('INSERT INTO chunks(document_id,ordinal,text,embedding) VALUES (?,?,?,?)',(first,0,'TEST_OLD',old.tobytes()));old_id=c.execute('SELECT last_insert_rowid()').fetchone()[0]
             c.execute('INSERT INTO chunks(document_id,ordinal,text) VALUES (?,?,?)',(second,0,'TEST_NEW'))
             c.executescript('CREATE TABLE serving_revision(id INTEGER PRIMARY KEY,revision INTEGER); INSERT INTO serving_revision VALUES(1,0); CREATE TABLE extraction_notes(document_id INTEGER PRIMARY KEY,date_confidence REAL); CREATE TABLE chunk_citations(chunk_id INTEGER PRIMARY KEY,evidence_json TEXT); CREATE TABLE chunk_layout(chunk_id INTEGER PRIMARY KEY,page INTEGER);');c.commit();c.close()
-            row={'id':old_id,'document_id':first,'ordinal':0,'text':'TEST_OLD','section':None,'title':None}
+            row={'id':old_id,'document_id':first,'ordinal':0,'text':'TEST_OLD','section':None,'title':None,'url':'https://test.invalid/TEST_A'}
             with (artifacts/'old.pkl').open('wb') as f:pickle.dump({'rows':[row],'families':{}},f)
             np.save(artifacts/'old.npy',old.reshape(1,-1))
             (artifacts/'runtime.json').write_text(json.dumps({'model':index.MODEL,'metadata':'old.pkl','vectors':'old.npy'}));(artifacts/'manifest.json').write_text(json.dumps({'model':index.MODEL}))

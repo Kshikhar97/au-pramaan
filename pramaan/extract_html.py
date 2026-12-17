@@ -1,6 +1,7 @@
 """Extract HTML sections, paragraphs, tables and document effective dates."""
 
 import sqlite3
+import re
 
 from selectolax.lexbor import LexborHTMLParser
 
@@ -74,7 +75,13 @@ def _parse(html: bytes, url: str) -> tuple[list[Chunk], str]:
             return
         if tag == 'table':
             rows = [[cell.text(separator=' ', strip=True) for cell in row.css('th,td')] for row in node.css('tr')]
+            captions=[line for line in first_page if re.search(r'Domestic.*Fixed Deposits?|Senior Citizen Fixed Deposit|Non.callable',line,re.I) and 'Row:' not in line]
+            caption=captions[-1] if captions else None
             for record in records(rows):
+                record['table_context']=caption
+                if record['section'] and caption:
+                    record['section']=caption+' > '+record['section']
+                    record['text']=caption+'\n'+record['text']
                 chunks.append(Chunk(record['section'],len(chunks),record['text'],offset,citation=record))
                 first_page.append(record['text'])
                 offset+=len(record['text'])+2

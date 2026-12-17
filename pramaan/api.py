@@ -77,6 +77,10 @@ class EvidenceEngine:
         from .answering import intent
         kind=intent(question)
         supplements=getattr(self,'topic_rows',{}).get(kind,[])
+        if kind=='fd_rate':
+            from .statements import tenure_matches
+            from .retrieve import _row_citation
+            supplements=[row for row in supplements if tenure_matches((_row_citation(row) or {}).get('label') or '',question)]
         if kind=='definition':
             terms=re.sub(r'explain|what|does|mean|in simple language|definition|this banking term','',question,flags=re.I).strip(' ?.')
             aliases=[terms] if terms else []
@@ -94,7 +98,7 @@ class EvidenceEngine:
             if qualifiers:supplements=[row for row in supplements if all(word in (row['text']+' '+(row['title'] or '')+' '+row['url']).casefold() for word in qualifiers)]
         if kind=='locator':supplements=sorted(supplements,key=lambda row:row['effective_date'] or '',reverse=True)[:3]
         elif kind=='documents':supplements=sorted(supplements,key=lambda row:(-len(re.findall(r'passport|driving|aadhaar|pan card|identity|address',row['text'],re.I))/max(len(row['text']),1),len(row['text'])))[:3]
-        else:supplements=sorted(supplements,key=lambda row:len(row['text']))[:3]
+        else:supplements=sorted(supplements,key=lambda row:len(row['text']))[:8 if kind=='fd_rate' else 3]
         existing={e.chunk_id for e in evidence}
         from .retrieve import _row_citation
         for row in supplements:

@@ -1,0 +1,13 @@
+{
+  "model": "BAAI/bge-small-en-v1.5",
+  "revision": 197,
+  "vectors": "a6a024323b4f4eb5b2eaa9dcba93754f.npy",
+  "metadata": "a6a024323b4f4eb5b2eaa9dcba93754f.pkl",
+  "chunk_count": 66847,
+  "export_seconds": 35.14563420000195,
+  "changed_documents": [
+    205
+  ],
+  "reused_vectors": 66806,
+  "encoded_chunks": 41
+}

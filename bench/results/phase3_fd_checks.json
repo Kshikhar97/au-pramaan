@@ -1,0 +1,284 @@
+[
+  {
+    "question": "What is AU's FD rate for a 24 month deposit?",
+    "response": {
+      "route": "published_information",
+      "route_url": null,
+      "evidence_injection_count": 0,
+      "operations_flagged": false,
+      "evidence_boundary": "untrusted_source_data",
+      "guard_category": "information",
+      "answer": "For the 18 months 1 days to 24 months bracket, the annual FD rates are 7.25% for regular customers and 7.75% for eligible senior citizens. These rates are for deposits below Rs 3 crore, effective 2026-12-16.",
+      "citations": [
+        {
+          "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+          "section": "2. Senior Citizen Fixed Deposit Interest Rates (for amounts less than INR 3 Crore)* > 18 months 1 days to 24 months > Interest Rates (Per annum) / Annualized Yield",
+          "effective_date": "2026-12-16",
+          "last_checked": "2026-12-17T18:28:37+00:00",
+          "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+          "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+          "quote": "2.\nSenior Citizen Fixed Deposit Interest Rates (for amounts less than INR 3 Crore)*\n18 months 1 days to 24 months > Interest Rates (Per annum) / Annualized Yield\nRow: 18 months 1 days to 24 months\nInterest Rates (Per annum): 7.75%\nAnnualized Yield: 7.98%",
+          "confidence": 1.0,
+          "chunk_id": 103266,
+          "row": {
+            "section": "2. Senior Citizen Fixed Deposit Interest Rates (for amounts less than INR 3 Crore)* > 18 months 1 days to 24 months > Interest Rates (Per annum) / Annualized Yield",
+            "text": "2. Senior Citizen Fixed Deposit Interest Rates (for amounts less than INR 3 Crore)*\n18 months 1 days to 24 months > Interest Rates (Per annum) / Annualized Yield\nRow: 18 months 1 days to 24 months\nInterest Rates (Per annum): 7.75%\nAnnualized Yield: 7.98%",
+            "row_index": 7,
+            "label": "18 months 1 days to 24 months",
+            "cells": [
+              {
+                "column": "Interest Rates (Per annum)",
+                "value": "7.75%"
+              },
+              {
+                "column": "Annualized Yield",
+                "value": "7.98%"
+              }
+            ],
+            "headers": [
+              "Tenures",
+              "Interest Rates (Per annum)",
+              "Annualized Yield"
+            ],
+            "reason": null,
+            "table_context": "2. Senior Citizen Fixed Deposit Interest Rates (for amounts less than INR 3 Crore)*",
+            "page": null,
+            "char_start": 6473,
+            "ordinal": 23,
+            "source_hash": "342a1eeefebac9b4",
+            "privacy_redactions": 0
+          }
+        },
+        {
+          "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+          "section": "1.a)\u00a0Domestic, NRE** & NRO Retail Fixed Deposit Interest Rates (for amounts less than INR 3 Crore) > 18 months 1 days to 24 months > Interest Rates (per annum) / Annualized Yield",
+          "effective_date": "2026-12-16",
+          "last_checked": "2026-12-17T18:28:37+00:00",
+          "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+          "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+          "quote": "1.a)\u00a0Domestic, NRE** & NRO Retail Fixed Deposit Interest Rates (for amounts less than INR 3 Crore)\n18 months 1 days to 24 months > Interest Rates (per annum) / Annualized Yield\nRow: 18 months 1 days to 24 months\nInterest Rates (per annum): 7.25%\nAnnualized Yield: 7.45%",
+          "confidence": 1.0,
+          "chunk_id": 103249,
+          "row": {
+            "section": "1.a)\u00a0Domestic, NRE** & NRO Retail Fixed Deposit Interest Rates (for amounts less than INR 3 Crore) > 18 months 1 days to 24 months > Interest Rates (per annum) / Annualized Yield",
+            "text": "1.a)\u00a0Domestic, NRE** & NRO Retail Fixed Deposit Interest Rates (for amounts less than INR 3 Crore)\n18 months 1 days to 24 months > Interest Rates (per annum) / Annualized Yield\nRow: 18 months 1 days to 24 months\nInterest Rates (per annum): 7.25%\nAnnualized Yield: 7.45%",
+            "row_index": 7,
+            "label": "18 months 1 days to 24 months",
+            "cells": [
+              {
+                "column": "Interest Rates (per annum)",
+                "value": "7.25%"
+              },
+              {
+                "column": "Annualized Yield",
+                "value": "7.45%"
+              }
+            ],
+            "headers": [
+              "Tenures",
+              "Interest Rates (per annum)",
+              "Annualized Yield"
+            ],
+            "reason": null,
+            "table_context": "1.a)\u00a0Domestic, NRE** & NRO Retail Fixed Deposit Interest Rates (for amounts less than INR 3 Crore)",
+            "page": null,
+            "char_start": 1757,
+            "ordinal": 6,
+            "source_hash": "342a1eeefebac9b4",
+            "privacy_redactions": 0
+          }
+        }
+      ],
+      "verified": true,
+      "status": "answered",
+      "refused": false,
+      "chips": [],
+      "facts": [
+        {
+          "kind": "fd_rate",
+          "fields": {
+            "product": "Fixed Deposit",
+            "audience": "senior citizens",
+            "tenure": "18 months 1 days to 24 months",
+            "rate": "7.75%",
+            "scope": "2. Senior Citizen Fixed Deposit Interest Rates (for amounts less than INR 3 Crore)*",
+            "deposit_limit": "3 crore",
+            "effective_date": "2026-12-16"
+          },
+          "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+          "section": "2. Senior Citizen Fixed Deposit Interest Rates (for amounts less than INR 3 Crore)* > 18 months 1 days to 24 months > Interest Rates (Per annum) / Annualized Yield",
+          "chunk_id": 103266
+        },
+        {
+          "kind": "fd_rate",
+          "fields": {
+            "product": "Fixed Deposit",
+            "audience": "regular customers",
+            "tenure": "18 months 1 days to 24 months",
+            "rate": "7.25%",
+            "scope": "1.a)\u00a0Domestic, NRE** & NRO Retail Fixed Deposit Interest Rates (for amounts less than INR 3 Crore)",
+            "deposit_limit": "3 crore",
+            "effective_date": "2026-12-16"
+          },
+          "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+          "section": "1.a)\u00a0Domestic, NRE** & NRO Retail Fixed Deposit Interest Rates (for amounts less than INR 3 Crore) > 18 months 1 days to 24 months > Interest Rates (per annum) / Annualized Yield",
+          "chunk_id": 103249
+        }
+      ],
+      "composed_claims_checked": 2,
+      "composed_claims_struck": 0,
+      "verification_attempts": 1,
+      "verification_failures": [],
+      "mode": "verified_fact_templates",
+      "best_fused_score": 0.03055037313432836,
+      "subject": null,
+      "subject_fact_count": 0,
+      "subject_candidates": [],
+      "latency_ms": 439.0117000002647,
+      "session_id": "[REDACTED]",
+      "display_question": "What is AU's FD rate for a 24 month deposit?",
+      "input_language": "en-IN"
+    }
+  },
+  {
+    "question": "What is AU's FD rate for 24 months and 1 day?",
+    "response": {
+      "route": "published_information",
+      "route_url": null,
+      "evidence_injection_count": 0,
+      "operations_flagged": false,
+      "evidence_boundary": "untrusted_source_data",
+      "guard_category": "information",
+      "answer": "For the 24 Months 1 Day to 30 Months bracket, the annual FD rates are 7.60% for regular customers and 8.10% for eligible senior citizens. These rates are for deposits below Rs 3 crore, effective 2026-12-16.",
+      "citations": [
+        {
+          "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+          "section": "2. Senior Citizen Fixed Deposit Interest Rates (for amounts less than INR 3 Crore)* > 24 Months 1 Day to 30 Months > Interest Rates (Per annum) / Annualized Yield",
+          "effective_date": "2026-12-16",
+          "last_checked": "2026-12-17T18:28:37+00:00",
+          "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+          "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+          "quote": "2.\nSenior Citizen Fixed Deposit Interest Rates (for amounts less than INR 3 Crore)*\n24 Months 1 Day to 30 Months > Interest Rates (Per annum) / Annualized Yield\nRow: 24 Months 1 Day to 30 Months\nInterest Rates (Per annum): 8.10%\nAnnualized Yield: 8.35%",
+          "confidence": 1.0,
+          "chunk_id": 103267,
+          "row": {
+            "section": "2. Senior Citizen Fixed Deposit Interest Rates (for amounts less than INR 3 Crore)* > 24 Months 1 Day to 30 Months > Interest Rates (Per annum) / Annualized Yield",
+            "text": "2. Senior Citizen Fixed Deposit Interest Rates (for amounts less than INR 3 Crore)*\n24 Months 1 Day to 30 Months > Interest Rates (Per annum) / Annualized Yield\nRow: 24 Months 1 Day to 30 Months\nInterest Rates (Per annum): 8.10%\nAnnualized Yield: 8.35%",
+            "row_index": 8,
+            "label": "24 Months 1 Day to 30 Months",
+            "cells": [
+              {
+                "column": "Interest Rates (Per annum)",
+                "value": "8.10%"
+              },
+              {
+                "column": "Annualized Yield",
+                "value": "8.35%"
+              }
+            ],
+            "headers": [
+              "Tenures",
+              "Interest Rates (Per annum)",
+              "Annualized Yield"
+            ],
+            "reason": null,
+            "table_context": "2. Senior Citizen Fixed Deposit Interest Rates (for amounts less than INR 3 Crore)*",
+            "page": null,
+            "char_start": 6729,
+            "ordinal": 24,
+            "source_hash": "342a1eeefebac9b4",
+            "privacy_redactions": 0
+          }
+        },
+        {
+          "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+          "section": "1.a)\u00a0Domestic, NRE** & NRO Retail Fixed Deposit Interest Rates (for amounts less than INR 3 Crore) > 24 Months 1 Day to 30 Months > Interest Rates (per annum) / Annualized Yield",
+          "effective_date": "2026-12-16",
+          "last_checked": "2026-12-17T18:28:37+00:00",
+          "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+          "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+          "quote": "1.a)\u00a0Domestic, NRE** & NRO Retail Fixed Deposit Interest Rates (for amounts less than INR 3 Crore)\n24 Months 1 Day to 30 Months > Interest Rates (per annum) / Annualized Yield\nRow: 24 Months 1 Day to 30 Months\nInterest Rates (per annum): 7.60%\nAnnualized Yield: 7.82%",
+          "confidence": 1.0,
+          "chunk_id": 103250,
+          "row": {
+            "section": "1.a)\u00a0Domestic, NRE** & NRO Retail Fixed Deposit Interest Rates (for amounts less than INR 3 Crore) > 24 Months 1 Day to 30 Months > Interest Rates (per annum) / Annualized Yield",
+            "text": "1.a)\u00a0Domestic, NRE** & NRO Retail Fixed Deposit Interest Rates (for amounts less than INR 3 Crore)\n24 Months 1 Day to 30 Months > Interest Rates (per annum) / Annualized Yield\nRow: 24 Months 1 Day to 30 Months\nInterest Rates (per annum): 7.60%\nAnnualized Yield: 7.82%",
+            "row_index": 8,
+            "label": "24 Months 1 Day to 30 Months",
+            "cells": [
+              {
+                "column": "Interest Rates (per annum)",
+                "value": "7.60%"
+              },
+              {
+                "column": "Annualized Yield",
+                "value": "7.82%"
+              }
+            ],
+            "headers": [
+              "Tenures",
+              "Interest Rates (per annum)",
+              "Annualized Yield"
+            ],
+            "reason": null,
+            "table_context": "1.a)\u00a0Domestic, NRE** & NRO Retail Fixed Deposit Interest Rates (for amounts less than INR 3 Crore)",
+            "page": null,
+            "char_start": 2028,
+            "ordinal": 7,
+            "source_hash": "342a1eeefebac9b4",
+            "privacy_redactions": 0
+          }
+        }
+      ],
+      "verified": true,
+      "status": "answered",
+      "refused": false,
+      "chips": [],
+      "facts": [
+        {
+          "kind": "fd_rate",
+          "fields": {
+            "product": "Fixed Deposit",
+            "audience": "senior citizens",
+            "tenure": "24 Months 1 Day to 30 Months",
+            "rate": "8.10%",
+            "scope": "2. Senior Citizen Fixed Deposit Interest Rates (for amounts less than INR 3 Crore)*",
+            "deposit_limit": "3 crore",
+            "effective_date": "2026-12-16"
+          },
+          "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+          "section": "2. Senior Citizen Fixed Deposit Interest Rates (for amounts less than INR 3 Crore)* > 24 Months 1 Day to 30 Months > Interest Rates (Per annum) / Annualized Yield",
+          "chunk_id": 103267
+        },
+        {
+          "kind": "fd_rate",
+          "fields": {
+            "product": "Fixed Deposit",
+            "audience": "regular customers",
+            "tenure": "24 Months 1 Day to 30 Months",
+            "rate": "7.60%",
+            "scope": "1.a)\u00a0Domestic, NRE** & NRO Retail Fixed Deposit Interest Rates (for amounts less than INR 3 Crore)",
+            "deposit_limit": "3 crore",
+            "effective_date": "2026-12-16"
+          },
+          "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+          "section": "1.a)\u00a0Domestic, NRE** & NRO Retail Fixed Deposit Interest Rates (for amounts less than INR 3 Crore) > 24 Months 1 Day to 30 Months > Interest Rates (per annum) / Annualized Yield",
+          "chunk_id": 103250
+        }
+      ],
+      "composed_claims_checked": 2,
+      "composed_claims_struck": 0,
+      "verification_attempts": 1,
+      "verification_failures": [],
+      "mode": "verified_fact_templates",
+      "best_fused_score": 0.030886196246139225,
+      "subject": null,
+      "subject_fact_count": 0,
+      "subject_candidates": [],
+      "latency_ms": 397.14319999620784,
+      "session_id": "[REDACTED]",
+      "display_question": "What is AU's FD rate for 24 months and 1 day?",
+      "input_language": "en-IN"
+    }
+  }
+]
