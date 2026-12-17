@@ -84,6 +84,8 @@ def draft(question: str,evidence: list[Evidence],forbidden: list[str]) -> list[F
     if wanted=='replacement':
         card='credit' if re.search(r'credit',question,re.I) else 'debit'
         result=[f for f in result if f.fields['card']==card]
+        variant=next((v for v in ('eternity','ivy','royale','shakti','platinum') if re.search(r'\b'+v+r'\b',question,re.I)),None)
+        if variant:result=[f for f in result if re.search(r'\b'+variant+r'\b',f.fields['product'],re.I)]
         dates={(e.url,e.section):e.effective_date or '' for e in evidence}
         result.sort(key=lambda f:dates[(f.url,f.section)],reverse=True)
         distinct=result[:1]
@@ -112,7 +114,7 @@ def tenure_matches(label: str,question: str) -> bool:
     low,high=map(boundary,parts);point=(int(query[1]),int(query[2] or 0))
     return low is not None and high is not None and low<=point<=high
 
-def render(facts: list[Fact],evidence: list[Evidence]) -> tuple[str,str]:
+def render(facts: list[Fact],evidence: list[Evidence],question: str='') -> tuple[str,str]:
     """Render verified fields through fixed frames, never free-text completion."""
     f=facts[0];v=f.fields
     if f.kind=='fd_rate':
@@ -125,10 +127,15 @@ def render(facts: list[Fact],evidence: list[Evidence]) -> tuple[str,str]:
     if f.kind=='grievance':return ('The cited grievance policy explains how to raise a complaint. Which process and step are you having trouble with?','clarify')
     if f.kind=='definition':return (v['term']+' means '+v['meaning']+'. Which part would you like explained further?','answered')
     if f.kind=='replacement':
+        from urllib.parse import urlparse,unquote
         dates={(e.url,e.section):e.effective_date for e in evidence}
+        named=any(re.search(r'\b'+name+r'\b',question,re.I) for name in ('eternity','ivy','royale','shakti','platinum'))
+        if named and len(facts)==1:
+            extra=' plus applicable taxes' if re.fullmatch(r'\+\s*Applicable taxes',v['conditions'],re.I) else ', subject to the conditions in the evidence' if v['conditions'] else ''
+            return 'The cited source lists a replacement charge of Rs '+v['amount']+' for '+v['product']+extra+'. '+('Its effective date is '+dates[(f.url,f.section)]+'.' if dates[(f.url,f.section)] else 'Its effective date is unknown.'),'answered'
         first='The cited '+v['card']+' card row lists a replacement charge of Rs '+v['amount']+'.'
         if v['conditions']:first='The cited '+v['card']+' card row lists a replacement charge of Rs '+v['amount']+', subject to the conditions shown in the evidence.'
         if len(facts)>1:
-            other=facts[1];first+=' Other live AU documents state a different figure: Rs '+other.fields['amount']+' in '+next((e.title or e.url for e in evidence if e.url==other.url),other.url)+' (effective '+(dates[(other.url,other.section)] or 'unknown')+').'
+            other=facts[1];first+=' Other live AU documents state a different figure: Rs '+other.fields['amount']+' in '+next((e.title or unquote(urlparse(e.url).path.rsplit('/',1)[-1]) for e in evidence if e.url==other.url),other.url)+' (effective '+(dates[(other.url,other.section)] or 'unknown')+').'
         return first+' Which card variant do you hold?','clarify'
     raise ValueError('No sentence template for '+f.kind)

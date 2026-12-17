@@ -273,6 +273,13 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
             result['session_id']=session_id
             result['display_question']=guard.redact(request.question)
             return result
+        from .translate import normalize_query,render_response,coverage_response
+        normalized=normalize_query(resolved,request.language)
+        if not normalized.supported:
+            result=coverage_response(normalized.language,normalized.reason)
+            result.update(session_id=session_id,display_question=guard.redact(request.question),input_language=request.language)
+            return result
+        resolved=normalized.text
         route=classify(resolved)
         if route.category in ('secure_channel','out_of_scope'):
             result=routed_response(route)
@@ -284,11 +291,18 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
                 return result
             app.state.inference_requests+=1
             result=await app.state.workers.submit(engine.answer,resolved,request.k)
+        result=render_response(result,normalized.language,resolved)
         result['session_id']=session_id
         result['display_question']=guard.redact(request.question)
         app.state.conversations.finish(session_id,request.question,result,resolved)
         result['input_language']=request.language
         return result
+
+    @app.get('/v1/coverage')
+    async def coverage() -> dict:
+        """Publish the supported intent/language boundary for operators and clients."""
+        from .translate import COVERAGE,GLOSSARY
+        return {'intents':COVERAGE,'glossary':GLOSSARY,'mode':'deterministic_parallel_templates','limitations':['Captured catalogue is not a completeness guarantee','Product comparison covers names/categories, not unverified fees or balances','FD coverage uses published month/day brackets and annual-rate columns','Hindi and Hinglish are a closed banking vocabulary, not general translation','Arbitrary definition text has no Hindi/Hinglish template']}
 
     @app.get('/v1/crawl/status')
     async def status() -> dict:

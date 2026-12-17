@@ -67,7 +67,7 @@ def compose(question: str,evidence: list[Evidence],*,product: str | None = None,
                 if source not in used:used.append(source)
             if len({f.fields.get('amount') for f in facts if isinstance(f,Fact) and f.kind=='replacement'})>1 and not all(e.live is True for e in used):
                 return Answer('I cannot confirm which conflicting documents are live. Please check the official page: '+used[0].url,'cannot_confirm')
-            text,status=render(facts,used)
+            text,status=render(facts,used,question)
             answer=Answer(text,status,[_citation(e) for e in used],True,attempt,failures,claims_checked=checked,claims_struck=struck)
             answer.facts=facts
             return answer

@@ -54,7 +54,8 @@ def answer(question: str,conn: sqlite3.Connection) -> Answer:
     if not has_sources:return Answer('The source-backed product catalogue is not populated. Please use AU’s official product pages.','cannot_confirm')
     rows=[dict(r) for r in conn.execute('SELECT p.*,d.url AS source_url,d.title AS source_title,d.last_checked,s.anchor_text,s.anchor_href FROM products p JOIN product_sources s ON s.product_id=p.id JOIN documents d ON d.id=s.document_id ORDER BY p.name COLLATE NOCASE')]
     q=question.casefold();suitable='suitable' in q;comparison='compare' in q
-    if suitable or 'savings' in q or ('relevant' in q and comparison):rows=[r for r in rows if r['category']=='savings']
+    if comparison and 'relevant' not in q:pass
+    elif suitable or 'savings' in q or ('relevant' in q and comparison):rows=[r for r in rows if r['category']=='savings']
     elif 'current' in q:rows=[r for r in rows if r['category']=='current']
     mentioned=[]
     for r in rows:
