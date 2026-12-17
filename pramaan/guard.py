@@ -53,7 +53,7 @@ def redact(text: str) -> str:
 def sanitize(value: Any) -> Any:
     """Redact nested strings without corrupting JSON numbers or structure."""
     if isinstance(value,str):return redact(value)
-    if isinstance(value,dict):return {key:sanitize(item) for key,item in value.items()}
+    if isinstance(value,dict):return {key:('[REDACTED]' if key.casefold() in ('session_id','authorization','api_key','token','password') else sanitize(item)) for key,item in value.items()}
     if isinstance(value,list):return [sanitize(item) for item in value]
     return value
 

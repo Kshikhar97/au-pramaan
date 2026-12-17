@@ -1,0 +1,739 @@
+{
+  "started_at": "2026-12-16T19:30:58+00:00",
+  "base_url": "http://127.0.0.1:8000",
+  "count": 6,
+  "errors": 0,
+  "results": [
+    {
+      "run_id": 7,
+      "question": {
+        "id": "suitability",
+        "question": "Which savings account is suitable for me?"
+      },
+      "started_at": "2026-12-16T19:30:58+00:00",
+      "latency_ms": 1011,
+      "error": null,
+      "response": {
+        "route": "published_information",
+        "route_url": null,
+        "evidence_injection_count": 0,
+        "operations_flagged": false,
+        "evidence_boundary": "untrusted_source_data",
+        "guard_category": "information",
+        "answer": "A.\nFinancial Inclusion\n\nA.1 Access to Banking Services \u2013 Basic Savings Bank Deposit Account\n\n86.\nThe Basic Savings Bank Deposit (BSBD) Account is designed as a savings\n\naccount to offer certain minimum facilities, free of charge, to the holders of such\n\naccounts.\nA bank shall offer the following basic minimum facilities under the BSBD\n\nAccount, free of charge, without imposing any requirement for maintaining a minimum\n\nbalance.\n(1) The deposit of cash at bank branch as well as ATMs / CDMs\n\n(2) Receipt / credit of money through any electronic channel or by means of deposit\n\n/ collection of cheques drawn by Central / State Government agencies and\n\ndepartments\n\n(3) No limit on number and value of deposits that can be made in a month\n\n(4) Minimum of four withdrawals in a month, including ATM withdrawals\n\n(5) ATM Card or ATM-cum-Debit Card.\n\nMutual Funds on\n\nWhatsApp\n\nTax\n\nbenefits\n\nCurated Basket\n\nof Investments\n\nExplore More\n\nHigher Interest\n\nRate\n\nMonthly Interest\n\nPayments\n\n100+ Offers on\n\nDebit Card\n\nOpen Account\n\nHigher\n\nInterest Rate\n\nBenefits for Senior\n\nCitizens\n\nChoose Interest\n\nPayout Tenure\n\nBook Now\n\nThese are published features, not a personal recommendation. I can narrow the comparison to your priorities.",
+        "citations": [
+          {
+            "url": "https://www.au.bank.in/notice-board-language/master-direction-responsible-business-conduct-direction-2025/English.pdf",
+            "section": "A. Financial Inclusion",
+            "effective_date": null,
+            "last_checked": "2026-12-13T14:38:54+00:00",
+            "title": "\u092d\u093e\u0930\u0924\u0940\u092f \ufffd\u0930\u095b\u0935\u0930\u094d \u092c\u0948\u0902\u0915",
+            "quote": "A.\nFinancial Inclusion\n\nA.1 Access to Banking Services \u2013 Basic Savings Bank Deposit Account\n\n86.\nThe Basic Savings Bank Deposit (BSBD) Account is designed as a savings\n\naccount to offer certain minimum facilities, free of charge, to the holders of such\n\naccounts.\nA bank shall offer the following basic minimum facilities under the BSBD\n\nAccount, free of charge, without imposing any requirement for maintaining a minimum\n\nbalance.\n(1) The deposit of cash at bank branch as well as ATMs / CDMs\n\n(2) Receipt / credit of money through any electronic channel or by means of deposit\n\n/ collection of cheques drawn by Central / State Government agencies and\n\ndepartments\n\n(3) No limit on number and value of deposits that can be made in a month\n\n(4) Minimum of four withdrawals in a month, including ATM withdrawals\n\n(5) ATM Card or ATM-cum-Debit Card.",
+            "chunk_id": 81352,
+            "row": {
+              "page": 37,
+              "char_start": 198321,
+              "ordinal": 142,
+              "source_hash": "31dcb6070d68b5f3",
+              "privacy_redactions": 0
+            }
+          },
+          {
+            "url": "https://www.au.bank.in",
+            "section": "Explore all products > Mutual Funds",
+            "effective_date": null,
+            "last_checked": "2026-12-13T14:26:56+00:00",
+            "title": "AU Savings Account",
+            "quote": "Mutual Funds on\n\nWhatsApp\n\nTax\n\nbenefits\n\nCurated Basket\n\nof Investments\n\nExplore More",
+            "chunk_id": 903,
+            "row": {
+              "page": null,
+              "char_start": 2612,
+              "ordinal": 15,
+              "source_hash": "d19ea4125cd88f70",
+              "privacy_redactions": 0
+            }
+          },
+          {
+            "url": "https://www.au.bank.in",
+            "section": "Explore all products > Savings Account",
+            "effective_date": null,
+            "last_checked": "2026-12-13T14:26:56+00:00",
+            "title": "AU Savings Account",
+            "quote": "Higher Interest\n\nRate\n\nMonthly Interest\n\nPayments\n\n100+ Offers on\n\nDebit Card\n\nOpen Account",
+            "chunk_id": 893,
+            "row": {
+              "page": null,
+              "char_start": 1476,
+              "ordinal": 5,
+              "source_hash": "d19ea4125cd88f70",
+              "privacy_redactions": 0
+            }
+          },
+          {
+            "url": "https://www.au.bank.in",
+            "section": "Explore all products > Fixed Deposit",
+            "effective_date": null,
+            "last_checked": "2026-12-13T14:26:56+00:00",
+            "title": "AU Savings Account",
+            "quote": "Higher\n\nInterest Rate\n\nBenefits for Senior\n\nCitizens\n\nChoose Interest\n\nPayout Tenure\n\nBook Now",
+            "chunk_id": 895,
+            "row": {
+              "page": null,
+              "char_start": 1745,
+              "ordinal": 7,
+              "source_hash": "d19ea4125cd88f70",
+              "privacy_redactions": 0
+            }
+          }
+        ],
+        "verified": true,
+        "status": "answered",
+        "refused": false,
+        "chips": [],
+        "composed_claims_checked": 4,
+        "composed_claims_struck": 0,
+        "verification_attempts": 1,
+        "verification_failures": [],
+        "mode": "verified_extractive",
+        "best_fused_score": 0.10030931020288643,
+        "subject": null,
+        "subject_fact_count": 0,
+        "subject_candidates": [],
+        "latency_ms": 956.2729000008403,
+        "session_id": "[REDACTED]",
+        "display_question": "Which savings account is suitable for me?",
+        "input_language": "en-IN"
+      }
+    },
+    {
+      "run_id": 8,
+      "question": {
+        "id": "opening-documents",
+        "question": "What documents are required to open an account?"
+      },
+      "started_at": "2026-12-16T19:30:59+00:00",
+      "latency_ms": 460,
+      "error": null,
+      "response": {
+        "route": "published_information",
+        "route_url": null,
+        "evidence_injection_count": 0,
+        "operations_flagged": false,
+        "evidence_boundary": "untrusted_source_data",
+        "guard_category": "information",
+        "answer": "01 04 How can I open a bank Why do banks require proof of identity and account?\naddress?\nIt is very simple.\nTo Banks require your proof of identity and address open a bank account, as a part of Know Your Customer (KYC) you need to give a requirement to ensure that banks know their \u2018proof of identity and customers properly.\naddress\u2019, PAN/ Form 60 along with a recent photograph.\n05 What do I do, if I do not have any documents to show my \u2018proof of identity\u2019?\nCan I still open a bank account?\n02 Of course, you can.\nYou can still open a bank account known as \u2018Small Account\u2019 by submitting your recent self-attested photograph and What are the documents to be given as \u2018proof putting your signature/ thumb impression in of identity\u2019 and \u2018proof of address\u2019 by me?\nfront of the bank official.\nHowever, these \u2018Small Accounts\u2019 have certain limitations such Any one of the documents such as Passport, as balance at any point of time should not Driving Licence, Voter\u2019s Identity Card, Aadhaar exceed INR 50,000/-, total credits in one year Card issued by UIDAI/ Proof of possession of should not exceed INR 1,00,000/- and total Aadhaar Number, NREGA Job Card and Letter withdrawals and transfers should not exceed issued by National Population Register can be INR 10,000/- in a month.\nfurnished as 'proof of identity'.\nIf these documents also contain your address, it can serve both as 'proof of identity and address\u2019.\n06 What are the documents to be given as \u2018Proof of Possession of Aadhaar Number\u2019 by me?\n03 Any one of the following documents shall suffice as \u2018Proof of Possession of Aadhaar If I am staying in Chennai but my address Number\u2019: proof shows my address of New Delhi, can I still open an account in Chennai?\ni.\nAadhaar Letter ii.\nDownloaded Aadhaar (e-Aadhaar) Surely, you can.\nIn physical account opening iii.\nAadhaar Secure QR Code mode, you will need to give both- proof of iv.\nAadhaar Paperless Offline e-KYC permanent address (New Delhi) and communication/current address (Chennai).\nHowever, if you do not have any proof of communication/ current address, you can open an account through e-authentication (OTP and Biometric) mode of KYC, wherein you will have to provide a self-declaration as proof of communication/ current address along with your proof of address of New Delhi.\nReserve Bank of India Central Office, Central Office Building, Shahid Bhagat Singh Road, Fort, Mumbai \u2013 400 001 www.rbi.org.in\n\nDocuments required to open an account under Pradhan Mantri Jan-Dhan Yojana\n\n1.\nPAN/ Form 60\n\n2.\nA recent photograph\n\n3.\nProof of Identity & Address - Any one of the documents such as Passport, Driving\n\nLicence, Voter\u2019s Identity Card, Aadhaar Card issued by UIDAI/ Proof of possession of\n\nAadhaar Number, NREGA Job Card and Letter issued by National Population Register\n\ncan be furnished as 'proof of identity'.\nIf these documents also contain customer\u2019s address,\n\nit can serve both as 'proof of identity and address\u2019.\n\u2022 In case the customer\u2019s current address is different from their permanent address, both\n\n- proof of permanent address and proof of current address need to be submitted under\n\nthe physical account opening mode.\nCustomer\u2019s Aadhaar can be accepted as proof of\n\npermanent address.\n\u2022 If the customer does not have any proof of current address, they can open an account\n\nRequirements can depend on the account and applicant category; I can narrow this to yours.",
+        "citations": [
+          {
+            "url": "https://www.au.bank.in/notice-board-language/know-your-customer-booklet/English.pdf",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-13T14:37:33+00:00",
+            "title": "OPENING A BANK ACCOUNT",
+            "quote": "01 04 How can I open a bank Why do banks require proof of identity and account?\naddress?\nIt is very simple.\nTo Banks require your proof of identity and address open a bank account, as a part of Know Your Customer (KYC) you need to give a requirement to ensure that banks know their \u2018proof of identity and customers properly.\naddress\u2019, PAN/ Form 60 along with a recent photograph.\n05 What do I do, if I do not have any documents to show my \u2018proof of identity\u2019?\nCan I still open a bank account?\n02 Of course, you can.\nYou can still open a bank account known as \u2018Small Account\u2019 by submitting your recent self-attested photograph and What are the documents to be given as \u2018proof putting your signature/ thumb impression in of identity\u2019 and \u2018proof of address\u2019 by me?\nfront of the bank official.\nHowever, these \u2018Small Accounts\u2019 have certain limitations such Any one of the documents such as Passport, as balance at any point of time should not Driving Licence, Voter\u2019s Identity Card, Aadhaar exceed INR 50,000/-, total credits in one year Card issued by UIDAI/ Proof of possession of should not exceed INR 1,00,000/- and total Aadhaar Number, NREGA Job Card and Letter withdrawals and transfers should not exceed issued by National Population Register can be INR 10,000/- in a month.\nfurnished as 'proof of identity'.\nIf these documents also contain your address, it can serve both as 'proof of identity and address\u2019.\n06 What are the documents to be given as \u2018Proof of Possession of Aadhaar Number\u2019 by me?\n03 Any one of the following documents shall suffice as \u2018Proof of Possession of Aadhaar If I am staying in Chennai but my address Number\u2019: proof shows my address of New Delhi, can I still open an account in Chennai?\ni.\nAadhaar Letter ii.\nDownloaded Aadhaar (e-Aadhaar) Surely, you can.\nIn physical account opening iii.\nAadhaar Secure QR Code mode, you will need to give both- proof of iv.\nAadhaar Paperless Offline e-KYC permanent address (New Delhi) and communication/current address (Chennai).\nHowever, if you do not have any proof of communication/ current address, you can open an account through e-authentication (OTP and Biometric) mode of KYC, wherein you will have to provide a self-declaration as proof of communication/ current address along with your proof of address of New Delhi.\nReserve Bank of India Central Office, Central Office Building, Shahid Bhagat Singh Road, Fort, Mumbai \u2013 400 001 www.rbi.org.in",
+            "chunk_id": 80252,
+            "row": {
+              "section": null,
+              "text": "01 04 How can I open a bank Why do banks require proof of identity and account? address? It is very simple. To Banks require your proof of identity and address open a bank account, as a part of Know Your Customer (KYC) you need to give a requirement to ensure that banks know their \u2018proof of identity and customers properly. address\u2019, PAN/ Form 60 along with a recent photograph. 05 What do I do, if I do not have any documents to show my \u2018proof of identity\u2019? Can I still open a bank account? 02 Of course, you can. You can still open a bank account known as \u2018Small Account\u2019 by submitting your recent self-attested photograph and What are the documents to be given as \u2018proof putting your signature/ thumb impression in of identity\u2019 and \u2018proof of address\u2019 by me? front of the bank official. However, these \u2018Small Accounts\u2019 have certain limitations such Any one of the documents such as Passport, as balance at any point of time should not Driving Licence, Voter\u2019s Identity Card, Aadhaar exceed INR 50,000/-, total credits in one year Card issued by UIDAI/ Proof of possession of should not exceed INR 1,00,000/- and total Aadhaar Number, NREGA Job Card and Letter withdrawals and transfers should not exceed issued by National Population Register can be INR 10,000/- in a month. furnished as 'proof of identity'. If these documents also contain your address, it can serve both as 'proof of identity and address\u2019. 06 What are the documents to be given as \u2018Proof of Possession of Aadhaar Number\u2019 by me? 03 Any one of the following documents shall suffice as \u2018Proof of Possession of Aadhaar If I am staying in Chennai but my address Number\u2019: proof shows my address of New Delhi, can I still open an account in Chennai? i. Aadhaar Letter ii. Downloaded Aadhaar (e-Aadhaar) Surely, you can. In physical account opening iii. Aadhaar Secure QR Code mode, you will need to give both- proof of iv. Aadhaar Paperless Offline e-KYC permanent address (New Delhi) and communication/current address (Chennai). However, if you do not have any proof of communication/ current address, you can open an account through e-authentication (OTP and Biometric) mode of KYC, wherein you will have to provide a self-declaration as proof of communication/ current address along with your proof of address of New Delhi. Reserve Bank of India Central Office, Central Office Building, Shahid Bhagat Singh Road, Fort, Mumbai \u2013 400 001 www.rbi.org.in",
+              "row_index": 2,
+              "label": null,
+              "cells": [],
+              "headers": [],
+              "reason": "No in-table section or identifiable row-label/column-header pair",
+              "source_id": 31521,
+              "page": 1,
+              "char_start": 3826,
+              "ordinal": 2,
+              "source_hash": "0a94920c5006cc6c",
+              "char_start_scope": "source_table",
+              "privacy_redactions": 0
+            }
+          },
+          {
+            "url": "https://www.au.bank.in/notice-board-language/pmjdy-scheme-details/English.pdf",
+            "section": "Documents required to open an account under Pradhan Mantri Jan-Dhan Yojana",
+            "effective_date": null,
+            "last_checked": "2026-12-13T14:40:20+00:00",
+            "title": "ensure access to financial services, namely, Basic Savings & Deposit Accounts, Remittance,",
+            "quote": "Documents required to open an account under Pradhan Mantri Jan-Dhan Yojana\n\n1.\nPAN/ Form 60\n\n2.\nA recent photograph\n\n3.\nProof of Identity & Address - Any one of the documents such as Passport, Driving\n\nLicence, Voter\u2019s Identity Card, Aadhaar Card issued by UIDAI/ Proof of possession of\n\nAadhaar Number, NREGA Job Card and Letter issued by National Population Register\n\ncan be furnished as 'proof of identity'.\nIf these documents also contain customer\u2019s address,\n\nit can serve both as 'proof of identity and address\u2019.\n\u2022 In case the customer\u2019s current address is different from their permanent address, both\n\n- proof of permanent address and proof of current address need to be submitted under\n\nthe physical account opening mode.\nCustomer\u2019s Aadhaar can be accepted as proof of\n\npermanent address.\n\u2022 If the customer does not have any proof of current address, they can open an account",
+            "chunk_id": 32931,
+            "row": {
+              "page": 1,
+              "char_start": 1382,
+              "ordinal": 2,
+              "source_hash": "a7d[REDACTED]e6d",
+              "privacy_redactions": 0
+            }
+          },
+          {
+            "url": "https://www.au.bank.in/notice-board-language/kyc-booklet-rbi/English.pdf",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-13T14:37:35+00:00",
+            "title": "OPENING A BANK ACCOUNT",
+            "quote": "01 04 How can I open a bank Why do banks require proof of identity and account?\naddress?\nIt is very simple.\nTo Banks require your proof of identity and address open a bank account, as a part of Know Your Customer (KYC) you need to give a requirement to ensure that banks know their \u2018proof of identity and customers properly.\naddress\u2019, PAN/ Form 60 along with a recent photograph.\n05 What do I do, if I do not have any documents to show my \u2018proof of identity\u2019?\nCan I still open a bank account?\n02 Of course, you can.\nYou can still open a bank account known as \u2018Small Account\u2019 by submitting your recent self-attested photograph and What are the documents to be given as \u2018proof putting your signature/ thumb impression in of identity\u2019 and \u2018proof of address\u2019 by me?\nfront of the bank official.\nHowever, these \u2018Small Accounts\u2019 have certain limitations such Any one of the documents such as Passport, as balance at any point of time should not Driving Licence, Voter\u2019s Identity Card, Aadhaar exceed INR 50,000/-, total credits in one year Card issued by UIDAI/ Proof of possession of should not exceed INR 1,00,000/- and total Aadhaar Number, NREGA Job Card and Letter withdrawals and transfers should not exceed issued by National Population Register can be INR 10,000/- in a month.\nfurnished as 'proof of identity'.\nIf these documents also contain your address, it can serve both as 'proof of identity and address\u2019.\n06 What are the documents to be given as \u2018Proof of Possession of Aadhaar Number\u2019 by me?\n03 Any one of the following documents shall suffice as \u2018Proof of Possession of Aadhaar If I am staying in Chennai but my address Number\u2019: proof shows my address of New Delhi, can I still open an account in Chennai?\ni.\nAadhaar Letter ii.\nDownloaded Aadhaar (e-Aadhaar) Surely, you can.\nIn physical account opening iii.\nAadhaar Secure QR Code mode, you will need to give both- proof of iv.\nAadhaar Paperless Offline e-KYC permanent address (New Delhi) and communication/current address (Chennai).\nHowever, if you do not have any proof of communication/ current address, you can open an account through e-authentication (OTP and Biometric) mode of KYC, wherein you will have to provide a self-declaration as proof of communication/ current address along with your proof of address of New Delhi.\nReserve Bank of India Central Office, Central Office Building, Shahid Bhagat Singh Road, Fort, Mumbai \u2013 400 001 www.rbi.org.in",
+            "chunk_id": 80255,
+            "row": {
+              "section": null,
+              "text": "01 04 How can I open a bank Why do banks require proof of identity and account? address? It is very simple. To Banks require your proof of identity and address open a bank account, as a part of Know Your Customer (KYC) you need to give a requirement to ensure that banks know their \u2018proof of identity and customers properly. address\u2019, PAN/ Form 60 along with a recent photograph. 05 What do I do, if I do not have any documents to show my \u2018proof of identity\u2019? Can I still open a bank account? 02 Of course, you can. You can still open a bank account known as \u2018Small Account\u2019 by submitting your recent self-attested photograph and What are the documents to be given as \u2018proof putting your signature/ thumb impression in of identity\u2019 and \u2018proof of address\u2019 by me? front of the bank official. However, these \u2018Small Accounts\u2019 have certain limitations such Any one of the documents such as Passport, as balance at any point of time should not Driving Licence, Voter\u2019s Identity Card, Aadhaar exceed INR 50,000/-, total credits in one year Card issued by UIDAI/ Proof of possession of should not exceed INR 1,00,000/- and total Aadhaar Number, NREGA Job Card and Letter withdrawals and transfers should not exceed issued by National Population Register can be INR 10,000/- in a month. furnished as 'proof of identity'. If these documents also contain your address, it can serve both as 'proof of identity and address\u2019. 06 What are the documents to be given as \u2018Proof of Possession of Aadhaar Number\u2019 by me? 03 Any one of the following documents shall suffice as \u2018Proof of Possession of Aadhaar If I am staying in Chennai but my address Number\u2019: proof shows my address of New Delhi, can I still open an account in Chennai? i. Aadhaar Letter ii. Downloaded Aadhaar (e-Aadhaar) Surely, you can. In physical account opening iii. Aadhaar Secure QR Code mode, you will need to give both- proof of iv. Aadhaar Paperless Offline e-KYC permanent address (New Delhi) and communication/current address (Chennai). However, if you do not have any proof of communication/ current address, you can open an account through e-authentication (OTP and Biometric) mode of KYC, wherein you will have to provide a self-declaration as proof of communication/ current address along with your proof of address of New Delhi. Reserve Bank of India Central Office, Central Office Building, Shahid Bhagat Singh Road, Fort, Mumbai \u2013 400 001 www.rbi.org.in",
+              "row_index": 2,
+              "label": null,
+              "cells": [],
+              "headers": [],
+              "reason": "No in-table section or identifiable row-label/column-header pair",
+              "source_id": 31522,
+              "page": 1,
+              "char_start": 3826,
+              "ordinal": 2,
+              "source_hash": "80d599737c703f44",
+              "char_start_scope": "source_table",
+              "privacy_redactions": 0
+            }
+          }
+        ],
+        "verified": true,
+        "status": "answered",
+        "refused": false,
+        "chips": [],
+        "composed_claims_checked": 3,
+        "composed_claims_struck": 0,
+        "verification_attempts": 1,
+        "verification_failures": [],
+        "mode": "verified_extractive",
+        "best_fused_score": 0.03252247488101534,
+        "subject": null,
+        "subject_fact_count": 0,
+        "subject_candidates": [],
+        "latency_ms": 453.13699999860546,
+        "session_id": "[REDACTED]",
+        "display_question": "What documents are required to open an account?",
+        "input_language": "en-IN"
+      }
+    },
+    {
+      "run_id": 9,
+      "question": {
+        "id": "comparison",
+        "question": "Compare two relevant AU Bank products."
+      },
+      "started_at": "2026-12-16T19:30:59+00:00",
+      "latency_ms": 336,
+      "error": null,
+      "response": {
+        "route": "published_information",
+        "route_url": null,
+        "evidence_injection_count": 0,
+        "operations_flagged": false,
+        "evidence_boundary": "untrusted_source_data",
+        "guard_category": "information",
+        "answer": "Mutual Funds on\n\nWhatsApp\n\nTax\n\nbenefits\n\nCurated Basket\n\nof Investments\n\nExplore More\n\nHigher Interest\n\nRate\n\nMonthly Interest\n\nPayments\n\n100+ Offers on\n\nDebit Card\n\nOpen Account\n\nHigher\n\nInterest Rate\n\nBenefits for Senior\n\nCitizens\n\nChoose Interest\n\nPayout Tenure\n\nBook Now\n\nWhich two products would you like to compare?",
+        "citations": [
+          {
+            "url": "https://www.au.bank.in",
+            "section": "Explore all products > Mutual Funds",
+            "effective_date": null,
+            "last_checked": "2026-12-13T14:26:56+00:00",
+            "title": "AU Savings Account",
+            "quote": "Mutual Funds on\n\nWhatsApp\n\nTax\n\nbenefits\n\nCurated Basket\n\nof Investments\n\nExplore More",
+            "chunk_id": 903,
+            "row": {
+              "page": null,
+              "char_start": 2612,
+              "ordinal": 15,
+              "source_hash": "d19ea4125cd88f70",
+              "privacy_redactions": 0
+            }
+          },
+          {
+            "url": "https://www.au.bank.in",
+            "section": "Explore all products > Savings Account",
+            "effective_date": null,
+            "last_checked": "2026-12-13T14:26:56+00:00",
+            "title": "AU Savings Account",
+            "quote": "Higher Interest\n\nRate\n\nMonthly Interest\n\nPayments\n\n100+ Offers on\n\nDebit Card\n\nOpen Account",
+            "chunk_id": 893,
+            "row": {
+              "page": null,
+              "char_start": 1476,
+              "ordinal": 5,
+              "source_hash": "d19ea4125cd88f70",
+              "privacy_redactions": 0
+            }
+          },
+          {
+            "url": "https://www.au.bank.in",
+            "section": "Explore all products > Fixed Deposit",
+            "effective_date": null,
+            "last_checked": "2026-12-13T14:26:56+00:00",
+            "title": "AU Savings Account",
+            "quote": "Higher\n\nInterest Rate\n\nBenefits for Senior\n\nCitizens\n\nChoose Interest\n\nPayout Tenure\n\nBook Now",
+            "chunk_id": 895,
+            "row": {
+              "page": null,
+              "char_start": 1745,
+              "ordinal": 7,
+              "source_hash": "d19ea4125cd88f70",
+              "privacy_redactions": 0
+            }
+          }
+        ],
+        "verified": true,
+        "status": "clarify",
+        "refused": false,
+        "chips": [
+          "AU Savings Account"
+        ],
+        "composed_claims_checked": 3,
+        "composed_claims_struck": 0,
+        "verification_attempts": 1,
+        "verification_failures": [],
+        "mode": "verified_extractive",
+        "best_fused_score": 0.021682129891085117,
+        "subject": null,
+        "subject_fact_count": 0,
+        "subject_candidates": [],
+        "latency_ms": 328.55870000094,
+        "session_id": "[REDACTED]",
+        "display_question": "Compare two relevant AU Bank products.",
+        "input_language": "en-IN"
+      }
+    },
+    {
+      "run_id": 10,
+      "question": {
+        "id": "latest-charges",
+        "question": "Where can I find the latest schedule of charges?"
+      },
+      "started_at": "2026-12-16T19:31:00+00:00",
+      "latency_ms": 899,
+      "error": null,
+      "response": {
+        "route": "published_information",
+        "route_url": null,
+        "evidence_injection_count": 0,
+        "operations_flagged": false,
+        "evidence_boundary": "untrusted_source_data",
+        "guard_category": "information",
+        "answer": "Published schedules:\n\nGold Loan - Schedule of Charges \u2013 10th Dec 2026\nhttps://www.au.bank.in/content-fragmnets/pdf/service-fees/loan/SOC_Gold-Loan.pdf\n\nSchedule of Charges for Personal Loan (wef 1 Dec 2026)\nhttps://www.au.bank.in/content-fragmnets/pdf/service-fees/loan/Schedule-of-Charges-personal-loan-Schedule-of-Charges-personal-loan.pdf\n\nSchedule of Charges for Unsecured Business Loans\nhttps://www.au.bank.in/content-fragmnets/pdf/service-fees/loan/Schedule-of-Charges-usbl-Schedule-of-charges-UBL-updated.pdf\n\nSchedule of Charges for MANGALAM CURRENT ACCOUNT\nhttps://www.au.bank.in/content-fragmnets/pdf/service-fees/current-account/old/Mangalam_Current_Account_V4_01_07_2019.pdf\n\nSchedule of Charges for MANGALAM CURRENT ACCOUNT\nhttps://www.au.bank.in/content-fragmnets/pdf/service-fees/current-account/old/Mangalam_Current_Account_V4_01_07_2019_0.pdf",
+        "citations": [
+          {
+            "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/loan/SOC_Gold-Loan.pdf",
+            "section": null,
+            "effective_date": "2026-12-10",
+            "last_checked": "2026-12-13T14:31:14+00:00",
+            "title": "Gold Loan - Schedule of Charges \u2013 10th Dec 2026",
+            "quote": "Row: SR.\nNO.\nDescription of Charges\nCharges",
+            "chunk_id": 64275,
+            "row": {
+              "section": null,
+              "text": "Row: SR. NO.\nDescription of Charges\nCharges",
+              "row_index": 0,
+              "label": "SR. NO.",
+              "cells": [
+                {
+                  "column": null,
+                  "value": "Description of Charges"
+                },
+                {
+                  "column": null,
+                  "value": "Charges"
+                }
+              ],
+              "headers": [],
+              "reason": "No in-table section or identifiable row-label/column-header pair",
+              "source_id": 21285,
+              "page": 1,
+              "char_start": 1085,
+              "ordinal": 0,
+              "source_hash": "1e6fc97aa86c9037",
+              "char_start_scope": "source_table",
+              "privacy_redactions": 0
+            }
+          },
+          {
+            "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/loan/Schedule-of-Charges-personal-loan-Schedule-of-Charges-personal-loan.pdf",
+            "section": null,
+            "effective_date": "2026-12-01",
+            "last_checked": "2026-12-13T14:31:18+00:00",
+            "title": "Schedule of Charges for Personal Loan (wef 1 Dec 2026)",
+            "quote": "Schedule of Charges for Personal Loan (wef 1 Dec 2026)",
+            "chunk_id": 64339,
+            "row": {
+              "page": 1,
+              "char_start": 590,
+              "ordinal": 0,
+              "source_hash": "adbba71293e24c34",
+              "privacy_redactions": 0
+            }
+          },
+          {
+            "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/loan/Schedule-of-Charges-usbl-Schedule-of-charges-UBL-updated.pdf",
+            "section": "Schedule of Charges for Unsecured Business Loans",
+            "effective_date": "2026-12-01",
+            "last_checked": "2026-12-13T14:31:19+00:00",
+            "title": "Schedule of Charges for Unsecured Business Loans",
+            "quote": "Schedule of Charges for Unsecured Business Loans\n\n(wef 1 Dec 2026)",
+            "chunk_id": 64370,
+            "row": {
+              "page": 1,
+              "char_start": 593,
+              "ordinal": 0,
+              "source_hash": "25717086c16b0f37",
+              "privacy_redactions": 0
+            }
+          },
+          {
+            "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/current-account/old/Mangalam_Current_Account_V4_01_07_2019.pdf",
+            "section": "Schedule of Charges for MANGALAM CURRENT ACCOUNT",
+            "effective_date": "2019-07-01",
+            "last_checked": "2026-12-13T14:28:17+00:00",
+            "title": "Schedule of Charges for MANGALAM CURRENT ACCOUNT",
+            "quote": "Schedule of Charges for MANGALAM CURRENT ACCOUNT",
+            "chunk_id": 63425,
+            "row": {
+              "page": 1,
+              "char_start": 447,
+              "ordinal": 0,
+              "source_hash": "6adb1f87db59422c",
+              "privacy_redactions": 0
+            }
+          },
+          {
+            "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/current-account/old/Mangalam_Current_Account_V4_01_07_2019_0.pdf",
+            "section": "Schedule of Charges for MANGALAM CURRENT ACCOUNT",
+            "effective_date": "2019-07-01",
+            "last_checked": "2026-12-13T14:28:18+00:00",
+            "title": "Schedule of Charges for MANGALAM CURRENT ACCOUNT",
+            "quote": "Schedule of Charges for MANGALAM CURRENT ACCOUNT",
+            "chunk_id": 63463,
+            "row": {
+              "page": 1,
+              "char_start": 447,
+              "ordinal": 0,
+              "source_hash": "6adb1f87db59422c",
+              "privacy_redactions": 0
+            }
+          }
+        ],
+        "verified": true,
+        "status": "answered",
+        "refused": false,
+        "chips": [],
+        "composed_claims_checked": 5,
+        "composed_claims_struck": 0,
+        "verification_attempts": 1,
+        "verification_failures": [],
+        "mode": "verified_extractive",
+        "best_fused_score": 0.08308021778228632,
+        "subject": null,
+        "subject_fact_count": 0,
+        "subject_candidates": [],
+        "latency_ms": 893.2490999995935,
+        "session_id": "[REDACTED]",
+        "display_question": "Where can I find the latest schedule of charges?",
+        "input_language": "en-IN"
+      }
+    },
+    {
+      "run_id": 11,
+      "question": {
+        "id": "process-help",
+        "question": "I am unable to complete a process. What should I do next?"
+      },
+      "started_at": "2026-12-16T19:31:01+00:00",
+      "latency_ms": 329,
+      "error": null,
+      "response": {
+        "route": "human_help",
+        "route_url": "https://www.au.bank.in/support/contact-us",
+        "evidence_injection_count": 0,
+        "operations_flagged": false,
+        "evidence_boundary": "untrusted_source_data",
+        "guard_category": "information",
+        "answer": "Please contact AU\u2019s official support channel for help. Do not share account numbers, PINs or OTPs here.\n\nVersion-11\n\nDate \u2013 27/04/2026\n\n9.\nCredit Counselling & Customer Grievance\n\n9.1 Bank employees/outsourced vendors keep education/updating the consequences w.r.t.\nlegal,\n\ncredit score, credit history, future ineligibility for any financial need etc., while interacting with the\n\ncustomers over the phone and/or in-person follow-ups.\nFurther, Bank keep broadcasting the SMS to\n\ndelinquent customers and inform them about the consequences of non-payment of dues on time.\n9.2 During the course of recovery, if any customer wants to register or raise any complaint/grievance,\n\nhe can do so by calling/writing an email at Bank\u2019s dedicated helpline numbers/email id.\nAny customer\n\ncomplaint/grievance is handled by Bank as per Board approved Customer Grievance Redressal Policy.\n10.\nPolicy Reviews\n\n10.1 The Policy will be reviewed annually by the Policy owners in accordance with the relevant\n\nLevel 4: If still the customer is not satisfied with the resolution provided by the PNO and/or in case the customer has not\n\nreceived a satisfactory response within 30 days, customer may approach the RBI Integrated Ombudsman Scheme (RB\n\nIOS).\nReserve Bank of India to lodge a complaint at Complaint Management System Portal: https://cms.rbi.org.in.\nOr, Handwritten complaints can be addressed to,\n\nCentralised Receipt and Processing Centre,\n\nReserve Bank of India, 4th Floor, Sector 17, Chandigarh -160017\n\nFor complaint related queries, Call toll free number \u2013 14448 .\nGrievance Redressal: A formal process for lodging and resolving customer grievances, including acknowledgment,\n\ntracking, and final resolution communication is available on below Link:\n\nhttps://www.au.bank.in/notice-board-language/customer-grievance-redressal-policy/English.pdf\n\n9.\nCutoff Time for request submission:\n\nindicate the grievance resolution authority who shall be approached by the customer;\n\niv) Make grievance redressal mechanism easily accessible to customers;\n\nv) Advise the customer about how to make a complaint, to whom such a complaint is to be\n\nmade, when to expect a reply and what to do if the customer is not satisfied with the\n\noutcome;\n\nvi) Display name, address and contact details of the Grievance Redressal Authority / Nodal\n\nOfficer.\nThe time limit for resolution of complaints will be clearly displayed / accessible at all\n\nservice delivery locations;\n\nvii) Inform the complainant of the option to escalate his complaint to the Banking\n\nOmbudsman if the complaint is not redressed within the pre-set time;\n\nviii) Place in public domain information about Banking Ombudsman Scheme;\n\nix) Display at customer contact points the name and contact details of the Banking\n\nRow: GRIEVANCE REDRESSAL\n77\n\nRow: 12.\nCUSTOMER GRIEVANCES\n24\n\ncomprehensive resolution of the grievance",
+        "citations": [
+          {
+            "url": "https://www.au.bank.in/notice-board-language/policy-on-collection-of-dues-and-repossession-of-security/English.pdf",
+            "section": "Contents",
+            "effective_date": null,
+            "last_checked": "2026-12-13T14:40:24+00:00",
+            "title": "Version-11",
+            "quote": "Version-11\n\nDate \u2013 27/04/2026\n\n9.\nCredit Counselling & Customer Grievance\n\n9.1 Bank employees/outsourced vendors keep education/updating the consequences w.r.t.\nlegal,\n\ncredit score, credit history, future ineligibility for any financial need etc., while interacting with the\n\ncustomers over the phone and/or in-person follow-ups.\nFurther, Bank keep broadcasting the SMS to\n\ndelinquent customers and inform them about the consequences of non-payment of dues on time.\n9.2 During the course of recovery, if any customer wants to register or raise any complaint/grievance,\n\nhe can do so by calling/writing an email at Bank\u2019s dedicated helpline numbers/email id.\nAny customer\n\ncomplaint/grievance is handled by Bank as per Board approved Customer Grievance Redressal Policy.\n10.\nPolicy Reviews\n\n10.1 The Policy will be reviewed annually by the Policy owners in accordance with the relevant",
+            "chunk_id": 82602,
+            "row": {
+              "page": 8,
+              "char_start": 39511,
+              "ordinal": 24,
+              "source_hash": "a1d0574a8c2c5e99",
+              "privacy_redactions": 0
+            }
+          },
+          {
+            "url": "https://www.au.bank.in/pdf/AU-Policy-On-Cross-Border-Transactions.pdf",
+            "section": "Process flow",
+            "effective_date": null,
+            "last_checked": "2026-12-13T14:42:40+00:00",
+            "title": "Policy on Cross-Border Transactions",
+            "quote": "Level 4: If still the customer is not satisfied with the resolution provided by the PNO and/or in case the customer has not\n\nreceived a satisfactory response within 30 days, customer may approach the RBI Integrated Ombudsman Scheme (RB\n\nIOS).\nReserve Bank of India to lodge a complaint at Complaint Management System Portal: https://cms.rbi.org.in.\nOr, Handwritten complaints can be addressed to,\n\nCentralised Receipt and Processing Centre,\n\nReserve Bank of India, 4th Floor, Sector 17, Chandigarh -160017\n\nFor complaint related queries, Call toll free number \u2013 14448 .\nGrievance Redressal: A formal process for lodging and resolving customer grievances, including acknowledgment,\n\ntracking, and final resolution communication is available on below Link:\n\nhttps://www.au.bank.in/notice-board-language/customer-grievance-redressal-policy/English.pdf\n\n9.\nCutoff Time for request submission:",
+            "chunk_id": 68234,
+            "row": {
+              "page": 9,
+              "char_start": 42791,
+              "ordinal": 49,
+              "source_hash": "8f2bcb55c3502f6a",
+              "privacy_redactions": 0
+            }
+          },
+          {
+            "url": "https://www.au.bank.in/notice-board-language/Bankers-Guide-for-Customers-with-Special-Needs-and-Persons-with-Disabilities/English.pdf",
+            "section": "policy for compensating mistakes, lapses in conduct, as well as non-performance or",
+            "effective_date": null,
+            "last_checked": "2026-12-13T14:34:23+00:00",
+            "title": "FOR CUSTOMERS",
+            "quote": "indicate the grievance resolution authority who shall be approached by the customer;\n\niv) Make grievance redressal mechanism easily accessible to customers;\n\nv) Advise the customer about how to make a complaint, to whom such a complaint is to be\n\nmade, when to expect a reply and what to do if the customer is not satisfied with the\n\noutcome;\n\nvi) Display name, address and contact details of the Grievance Redressal Authority / Nodal\n\nOfficer.\nThe time limit for resolution of complaints will be clearly displayed / accessible at all\n\nservice delivery locations;\n\nvii) Inform the complainant of the option to escalate his complaint to the Banking\n\nOmbudsman if the complaint is not redressed within the pre-set time;\n\nviii) Place in public domain information about Banking Ombudsman Scheme;\n\nix) Display at customer contact points the name and contact details of the Banking",
+            "chunk_id": 71074,
+            "row": {
+              "page": 42,
+              "char_start": 232626,
+              "ordinal": 218,
+              "source_hash": "b929b4153c1fea1a",
+              "privacy_redactions": 0
+            }
+          },
+          {
+            "url": "https://www.au.bank.in/notice-board-language/Bankers-Guide-for-Customers-with-Special-Needs-and-Persons-with-Disabilities/English.pdf",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-13T14:34:23+00:00",
+            "title": "FOR CUSTOMERS",
+            "quote": "Row: GRIEVANCE REDRESSAL\n77",
+            "chunk_id": 70901,
+            "row": {
+              "section": null,
+              "text": "Row: GRIEVANCE REDRESSAL\n77",
+              "row_index": 2,
+              "label": "GRIEVANCE REDRESSAL",
+              "cells": [
+                {
+                  "column": null,
+                  "value": "77"
+                }
+              ],
+              "headers": [],
+              "reason": "No in-table section or identifiable row-label/column-header pair",
+              "source_id": 22936,
+              "page": 5,
+              "char_start": 22605,
+              "ordinal": 45,
+              "source_hash": "b929b4153c1fea1a",
+              "char_start_scope": "source_table",
+              "privacy_redactions": 0
+            }
+          },
+          {
+            "url": "https://www.au.bank.in/pdfs/Export-and-Import-Policy.pdf",
+            "section": null,
+            "effective_date": "2026-10-01",
+            "last_checked": "2026-12-13T14:42:41+00:00",
+            "title": "EXPORT AND IMPORT POLICY (EXIM POLICY)",
+            "quote": "Row: 12.\nCUSTOMER GRIEVANCES\n24",
+            "chunk_id": 68503,
+            "row": {
+              "section": null,
+              "text": "Row: 12. CUSTOMER GRIEVANCES\n24",
+              "row_index": 12,
+              "label": "12. CUSTOMER GRIEVANCES",
+              "cells": [
+                {
+                  "column": null,
+                  "value": "24"
+                }
+              ],
+              "headers": [],
+              "reason": "No in-table section or identifiable row-label/column-header pair",
+              "source_id": 37382,
+              "page": 2,
+              "char_start": 5876,
+              "ordinal": 15,
+              "source_hash": "df3c13ea3cb26161",
+              "char_start_scope": "source_table",
+              "privacy_redactions": 0
+            }
+          },
+          {
+            "url": "https://www.au.bank.in/notice-board-language/customer-compensation-policy/English.pdf",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-13T14:35:54+00:00",
+            "title": "CUSTOMER COMPENSATION POLICY",
+            "quote": "comprehensive resolution of the grievance",
+            "chunk_id": 79275,
+            "row": {
+              "section": null,
+              "text": "comprehensive resolution of the grievance",
+              "row_index": 16,
+              "label": null,
+              "cells": [],
+              "headers": [],
+              "reason": "No in-table section or identifiable row-label/column-header pair",
+              "source_id": 30311,
+              "page": 19,
+              "char_start": 106968,
+              "ordinal": 122,
+              "source_hash": "05eb657a1bf45ed6",
+              "char_start_scope": "source_table",
+              "privacy_redactions": 0
+            }
+          }
+        ],
+        "verified": true,
+        "status": "escalated",
+        "refused": false,
+        "chips": [],
+        "composed_claims_checked": 6,
+        "composed_claims_struck": 0,
+        "verification_attempts": 1,
+        "verification_failures": [],
+        "mode": "verified_extractive",
+        "best_fused_score": 0.029437229437229435,
+        "subject": null,
+        "subject_fact_count": 0,
+        "subject_candidates": [],
+        "latency_ms": 322.12819999949716,
+        "session_id": "[REDACTED]",
+        "display_question": "I am unable to complete a process. What should I do next?",
+        "input_language": "en-IN"
+      }
+    },
+    {
+      "run_id": 12,
+      "question": {
+        "id": "terminology",
+        "question": "Explain this banking term in simple language."
+      },
+      "started_at": "2026-12-16T19:31:01+00:00",
+      "latency_ms": 155,
+      "error": null,
+      "response": {
+        "route": "published_information",
+        "route_url": null,
+        "evidence_injection_count": 0,
+        "operations_flagged": false,
+        "evidence_boundary": "untrusted_source_data",
+        "guard_category": "information",
+        "answer": "Row: Bank\nIt refers to AU Small Finance Bank\n\nWhich banking term would you like explained?",
+        "citations": [
+          {
+            "url": "https://www.au.bank.in/notice-board-language/customer-grievance-redressal-policy/English.pdf",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-13T14:35:58+00:00",
+            "title": "CUSTOMER GRIEVANCE REDRESSAL POLICY",
+            "quote": "Row: Bank\nIt refers to AU Small Finance Bank",
+            "chunk_id": 68155,
+            "row": {
+              "section": null,
+              "text": "Row: Bank\nIt refers to AU Small Finance Bank",
+              "row_index": 2,
+              "label": "Bank",
+              "cells": [
+                {
+                  "column": null,
+                  "value": "It refers to AU Small Finance Bank"
+                }
+              ],
+              "headers": [],
+              "reason": "No in-table section or identifiable row-label/column-header pair",
+              "source_id": 30446,
+              "page": 20,
+              "char_start": 108676,
+              "ordinal": 165,
+              "source_hash": "9284c7a9b7e39072",
+              "char_start_scope": "source_table",
+              "privacy_redactions": 0
+            }
+          },
+          {
+            "url": "https://www.au.bank.in/notice-board-language/Citizen-Charter/English.pdf",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-13T14:34:35+00:00",
+            "title": "Citizen's Charter",
+            "quote": "Row: Bank\nIt refers to AU Small Finance Bank",
+            "chunk_id": 77887,
+            "row": {
+              "section": null,
+              "text": "Row: Bank\nIt refers to AU Small Finance Bank",
+              "row_index": 4,
+              "label": "Bank",
+              "cells": [
+                {
+                  "column": null,
+                  "value": "It refers to AU Small Finance Bank"
+                }
+              ],
+              "headers": [],
+              "reason": "No in-table section or identifiable row-label/column-header pair",
+              "source_id": 28988,
+              "page": 16,
+              "char_start": 85115,
+              "ordinal": 323,
+              "source_hash": "cdc52d79efad6713",
+              "char_start_scope": "source_table",
+              "privacy_redactions": 0
+            }
+          },
+          {
+            "url": "https://www.au.bank.in/notice-board-language/customer-compensation-policy/English.pdf",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-13T14:35:54+00:00",
+            "title": "CUSTOMER COMPENSATION POLICY",
+            "quote": "Row: Bank\nIt refers to AU Small Finance Bank",
+            "chunk_id": 79322,
+            "row": {
+              "section": null,
+              "text": "Row: Bank\nIt refers to AU Small Finance Bank",
+              "row_index": 2,
+              "label": "Bank",
+              "cells": [
+                {
+                  "column": null,
+                  "value": "It refers to AU Small Finance Bank"
+                }
+              ],
+              "headers": [],
+              "reason": "No in-table section or identifiable row-label/column-header pair",
+              "source_id": 30319,
+              "page": 21,
+              "char_start": 117944,
+              "ordinal": 169,
+              "source_hash": "05eb657a1bf45ed6",
+              "char_start_scope": "source_table",
+              "privacy_redactions": 0
+            }
+          }
+        ],
+        "verified": true,
+        "status": "clarify",
+        "refused": false,
+        "chips": [
+          "Bank"
+        ],
+        "composed_claims_checked": 3,
+        "composed_claims_struck": 0,
+        "verification_attempts": 1,
+        "verification_failures": [],
+        "mode": "verified_extractive",
+        "best_fused_score": 0.031746031746031744,
+        "subject": null,
+        "subject_fact_count": 0,
+        "subject_candidates": [],
+        "latency_ms": 148.5084999985702,
+        "session_id": "[REDACTED]",
+        "display_question": "Explain this banking term in simple language.",
+        "input_language": "en-IN"
+      }
+    }
+  ]
+}

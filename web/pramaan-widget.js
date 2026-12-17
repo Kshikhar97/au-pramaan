@@ -17,7 +17,7 @@ class PramaanWidget extends HTMLElement {
   const bridge=document.createElement('style');bridge.textContent=`:host{${vars}display:block;color:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:var(--step-0);line-height:1.55}.answer p{white-space:pre-wrap;overflow-wrap:anywhere}`;this.shadowRoot.append(bridge);
   for(const font of doc.querySelectorAll('link[rel="stylesheet"]'))this.shadowRoot.append(font.cloneNode(true));
   const frame=doc.querySelector('.frame');this.shadowRoot.append(frame);
-  this.transcript=frame.querySelector('.transcript');this.input=frame.querySelector('textarea');this.form=frame.querySelector('form');
+  this.transcript=frame.querySelector('.transcript');this.input=frame.querySelector('textarea');this.input.maxLength=2000;this.form=frame.querySelector('form');
   const controls=text('div','',this.form,'clarify');this.language=document.createElement('select');this.language.setAttribute('aria-label','Voice input language');
   for(const [value,label] of [['en-IN','English (India)'],['hi-IN','Hindi (भारत)']]){const option=text('option',label,this.language);option.value=value;}this.language.className='chip';controls.append(this.language);this.form.insertBefore(controls,this.form.querySelector('.foot'));
   this.status=text('p','',this.form,'foot');this.status.setAttribute('role','status');this.status.setAttribute('aria-live','polite');

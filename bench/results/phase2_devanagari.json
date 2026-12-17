@@ -1,0 +1,7 @@
+{
+  "documents_with_extracted_text": 565,
+  "any_devanagari_letters": 93,
+  "at_least_50_devanagari_letters": 84,
+  "majority_devanagari_letters": 54,
+  "criterion": "Alphabetic characters U+0900..U+097F, excluding shared punctuation and digits. Scanned/unextracted documents are unknown."
+}
