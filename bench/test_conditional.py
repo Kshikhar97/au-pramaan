@@ -19,4 +19,18 @@ class ConditionalTests(unittest.TestCase):
    self.assertTrue(second.not_modified);self.assertIsNone(second.body);self.assertEqual(second.transferred_bytes,0);self.assertEqual(second.saved_bytes,len(body))
    for key in ['content_hash','raw_path','fetched_at','http_status']:self.assertEqual(before[key],after[key])
    self.assertEqual(after['last_http_status'],304);self.assertEqual(Path(after['raw_path']).read_bytes(),body);c.close()
+ def test_browser_validator_headers_and_304(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   c=ledger.connect(Path(tmp)/'test.db');url='https://test.invalid/TEST.html';ledger.upsert_document(c,url,'html','seed');c.commit()
+   client=httpx.Client;body=b'TEST_BODY'
+   with patch('pramaan.fetch.httpx.Client',side_effect=lambda **kw:client(transport=httpx.MockTransport(lambda r:httpx.Response(403)),**kw)),patch('pramaan.fetch.robots.require'),patch('pramaan.fetch._pace'),patch.object(fetch,'RAW_DIR',Path(tmp)),patch('pramaan.fetch._browser',side_effect=[(url,200,'text/html',body,{'etag':'TEST_TAG'}),(url,304,'text/html',b'',{'etag':'TEST_TAG'})]) as browser:
+    fetch.fetch(url,force=True,conn=c);second=fetch.fetch(url,force=True,conn=c)
+   self.assertEqual(browser.call_args.args[1],{'If-None-Match':'TEST_TAG'});self.assertTrue(second.not_modified);self.assertEqual(second.transferred_bytes,0);self.assertEqual(second.saved_bytes,len(body));c.close()
+ def test_failed_refresh_keeps_successful_cache(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   c=ledger.connect(Path(tmp)/'test.db');url='https://test.invalid/TEST.pdf';ledger.upsert_document(c,url,'pdf','link');c.commit();client=httpx.Client;responses=iter([httpx.Response(200,content=b'%PDF-TEST',headers={'etag':'TEST_TAG'}),httpx.Response(404)])
+   with patch('pramaan.fetch.httpx.Client',side_effect=lambda **kw:client(transport=httpx.MockTransport(lambda r:next(responses)),**kw)),patch('pramaan.fetch.robots.require'),patch('pramaan.fetch._pace'),patch.object(fetch,'RAW_DIR',Path(tmp)):
+    fetch.fetch(url,force=True,conn=c);before=dict(c.execute('SELECT * FROM documents').fetchone());fetch.fetch(url,force=True,conn=c);after=dict(c.execute('SELECT * FROM documents').fetchone())
+   for key in ['raw_path','content_hash','etag','fetched_at']:self.assertEqual(before[key],after[key])
+   self.assertEqual(after['last_http_status'],404);self.assertTrue(after['fetch_error']);c.close()
 if __name__=='__main__':unittest.main()

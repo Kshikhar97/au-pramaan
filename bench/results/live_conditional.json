@@ -1,0 +1,74 @@
+{
+  "scope": "Two existing discovered sources only; no repeated whole-corpus refresh",
+  "bytes_exclude": "HTTP headers, TLS and browser subresources",
+  "before": [
+    {
+      "id": 205,
+      "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+      "content_hash": null,
+      "effective_date": null,
+      "etag": null,
+      "last_modified": null
+    },
+    {
+      "id": 1518,
+      "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/debit-card/Debit-Card-SOC.pdf",
+      "content_hash": "c4f2f068931f4f8d",
+      "effective_date": null,
+      "etag": "\"0x8DF491D4A79B737\"",
+      "last_modified": "Mon, 23 Nov 2026 04:50:26 GMT"
+    }
+  ],
+  "rounds": [
+    [
+      {
+        "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+        "status": 200,
+        "not_modified": false,
+        "transferred_body_bytes": 528266,
+        "avoided_body_bytes": 0,
+        "etag": null,
+        "last_modified": "Thu, 17 Dec 2026 18:09:29 GMT",
+        "error": null
+      },
+      {
+        "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/debit-card/Debit-Card-SOC.pdf",
+        "status": 304,
+        "not_modified": true,
+        "transferred_body_bytes": 0,
+        "avoided_body_bytes": 51115,
+        "etag": "\"0x8DF491D4A79B737\"",
+        "last_modified": null,
+        "error": null
+      }
+    ],
+    [
+      {
+        "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+        "status": 403,
+        "not_modified": false,
+        "transferred_body_bytes": 3106,
+        "avoided_body_bytes": 0,
+        "etag": null,
+        "last_modified": null,
+        "error": "Error: Page.goto: net::ERR_ABORTED at https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates\nCall log:\n  - navigating to \"https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates\", waiting until \"domcontentloaded\"\n"
+      },
+      {
+        "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/debit-card/Debit-Card-SOC.pdf",
+        "status": 304,
+        "not_modified": true,
+        "transferred_body_bytes": 0,
+        "avoided_body_bytes": 51115,
+        "etag": "\"0x8DF491D4A79B737\"",
+        "last_modified": null,
+        "error": null
+      }
+    ]
+  ],
+  "first_body_bytes": 528266,
+  "second_body_bytes": 3106,
+  "body_bytes_reduction": null,
+  "body_reduction_percent": null,
+  "all_requests_succeeded": false,
+  "second_round_304_saved_bytes": 51115
+}

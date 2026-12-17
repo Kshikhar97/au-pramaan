@@ -48,13 +48,13 @@ def _pace(url: str) -> None:
         _last_request[host] = time.monotonic()
 
 
-def _browser(url: str) -> tuple[str, int, str | None, bytes]:
+def _browser(url: str, headers: dict | None = None) -> tuple[str, int, str | None, bytes, dict]:
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as p:
         browser = p.chromium.launch(args=["--no-sandbox"])
         try:
-            context = browser.new_context(user_agent=UA, accept_downloads=True)
+            context = browser.new_context(user_agent=UA, accept_downloads=True, extra_http_headers=headers or {})
             page = context.new_page()
             downloads = []
             page.on("download", downloads.append)
@@ -73,6 +73,9 @@ def _browser(url: str) -> tuple[str, int, str | None, bytes]:
             except Exception:
                 # Downloads abort navigation. Require actual response and bytes.
                 page.wait_for_timeout(500)
+                if navigations and navigations[-1].status == 304:
+                    response = navigations[-1]
+                    return response.url, 304, response.headers.get('content-type'), b'', response.headers
                 if not downloads or not navigations:
                     raise
                 response = navigations[-1]
@@ -80,19 +83,24 @@ def _browser(url: str) -> tuple[str, int, str | None, bytes]:
                 error = download.failure()
                 if error:
                     raise RuntimeError(f"Browser download failed: {error}")
-                return response.url, response.status, response.headers.get("content-type"), Path(download.path()).read_bytes()
+                return response.url, response.status, response.headers.get("content-type"), Path(download.path()).read_bytes(), response.headers
             page.wait_for_timeout(4000)
             if navigations:
                 response = navigations[-1]
             if response is None:
                 raise RuntimeError("Browser navigation returned no HTTP response")
-            return response.url, response.status, response.headers.get("content-type"), response.body()
+            return response.url, response.status, response.headers.get("content-type"), b'' if response.status == 304 else response.body(), response.headers
         finally:
             browser.close()
 
 
 def _record(conn: sqlite3.Connection, requested: str, result: FetchResult) -> None:
     checked = ledger.now()
+    if result.error:
+        old=conn.execute('SELECT * FROM documents WHERE url=?',(requested,)).fetchone()
+        if old and old['raw_path']:
+            ledger.record_fetch(conn,requested,http_status=old['http_status'],content_hash=old['content_hash'],fetched_at=old['fetched_at'],last_checked=checked,raw_path=old['raw_path'],final_url=old['final_url'],fetch_error=result.error,etag=old['etag'],last_modified=old['last_modified'],last_http_status=result.status,transferred_bytes=result.transferred_bytes,representation_bytes=old['representation_bytes'],saved_bytes=0)
+            return
     if result.not_modified:
         old=conn.execute('SELECT * FROM documents WHERE url=?',(requested,)).fetchone()
         ledger.record_fetch(conn,requested,http_status=old['http_status'],content_hash=old['content_hash'],fetched_at=old['fetched_at'],last_checked=checked,raw_path=old['raw_path'],final_url=old['final_url'],fetch_error=None,etag=result.etag or old['etag'],last_modified=result.last_modified or old['last_modified'],last_http_status=304,transferred_bytes=0,representation_bytes=old['representation_bytes'],saved_bytes=result.saved_bytes)
@@ -156,8 +164,12 @@ def _fetch(conn: sqlite3.Connection, url: str, *, force: bool) -> FetchResult:
                 result.transferred_bytes=response.num_bytes_downloaded or len(body)
                 result.representation_bytes=result.transferred_bytes
                 if response.status_code == 403:
-                    result.url, result.status, result.content_type, body = _browser(result.url)
-                    result.etag=result.last_modified=None
+                    result.url, result.status, result.content_type, body, browser_headers = _browser(result.url, headers)
+                    result.etag=browser_headers.get('etag');result.last_modified=browser_headers.get('last-modified')
+                    if result.status == 304:
+                        result.not_modified=True;result.raw_path=row['raw_path'];result.from_cache=True
+                        result.saved_bytes=row['representation_bytes'] if row['representation_bytes'] is not None else Path(row['raw_path']).stat().st_size
+                        _record(conn,url,result);return result
                     result.transferred_bytes=len(body);result.representation_bytes=len(body)
                     break
                 if response.status_code < 500 or attempt == 2:
