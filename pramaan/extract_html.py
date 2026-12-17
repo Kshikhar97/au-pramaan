@@ -25,8 +25,30 @@ def extract(document_id: int, html: bytes, url: str, *,
         finally:
             connection.close()
     chunks, text = _parse(html, url)
-    record_metadata(conn, document_id, text, 1.0, url=url)
+    record_metadata(conn, document_id, text, 1.0, url=url,
+                    printed_title=page_title(html))
     return chunks
+
+
+# A web page states its own title in <head>. Reading the title off the first
+# lines of body text, as a PDF requires, picks up whatever heading or table row
+# happens to come first — which is how an FD rate page came to be titled
+# "7 Days to 1 Month 15 Days > Interest Rates (per annum)".
+_TITLE_SUFFIX = re.compile(r'\s*[|\u2013\u2014-]\s*(?:au\s+small\s+finance\s+bank|au\s+bank|aubank)\s*$', re.I)
+
+
+def page_title(html: bytes) -> str | None:
+    """The page's own declared title, cleaned of the site-name suffix."""
+    tree = LexborHTMLParser(html)
+    for selector in ('title', 'h1'):
+        node = tree.css_first(selector)
+        if node is None:
+            continue
+        text = ' '.join(node.text(separator=' ', strip=True).split())
+        text = _TITLE_SUFFIX.sub('', text).strip(' -|\u2013\u2014')
+        if 3 <= len(text) <= 120:
+            return text
+    return None
 
 
 def first_page_text(html: bytes, url: str) -> str:

@@ -10,6 +10,7 @@ import asyncio
 import os
 from pathlib import Path
 import re
+import sqlite3
 import time
 
 from fastapi import FastAPI,HTTPException,Request
@@ -19,7 +20,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel,Field
 
-from . import ledger,versions,guard
+from . import contacts,ledger,versions,guard
 from .routing import classify,Route
 from .arbitrate import Candidate,arbitrate
 from .index import model
@@ -65,7 +66,10 @@ class EvidenceEngine:
         if verdict.category=='advice_boundary':question='Compare published savings account features and minimum balances'
         if not verdict.allowed: return safe_response(verdict.message,verdict.category)
         route=classify(question)
-        if route.category in ('secure_channel','out_of_scope'):return routed_response(route)
+        if route.category in ('secure_channel','out_of_scope','person_identity'):
+            conn=ledger.connect()
+            try:return routed_response(route,conn)
+            finally:conn.close()
         from . import profile
         if profile.handles(question):
             conn=ledger.connect()
@@ -162,13 +166,24 @@ def safe_response(message: str,category: str) -> dict:
     """Return a complete, non-echoing, labelled safety outcome."""
     return {'answer':message,'status':'refused','refused':True,'citations':[],
             'verified':False,'verification_attempts':0,'guard_category':category,
-            'route':'secure_channel' if category in ('otp','pin','pii','credentials') else 'out_of_scope','route_url':'https://www.au.bank.in' if category in ('otp','pin','pii','credentials') else None,'mode':'guarded','complete':True}
+            'route':'secure_channel' if category in ('otp','pin','pii','credentials') else 'out_of_scope','route_url':None,'mode':'guarded','complete':True}
 
 
-def routed_response(route: Route) -> dict:
-    """Return a complete routing outcome with a clearly labelled official link."""
+def routed_response(route: Route,conn: sqlite3.Connection | None = None) -> dict:
+    """Return a routing outcome whose destination is cited, or absent.
+
+    A route that wants a destination gets one only if the crawl fetched a
+    matching published page. Where none exists the customer is told the
+    category honestly and given no link, because a constructed support URL is
+    an uncited claim wearing the bank's domain.
+    """
     result=safe_response(route.message,'routing')
-    result.update(route=route.category,route_url=route.url,status='escalated' if route.url else 'refused')
+    destination=None
+    if route.needs_destination and conn is not None:
+        found=contacts.resolve(conn,route.category)
+        destination=found['url'] if found else contacts.origin(conn)
+    result.update(route=route.category,route_url=destination,
+                  status='escalated' if destination else 'refused')
     return result
 
 
@@ -276,13 +291,18 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
         from .translate import normalize_query,render_response,coverage_response
         normalized=normalize_query(resolved,request.language)
         if not normalized.supported:
-            result=coverage_response(normalized.language,normalized.reason)
+            conn=ledger.connect()
+            try:found=contacts.resolve(conn,'coverage_limit') or ({'url':contacts.origin(conn)} if contacts.origin(conn) else None)
+            finally:conn.close()
+            result=coverage_response(normalized.language,normalized.reason,found['url'] if found else None)
             result.update(session_id=session_id,display_question=guard.redact(request.question),input_language=request.language)
             return result
         resolved=normalized.text
         route=classify(resolved)
-        if route.category in ('secure_channel','out_of_scope'):
-            result=routed_response(route)
+        if route.category in ('secure_channel','out_of_scope','person_identity'):
+            conn=ledger.connect()
+            try:result=routed_response(route,conn)
+            finally:conn.close()
         else:
             engine=app.state.engine
             if not getattr(engine,'encoder_ready',True):

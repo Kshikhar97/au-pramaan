@@ -235,7 +235,7 @@ def backfill_titles(conn: sqlite3.Connection) -> dict:
     """
     import pdfplumber
     from .extraction import record_title
-    from .extract_html import first_page_text
+    from .extract_html import first_page_text, page_title
 
     logging.getLogger('pdfminer').setLevel(logging.ERROR)
     rows = conn.execute("SELECT id,url,kind,raw_path FROM documents WHERE raw_path IS NOT NULL AND http_status BETWEEN 200 AND 299 AND fetch_error IS NULL ORDER BY url").fetchall()
@@ -243,6 +243,7 @@ def backfill_titles(conn: sqlite3.Connection) -> dict:
     failures = []
     for index, row in enumerate(rows, 1):
         try:
+            declared = None
             if row['kind'] == 'pdf':
                 with pdfplumber.open(row['raw_path'], pages=[1]) as pdf:
                     if not pdf.pages:
@@ -250,9 +251,12 @@ def backfill_titles(conn: sqlite3.Connection) -> dict:
                     extracted = pdf.pages[0].extract_text(layout=True)
                     text = extracted if extracted is not None else ''
             else:
-                text = first_page_text(Path(row['raw_path']).read_bytes(), row['url'])
+                raw = Path(row['raw_path']).read_bytes()
+                text = first_page_text(raw, row['url'])
+                declared = page_title(raw)
             with conn:
-                title = record_title(conn, row['id'], text)
+                title = record_title(conn, row['id'], text,
+                                     declared if row['kind'] != 'pdf' else None)
             titled += int(title is not None)
         except Exception as exc:
             reason = f'{type(exc).__name__}: {exc}'

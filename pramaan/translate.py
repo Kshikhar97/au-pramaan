@@ -164,7 +164,12 @@ def render_response(result: dict,language: str,question: str) -> dict:
         return result
     return coverage_response(language,'No verified parallel fact template for this response')
 
-def coverage_response(language: str,reason: str) -> dict:
-    """Explicit language/intent boundary with an official route, never a guess."""
+def coverage_response(language: str,reason: str,destination: str | None = None) -> dict:
+    """Explicit language/intent boundary.
+
+    The destination is supplied by the caller from the crawled corpus. When no
+    published page is available we state the boundary and offer no link, rather
+    than assembling a plausible one.
+    """
     message={'hi':'यह प्रश्न अभी समर्थित बैंकिंग विषयों या भाषा-शब्दावली में नहीं है। कृपया AU के आधिकारिक सहायता चैनल का उपयोग करें।','hinglish':'Yeh question abhi supported banking topics ya language vocabulary mein nahi hai. Kripya AU ka official support channel use karein.','en':'This question is outside the supported structured banking coverage. Please use AU’s official support channel.'}[language]
-    return {'answer':message,'status':'refused','refused':True,'verified':False,'citations':[],'facts':[],'verification_attempts':0,'coverage_reason':reason,'route':'coverage_limit','route_url':'https://www.au.bank.in/support/contact-us','answer_language':language,'language_mode':'parallel_fact_templates','complete':True}
+    return {'answer':message,'status':'refused','refused':True,'verified':False,'citations':[],'facts':[],'verification_attempts':0,'coverage_reason':reason,'route':'coverage_limit','route_url':destination,'answer_language':language,'language_mode':'parallel_fact_templates','complete':True}
