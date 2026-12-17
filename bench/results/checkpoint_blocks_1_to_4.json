@@ -1,0 +1,68 @@
+{
+  "completed_blocks": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "pending_blocks": [
+    5,
+    6,
+    7
+  ],
+  "negative_control_passed": true,
+  "startup": {
+    "process": "fresh Python process",
+    "disk_cache": "warm; OS cache not flushed, immediately follows negative control",
+    "observer_to_health_seconds": 3.4102598000026774,
+    "startup_health": {
+      "status": "ok",
+      "ready": true,
+      "encoder_ready": false,
+      "encoder_error": null,
+      "queue_depth": 0,
+      "chunk_count": 66837,
+      "startup_seconds": 1.8784080000041286,
+      "startup_index_loads": 1,
+      "uptime_seconds": 0.28290500000002794
+    },
+    "first_query_ms": 21893.50320000085,
+    "first_query_status": "answered",
+    "health_after": {
+      "status": "ok",
+      "ready": true,
+      "encoder_ready": true,
+      "encoder_error": null,
+      "queue_depth": 0,
+      "chunk_count": 66837,
+      "startup_seconds": 1.8784080000041286,
+      "startup_index_loads": 1,
+      "uptime_seconds": 22.181578699994134
+    },
+    "process_launch_to_index_ready_seconds": 4.2302087999999785
+  },
+  "concurrency": {
+    "requests": 20,
+    "encoder": "warm; same resident API",
+    "all_requests": {
+      "p50_ms": 489.61334999330575,
+      "p95_ms": 6500.3116400010185
+    },
+    "completed_answers": {
+      "p50_ms": 4072.4765499981004,
+      "p95_ms": 6778.527040002517
+    },
+    "gracefully_degraded": {
+      "p50_ms": 60.19804999959888,
+      "p95_ms": 69.9505999989924
+    },
+    "counts": {
+      "answered": 10,
+      "queue_full": 10
+    },
+    "unexpected_failures": [],
+    "partial_answers": 0
+  },
+  "no_embedding_rebuild": true,
+  "no_au_production_refresh_started": true
+}
