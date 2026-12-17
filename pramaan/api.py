@@ -208,10 +208,14 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
         app.state.engine=await asyncio.to_thread(engine_factory)
         app.state.startup_seconds=time.perf_counter()-load_start
         app.state.warm_error=None
+        app.state.encoder_warm_seconds=None
+        app.state.inference_requests=0
         async def warm_encoder() -> None:
             if not hasattr(app.state.engine,'warm'):return
+            started=time.perf_counter()
             try:await asyncio.to_thread(app.state.engine.warm)
             except Exception as exc:app.state.warm_error=type(exc).__name__
+            finally:app.state.encoder_warm_seconds=time.perf_counter()-started
         app.state.encoder_task=asyncio.create_task(warm_encoder())
         app.state.startup_loads=1
         app.state.started=time.monotonic()
@@ -242,7 +246,7 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
     @app.get('/v1/health')
     async def health() -> dict:
         """Report readiness and the resident startup-load count."""
-        return {'status':'ok','ready':True,'encoder_ready':getattr(app.state.engine,'encoder_ready',True),'encoder_error':app.state.warm_error,'queue_depth':app.state.workers.queue.qsize(),'chunk_count':app.state.engine.chunk_count,
+        return {'status':'unavailable' if app.state.warm_error else 'ok','ready':not bool(app.state.warm_error),'encoder_ready':getattr(app.state.engine,'encoder_ready',True),'encoder_error':app.state.warm_error,'encoder_warm_seconds':app.state.encoder_warm_seconds,'inference_requests':app.state.inference_requests,'queue_depth':app.state.workers.queue.qsize(),'chunk_count':app.state.engine.chunk_count,
                 'startup_seconds':app.state.startup_seconds,'startup_index_loads':app.state.startup_loads,'uptime_seconds':time.monotonic()-app.state.started}
 
     @app.post('/v1/ask')
@@ -260,6 +264,11 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
             result=routed_response(route)
         else:
             engine=app.state.engine
+            if not getattr(engine,'encoder_ready',True):
+                result=safe_response('The search encoder is warming up. Please try again shortly.','warming_up')
+                result.update(status='warming_up',complete=False,session_id=session_id,display_question=guard.redact(request.question))
+                return result
+            app.state.inference_requests+=1
             result=await app.state.workers.submit(engine.answer,resolved,request.k)
         result['session_id']=session_id
         result['display_question']=guard.redact(request.question)

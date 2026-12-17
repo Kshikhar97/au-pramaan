@@ -1,0 +1,765 @@
+[
+  {
+    "requests": 5,
+    "encoder": "warm; same resident API",
+    "all_requests": {
+      "p50_ms": 1355.906299999333,
+      "p95_ms": 2268.8134199910564
+    },
+    "completed_answers": {
+      "p50_ms": 1355.906299999333,
+      "p95_ms": 2268.8134199910564
+    },
+    "gracefully_degraded": null,
+    "counts": {
+      "answered": 5
+    },
+    "unexpected_failures": [],
+    "partial_answers": 0,
+    "results": [
+      {
+        "request": 0,
+        "latency_ms": 1893.1423000030918,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 1,
+        "latency_ms": 2362.7311999880476,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 2,
+        "latency_ms": 504.4804000062868,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 3,
+        "latency_ms": 1355.906299999333,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 4,
+        "latency_ms": 1016.1615000106394,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      }
+    ]
+  },
+  {
+    "requests": 10,
+    "encoder": "warm; same resident API",
+    "all_requests": {
+      "p50_ms": 2458.3633500005817,
+      "p95_ms": 4116.141554997012
+    },
+    "completed_answers": {
+      "p50_ms": 2458.3633500005817,
+      "p95_ms": 4116.141554997012
+    },
+    "gracefully_degraded": null,
+    "counts": {
+      "answered": 10
+    },
+    "unexpected_failures": [],
+    "partial_answers": 0,
+    "results": [
+      {
+        "request": 0,
+        "latency_ms": 508.7746000062907,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 1,
+        "latency_ms": 3922.5315999938175,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 2,
+        "latency_ms": 2236.4426999993157,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 3,
+        "latency_ms": 1070.6080999952974,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 4,
+        "latency_ms": 4274.549699999625,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 5,
+        "latency_ms": 3558.882499986794,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 6,
+        "latency_ms": 1355.425199988531,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 7,
+        "latency_ms": 2680.2840000018477,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 8,
+        "latency_ms": 3108.5980999923777,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 9,
+        "latency_ms": 1802.9951000062283,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      }
+    ]
+  },
+  {
+    "requests": 20,
+    "encoder": "warm; same resident API",
+    "all_requests": {
+      "p50_ms": 343.3614999958081,
+      "p95_ms": 4212.2688149960595
+    },
+    "completed_answers": {
+      "p50_ms": 2583.463099996152,
+      "p95_ms": 4322.994964996178
+    },
+    "gracefully_degraded": {
+      "p50_ms": 53.56585000117775,
+      "p95_ms": 62.031384997681016
+    },
+    "counts": {
+      "answered": 10,
+      "queue_full": 10
+    },
+    "unexpected_failures": [],
+    "partial_answers": 0,
+    "results": [
+      {
+        "request": 0,
+        "latency_ms": 4422.648499996285,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 1,
+        "latency_ms": 3161.833200007095,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 2,
+        "latency_ms": 950.6221000046935,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 3,
+        "latency_ms": 2915.67249999207,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 4,
+        "latency_ms": 57.612099990365095,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 5,
+        "latency_ms": 2251.253700000234,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 6,
+        "latency_ms": 4201.196199996048,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 7,
+        "latency_ms": 50.154600001405925,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 8,
+        "latency_ms": 623.5320999985561,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 9,
+        "latency_ms": 57.27099999785423,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 10,
+        "latency_ms": 1381.1857999971835,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 11,
+        "latency_ms": 60.61420000332873,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 12,
+        "latency_ms": 43.28580001310911,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 13,
+        "latency_ms": 3604.9074999900768,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 14,
+        "latency_ms": 40.04710000299383,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 15,
+        "latency_ms": 63.19089999306016,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 16,
+        "latency_ms": 56.97710000094958,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 17,
+        "latency_ms": 48.66879999462981,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 18,
+        "latency_ms": 42.00169999967329,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 19,
+        "latency_ms": 1812.3300000006566,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      }
+    ]
+  },
+  {
+    "requests": 40,
+    "encoder": "warm; same resident API",
+    "all_requests": {
+      "p50_ms": 98.29424999770708,
+      "p95_ms": 3939.679015002183
+    },
+    "completed_answers": {
+      "p50_ms": 2917.6708499944652,
+      "p95_ms": 4697.300925003946
+    },
+    "gracefully_degraded": {
+      "p50_ms": 87.10755000356585,
+      "p95_ms": 119.76304499694378
+    },
+    "counts": {
+      "queue_full": 30,
+      "answered": 10
+    },
+    "unexpected_failures": [],
+    "partial_answers": 0,
+    "results": [
+      {
+        "request": 0,
+        "latency_ms": 56.82209999940824,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 1,
+        "latency_ms": 99.42399999999907,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 2,
+        "latency_ms": 4913.72820000106,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 3,
+        "latency_ms": 687.8804000007221,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 4,
+        "latency_ms": 62.12329999834765,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 5,
+        "latency_ms": 2128.3094999962486,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 6,
+        "latency_ms": 59.88899999647401,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 7,
+        "latency_ms": 94.4595000037225,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 8,
+        "latency_ms": 118.10429999604821,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 9,
+        "latency_ms": 99.2087999911746,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 10,
+        "latency_ms": 67.10410000232514,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 11,
+        "latency_ms": 1188.0139999993844,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 12,
+        "latency_ms": 58.59529999725055,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 13,
+        "latency_ms": 3461.327099998016,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 14,
+        "latency_ms": 89.70650000264868,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 15,
+        "latency_ms": 61.18879999849014,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 16,
+        "latency_ms": 56.62419999134727,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 17,
+        "latency_ms": 84.50860000448301,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 18,
+        "latency_ms": 65.9252000041306,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 19,
+        "latency_ms": 90.39630000188481,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 20,
+        "latency_ms": 70.28970000101253,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 21,
+        "latency_ms": 45.95260000496637,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 22,
+        "latency_ms": 107.96290000143927,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 23,
+        "latency_ms": 3913.726400001906,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 24,
+        "latency_ms": 121.12019999767654,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 25,
+        "latency_ms": 103.50449998804834,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 26,
+        "latency_ms": 2590.695199993206,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 27,
+        "latency_ms": 52.605899996706285,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 28,
+        "latency_ms": 3244.6464999957243,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 29,
+        "latency_ms": 97.37970000423957,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 30,
+        "latency_ms": 108.0107999878237,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 31,
+        "latency_ms": 104.60540000349283,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 32,
+        "latency_ms": 62.87609999708366,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 33,
+        "latency_ms": 1643.4119000041392,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      },
+      {
+        "request": 34,
+        "latency_ms": 122.97389999730512,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 35,
+        "latency_ms": 57.231400001910515,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 36,
+        "latency_ms": 112.18130000634119,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 37,
+        "latency_ms": 55.07019998913165,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 38,
+        "latency_ms": 94.04860000358894,
+        "http_status": 200,
+        "status": "queue_full",
+        "verified": false,
+        "complete": false,
+        "partial_answer": false
+      },
+      {
+        "request": 39,
+        "latency_ms": 4432.778700007475,
+        "http_status": 200,
+        "status": "answered",
+        "verified": true,
+        "complete": true,
+        "partial_answer": false
+      }
+    ]
+  }
+]

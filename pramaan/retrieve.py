@@ -120,8 +120,10 @@ class Retriever:
         best_bm=np.zeros(len(self.rows))
         best_vec=np.full(len(self.rows),-1.0)
         depth=min(max(100,k*8),len(self.rows))
-        for variant,embedding in zip(variants,embeddings):
-            bm=self.bm25.get_scores(tokenize(variant))
+        tokenized=[tokenize(variant) for variant in variants]
+        token_scores={token:self.bm25.get_scores([token]) for token in {t for tokens in tokenized for t in tokens}}
+        for tokens,embedding in zip(tokenized,embeddings):
+            bm=sum((token_scores[token] for token in tokens),np.zeros(len(self.rows)))
             vector=self.vectors @ embedding
             best_bm=np.maximum(best_bm,bm)
             best_vec=np.maximum(best_vec,vector)

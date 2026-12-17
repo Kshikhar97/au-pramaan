@@ -1,0 +1,31 @@
+{
+  "disk_cache": "warm, not disk-cold",
+  "first_health": {
+    "status": "ok",
+    "ready": true,
+    "encoder_ready": true,
+    "encoder_error": null,
+    "encoder_warm_seconds": 16.316430800012313,
+    "inference_requests": 0,
+    "queue_depth": 0,
+    "chunk_count": 66837,
+    "startup_seconds": 2.1122330999933183,
+    "startup_index_loads": 1,
+    "uptime_seconds": 29.55708009999944
+  },
+  "warm_finished_before_any_query": {
+    "status": "ok",
+    "ready": true,
+    "encoder_ready": true,
+    "encoder_error": null,
+    "encoder_warm_seconds": 16.316430800012313,
+    "inference_requests": 0,
+    "queue_depth": 0,
+    "chunk_count": 66837,
+    "startup_seconds": 2.1122330999933183,
+    "startup_index_loads": 1,
+    "uptime_seconds": 29.55708009999944
+  },
+  "first_real_query_ms": 900.8631000033347,
+  "status": "answered"
+}
