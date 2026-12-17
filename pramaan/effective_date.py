@@ -168,6 +168,8 @@ def find(text: str, *, today: date | None = None) -> DateGuess:
     today = today or date.today()
     latest = today + timedelta(days=400)   # a rate sheet may be dated ahead
 
+    # HTML superscript ordinals can be split into separate text nodes/lines.
+    text = re.sub(r'(\b\d{1,2})\s*\n\s*(st|nd|rd|th)\s*\n\s*(?=[A-Za-z])', r'\1\2 ', text, flags=re.I)
     lines = [l.strip() for l in text.splitlines()]
     if not any(lines):
         return DateGuess(None, None, 0.0, "no extractable text")

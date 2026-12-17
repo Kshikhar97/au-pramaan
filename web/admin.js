@@ -9,6 +9,7 @@ async function load(){try{
  document.querySelectorAll('.state dd').forEach((dd,i)=>dd.textContent=values[i]??'Not recorded');button.disabled=refreshing || !!state.refresh?.active;
  message.textContent='Last source check: '+(state.last_checked || 'not recorded')+' · Refresh: '+(state.refresh?.status || 'not recorded');
  queue.replaceChildren();
+ for(const change of state.content_changes || []){const article=text('article','',queue,'item');text('h3',change.previous_hash?'Source content changed':'Initial source capture (no prior hash)',article);link(change.url,change.url,article);text('p','Effective: '+(change.effective_date || 'Undated')+' · Checked: '+change.detected_at,article,'note');text('p','Previous hash: '+(change.previous_hash || 'not recorded')+' · New hash: '+change.new_hash,article,'note');}
  for(const group of conflicts.subject_conflicts || []){
   const article=text('article','',queue,'item');const head=text('div','',article,'item-head');text('h3',group.subject,head);text('span','Different published figures',head,'tag disputed');
   const table=text('table','',article);const tr=text('tr','',text('thead','',table));for(const h of ['Value','Document / section','Effective','Checked'])text('th',h,tr);const body=text('tbody','',table);

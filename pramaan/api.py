@@ -164,6 +164,7 @@ def crawl_status() -> dict:
     conn=ledger.connect()
     try:
         result=ledger.crawl_status(conn)
+        result['content_changes']=[dict(row) for row in conn.execute('SELECT c.*,d.url,d.effective_date FROM content_changes c JOIN documents d ON d.id=c.document_id ORDER BY c.id DESC LIMIT 50')] if conn.execute("SELECT 1 FROM sqlite_master WHERE name='content_changes'").fetchone() else []
         result['indexed_documents']=conn.execute('SELECT COUNT(DISTINCT document_id) FROM chunks').fetchone()[0]
         result['link_only_pdfs']=conn.execute("SELECT COUNT(*) FROM documents WHERE discovered_via='link' AND kind='pdf'").fetchone()[0]
         result['scanned_documents']=conn.execute("SELECT COUNT(*) FROM documents WHERE kind='pdf' AND extraction_confidence=0").fetchone()[0]
