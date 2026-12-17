@@ -56,6 +56,21 @@ def _browser(url: str, headers: dict | None = None) -> tuple[str, int, str | Non
         try:
             context = browser.new_context(user_agent=UA, accept_downloads=True, extra_http_headers=headers or {})
             page = context.new_page()
+            # Chromium can abort a top-level conditional 304 before Playwright
+            # emits a Response. Read the actual network status, never infer it
+            # from ERR_ABORTED (which can also mean a genuine failure).
+            network = context.new_cdp_session(page)
+            network.send('Network.enable')
+            document_requests = {}
+            conditional_responses = []
+            def requested(event):
+                if event.get('type') == 'Document':
+                    document_requests[event['requestId']] = event['request']['url']
+            def response_extra(event):
+                if event.get('statusCode') == 304 and event['requestId'] in document_requests:
+                    conditional_responses.append((document_requests[event['requestId']], {k.lower():v for k,v in event.get('headers',{}).items()}))
+            network.on('Network.requestWillBeSent', requested)
+            network.on('Network.responseReceivedExtraInfo', response_extra)
             downloads = []
             page.on("download", downloads.append)
             # Route all navigations, including redirects, through the politeness gate.
@@ -73,6 +88,9 @@ def _browser(url: str, headers: dict | None = None) -> tuple[str, int, str | Non
             except Exception:
                 # Downloads abort navigation. Require actual response and bytes.
                 page.wait_for_timeout(500)
+                if conditional_responses:
+                    final_url, response_headers = conditional_responses[-1]
+                    return final_url, 304, response_headers.get('content-type'), b'', response_headers
                 if navigations and navigations[-1].status == 304:
                     response = navigations[-1]
                     return response.url, 304, response.headers.get('content-type'), b'', response.headers

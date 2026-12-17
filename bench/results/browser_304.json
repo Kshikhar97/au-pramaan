@@ -1,0 +1,7 @@
+{
+  "transport": "real Chromium against local HTTP server",
+  "status": 304,
+  "body_bytes": 0,
+  "etag": "TEST_TAG",
+  "au_requests": 0
+}

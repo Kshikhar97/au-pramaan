@@ -22,7 +22,7 @@
             "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/debit-card/Debit-Card-SOC.pdf",
             "section": "AU Eternity Debit Card > Annual Fee/Renewal Fee / Replacement Charges",
             "effective_date": null,
-            "last_checked": "2026-12-13T14:31:11+00:00",
+            "last_checked": "2026-12-17T18:28:38+00:00",
             "title": null,
             "quote": "AU Eternity Debit Card > Annual Fee/Renewal Fee / Replacement Charges\nRow: AU Eternity Debit Card\nAnnual Fee/Renewal Fee: No Fee.\n(Only issued to program customers) *\nReplacement Charges: Replacement/Reissuance Charges for Debit Cards - Rs.\n200 + Applicable taxes",
             "chunk_id": 64232,
@@ -65,7 +65,7 @@
             "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/debit-card/Debit-Card-SOC.pdf",
             "section": "AU ivy Debit Card > Annual Fee/Renewal Fee / Replacement Charges",
             "effective_date": null,
-            "last_checked": "2026-12-13T14:31:11+00:00",
+            "last_checked": "2026-12-17T18:28:38+00:00",
             "title": null,
             "quote": "AU ivy Debit Card > Annual Fee/Renewal Fee / Replacement Charges\nRow: AU ivy Debit Card\nAnnual Fee/Renewal Fee: No Fee.\n(Only issued to program customers) *\nReplacement Charges: Not Applicable",
             "chunk_id": 64231,
@@ -287,7 +287,7 @@
             "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/debit-card/Debit-Card-SOC.pdf",
             "section": "AU Eternity Debit Card > Annual Fee/Renewal Fee / Replacement Charges",
             "effective_date": null,
-            "last_checked": "2026-12-13T14:31:11+00:00",
+            "last_checked": "2026-12-17T18:28:38+00:00",
             "title": null,
             "quote": "AU Eternity Debit Card > Annual Fee/Renewal Fee / Replacement Charges\nRow: AU Eternity Debit Card\nAnnual Fee/Renewal Fee: No Fee.\n(Only issued to program customers) *\nReplacement Charges: Replacement/Reissuance Charges for Debit Cards - Rs.\n200 + Applicable taxes",
             "chunk_id": 64232,
@@ -330,7 +330,7 @@
             "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/debit-card/Debit-Card-SOC.pdf",
             "section": "Erstwhile Fincare",
             "effective_date": null,
-            "last_checked": "2026-12-13T14:31:11+00:00",
+            "last_checked": "2026-12-17T18:28:38+00:00",
             "title": null,
             "quote": "Erstwhile Fincare\nRow: RuPay Gold\nRs.\n349 + Applicable taxes\nReplacement/Reissuance Charges for Debit Cards - Rs.\n200 + Applicable taxes^",
             "chunk_id": 64244,
@@ -433,7 +433,7 @@
             "effective_date": "2026-10-01"
           }
         ],
-        "latency_ms": 1888.378699994064,
+        "latency_ms": 969.3674000009196,
         "session_id": "[REDACTED]",
         "display_question": "What replacement fees do the published debit card documents state?",
         "input_language": "en-IN"
@@ -534,7 +534,7 @@
             "effective_date": "2026-10-01"
           }
         ],
-        "latency_ms": 1035.4179999994813,
+        "latency_ms": 699.4828000024427,
         "session_id": "[REDACTED]",
         "display_question": "What replacement fees do the published debit card documents state?",
         "input_language": "en-IN"
