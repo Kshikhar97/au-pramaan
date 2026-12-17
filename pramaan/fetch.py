@@ -31,6 +31,12 @@ class FetchResult:
     raw_path: str | None
     from_cache: bool
     error: str | None
+    not_modified: bool = False
+    etag: str | None = None
+    last_modified: str | None = None
+    transferred_bytes: int = 0
+    representation_bytes: int | None = None
+    saved_bytes: int = 0
 
 
 def _pace(url: str) -> None:
@@ -87,12 +93,16 @@ def _browser(url: str) -> tuple[str, int, str | None, bytes]:
 
 def _record(conn: sqlite3.Connection, requested: str, result: FetchResult) -> None:
     checked = ledger.now()
+    if result.not_modified:
+        old=conn.execute('SELECT * FROM documents WHERE url=?',(requested,)).fetchone()
+        ledger.record_fetch(conn,requested,http_status=old['http_status'],content_hash=old['content_hash'],fetched_at=old['fetched_at'],last_checked=checked,raw_path=old['raw_path'],final_url=old['final_url'],fetch_error=None,etag=result.etag or old['etag'],last_modified=result.last_modified or old['last_modified'],last_http_status=304,transferred_bytes=0,representation_bytes=old['representation_bytes'],saved_bytes=result.saved_bytes)
+        return
     recorded = ledger.record_fetch(
         conn, requested, http_status=result.status,
         content_hash=ledger.content_hash(result.body) if result.body is not None else None,
         fetched_at=checked if result.body is not None else None,
         last_checked=checked, raw_path=result.raw_path,
-        final_url=result.url, fetch_error=result.error,
+        final_url=result.url, fetch_error=result.error,etag=result.etag,last_modified=result.last_modified,last_http_status=result.status,transferred_bytes=result.transferred_bytes,representation_bytes=result.representation_bytes,saved_bytes=result.saved_bytes,
     )
     if not recorded:
         result.error = f"URL was never discovered: {requested}"
@@ -119,11 +129,16 @@ def _fetch(conn: sqlite3.Connection, url: str, *, force: bool) -> FetchResult:
             conn.execute('CREATE TABLE IF NOT EXISTS robots_exclusions(url TEXT PRIMARY KEY,checked_at TEXT,reason TEXT)')
             conn.execute('INSERT OR REPLACE INTO robots_exclusions VALUES (?,?,?)',(url,ledger.now(),result.error))
             return result
+        headers={}
+        cached=bool(row['raw_path'] and Path(row['raw_path']).is_file())
+        if cached and row['etag']:headers['If-None-Match']=row['etag']
+        if cached and row['last_modified']:headers['If-Modified-Since']=row['last_modified']
         with httpx.Client(headers={"User-Agent": UA}, timeout=30, follow_redirects=True,
                           event_hooks={"request": [lambda request: (robots.require(str(request.url)),_pace(str(request.url)))]}) as client:
             for attempt in range(3):
                 try:
-                    response = client.get(url)
+                    response = client.get(url,headers=headers)
+                    if response.status_code==304 and not cached:response=client.get(url,headers={})
                 except (httpx.ConnectError, httpx.TimeoutException):
                     if attempt == 2:
                         raise
@@ -132,9 +147,18 @@ def _fetch(conn: sqlite3.Connection, url: str, *, force: bool) -> FetchResult:
                 result.url = str(response.url)
                 result.status = response.status_code
                 result.content_type = response.headers.get("content-type")
+                result.etag=response.headers.get('etag');result.last_modified=response.headers.get('last-modified')
+                if response.status_code==304:
+                    result.not_modified=True;result.raw_path=row['raw_path'];result.from_cache=True
+                    result.saved_bytes=row['representation_bytes'] if row['representation_bytes'] is not None else Path(row['raw_path']).stat().st_size
+                    _record(conn,url,result);return result
                 body = response.content
+                result.transferred_bytes=response.num_bytes_downloaded or len(body)
+                result.representation_bytes=result.transferred_bytes
                 if response.status_code == 403:
                     result.url, result.status, result.content_type, body = _browser(result.url)
+                    result.etag=result.last_modified=None
+                    result.transferred_bytes=len(body);result.representation_bytes=len(body)
                     break
                 if response.status_code < 500 or attempt == 2:
                     break

@@ -39,6 +39,7 @@ def refresh_corpus(job_id: int) -> dict:
     c=ledger.connect();c.executescript(SCHEMA)
     log=ledger.start_crawl(c,f'refresh job {job_id}');c.commit()
     found=fetched=failed=changed=0
+    unchanged=transferred=saved=0
     errors=[]
     try:
         discovery=discover()
@@ -54,6 +55,9 @@ def refresh_corpus(job_id: int) -> dict:
             before=c.execute('SELECT * FROM documents WHERE url=?',(url,)).fetchone()
             result=fetch(url,force=True,conn=c)
             c.commit()
+            transferred+=result.transferred_bytes;saved+=result.saved_bytes
+            if result.not_modified:
+                fetched+=1;unchanged+=1;continue
             if result.error:
                 failed+=1;errors.append({'url':url,'error':result.error});continue
             fetched+=1
@@ -87,7 +91,7 @@ def refresh_corpus(job_id: int) -> dict:
         from .runtime_cache import load,topics
         data=load();topics(data['rows'])
         result={'found':found,'fetched':fetched,'failed':failed,'changed':changed,'errors':errors,
-                'status':'succeeded' if failed==0 else 'partial'}
+                'status':'succeeded' if failed==0 else 'partial','not_modified':unchanged,'transferred_body_bytes':transferred,'saved_body_bytes':saved}
         return result
     except Exception as exc:
         failed+=1

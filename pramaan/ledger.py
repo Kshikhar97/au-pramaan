@@ -112,6 +112,9 @@ def connect(path: Path | str = DB_PATH) -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(SCHEMA)
+    columns={row[1] for row in conn.execute('PRAGMA table_info(documents)')}
+    for name,kind in [('etag','TEXT'),('last_modified','TEXT'),('last_http_status','INTEGER'),('transferred_bytes','INTEGER'),('representation_bytes','INTEGER'),('saved_bytes','INTEGER')]:
+        if name not in columns:conn.execute(f'ALTER TABLE documents ADD COLUMN {name} {kind}')
     return conn
 
 
@@ -221,6 +224,9 @@ def record_fetch(conn, url: str, **kw) -> bool:
         "raw_path": kw.get("raw_path"),
         "final_url": kw.get("final_url"),
         "fetch_error": kw.get("fetch_error"),
+        "etag":kw.get("etag"),"last_modified":kw.get("last_modified"),
+        "last_http_status":kw.get("last_http_status",kw.get("http_status")),
+        "transferred_bytes":kw.get("transferred_bytes"),"representation_bytes":kw.get("representation_bytes"),"saved_bytes":kw.get("saved_bytes",0),
     }
     # Assigned outright, not COALESCEd: a failed fetch must clear bytes that a
     # previous successful fetch left behind, or stale content survives an error.
