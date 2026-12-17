@@ -15,18 +15,31 @@ def run(questions: list[dict],base_url: str,output: Path,*,db: Path | None = Non
     """Record API outcomes; preserve verifier results only when actually measured."""
     conn=ledger.connect(db) if db else ledger.connect()
     results=[]
+    # A question with `follows` continues its predecessor's conversation, so the
+    # session issued for the first turn is threaded through the chain. Without
+    # this, multi-turn questions are sent as isolated turns and the category
+    # UC1 requires cannot be measured at all.
+    sessions: dict[str,str] = {}
     try:
         with httpx.Client(base_url=base_url.rstrip('/'),timeout=120) as client:
             for question in questions:
                 started=ledger.now();clock=time.perf_counter();payload=None;error=None
+                body={'question':question['question'],'language':question.get('language','en-IN')}
+                if question.get('follows'):
+                    prior=sessions.get(str(question['follows']))
+                    if prior:body['session_id']=prior
+                    else:error='Chain broken: no session recorded for '+str(question['follows'])
                 try:
-                    response=client.post('/v1/ask',json={'question':question['question'],'language':question.get('language','en-IN')})
+                    if error:raise ValueError(error)
+                    response=client.post('/v1/ask',json=body)
                     response.raise_for_status();payload=response.json()
                     if not isinstance(payload.get('answer'),str) or not isinstance(payload.get('citations'),list):
                         raise ValueError('API did not return an answer and citation list')
                 except (httpx.HTTPError,ValueError) as exc:
                     error=f'{type(exc).__name__}: {exc}'
                 elapsed=round((time.perf_counter()-clock)*1000)
+                if payload and payload.get('session_id'):
+                    sessions[str(question['id'])]=payload['session_id']
                 # A failed request is still a recorded attempt, with no invented answer.
                 answer=guard.redact(payload.get('answer')) if payload and error is None else None
                 citations=payload.get('citations') if payload and error is None else []
@@ -50,7 +63,7 @@ def main() -> None:
     """Load a YAML question set and emit a timestamped JSON benchmark report."""
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base-url',default='http://127.0.0.1:8000')
-    parser.add_argument('--questions',type=Path,default=ROOT/'questions.yaml')
+    parser.add_argument('--questions',type=Path,default=ROOT/'benchmark.yaml')
     parser.add_argument('--output',type=Path)
     args=parser.parse_args()
     questions=yaml.safe_load(args.questions.read_text(encoding='utf-8'))
