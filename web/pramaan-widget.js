@@ -50,6 +50,7 @@ class PramaanWidget extends HTMLElement {
   for(const citation of data.citations || []){
    const rail=text('div','',root,'evidence'+(unknown?' is-unknown':''));text('p',citation.quote,rail,'quote');const dl=text('dl','',rail,'provenance');
    text('dt','Document',dl);link(citation.url,citation.title || 'Open source document',text('dd','',dl));
+   if(citation.product_url){text('dt','Product page',dl);link(citation.product_url,'View account details',text('dd','',dl));}
    for(const [label,value] of [['Section',citation.section || 'Unknown — no reliable section attribution'],['Effective',citation.effective_date || 'Unknown — not substituted'],['Checked',citation.last_checked || 'Not recorded']]){text('dt',label,dl);text('dd',value,dl);}
   }
   if(/Other live AU documents/i.test(data.answer)){

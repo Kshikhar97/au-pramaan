@@ -66,6 +66,15 @@ class EvidenceEngine:
         if not verdict.allowed: return safe_response(verdict.message,verdict.category)
         route=classify(question)
         if route.category in ('secure_channel','out_of_scope'):return routed_response(route)
+        from . import profile
+        if profile.handles(question):
+            conn=ledger.connect()
+            try:answer=profile.answer(question,conn)
+            finally:conn.close()
+            if verdict.category=='advice_boundary':answer.text=verdict.message+'\n\n'+answer.text
+            output=guard.display(answer.text)
+            if not output.allowed:return safe_response(output.message,output.category)
+            return {'route':route.category,'route_url':route.url,'answer':answer.text,'citations':answer.citations,'facts':[asdict(f) for f in answer.facts],'verified':answer.verified,'status':answer.status,'refused':answer.status in ('cannot_confirm','refused'),'chips':answer.chips,'composed_claims_checked':answer.claims_checked,'composed_claims_struck':answer.claims_struck,'verification_attempts':answer.attempts,'verification_failures':answer.verification_failures,'mode':'verified_product_catalogue','latency_ms':(time.perf_counter()-start)*1000}
         from .answering import retrieval_question
         hits=self.retriever.search_for_arbitration(retrieval_question(question),k)
         metadata={row['id']:row for row in self.retriever.rows}

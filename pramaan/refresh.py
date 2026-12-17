@@ -85,6 +85,8 @@ def refresh_corpus(job_id: int) -> dict:
         if changed: index.build()
         from .facts import populate
         populate(c)
+        from .profile import populate as populate_products
+        populate_products(c)
         versions.detect(c)
         from .runtime_cache import export
         export()

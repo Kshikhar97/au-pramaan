@@ -25,6 +25,11 @@ def extract(e: Evidence) -> list[Fact]:
     def add(kind: str,**fields: str) -> None:
         facts.append(Fact(kind,fields,e.url,e.section,e.chunk_id))
     row=e.row or {};scope=row.get('table_context') or ''
+    entry=row.get('catalogue_entry')
+    if entry:
+        from .profile import category_of
+        if e.text==entry['name'] and category_of(entry['name'],entry['page_url'])==entry['category']:
+            add('catalogue_product',product=entry['name'],category=entry['category'],page_url=entry['page_url'])
     if 'fixed deposit' in scope.casefold() and contains(scope) and contains(row.get('label','')) and not re.search(r'non.callable',scope,re.I):
         limit=re.search(r'less than\s+(?:INR\s*)?([\d.]+)\s*Crore',scope,re.I)
         audience='senior citizens' if re.search(r'^2\.\s*Senior Citizen',scope,re.I) else 'regular customers' if re.search(r'^1\.a\)',scope,re.I) else None

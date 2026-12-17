@@ -1,0 +1,1047 @@
+{
+  "started_at": "2026-12-17T19:25:44+00:00",
+  "base_url": "http://127.0.0.1:8000",
+  "count": 6,
+  "errors": 0,
+  "results": [
+    {
+      "run_id": 49,
+      "question": {
+        "id": "suitability",
+        "question": "Which savings account is suitable for me?"
+      },
+      "started_at": "2026-12-17T19:25:44+00:00",
+      "latency_ms": 56,
+      "error": null,
+      "response": {
+        "route": "published_information",
+        "route_url": null,
+        "answer": "Published account options include AU Eternity Salary, AU Eternity Savings, AU Eternity World Savings Account, AU Institutional Savings Account, AU ivy Salary, AU ivy Savings, AU ivy World Savings Account, AU Platinum, AU Royale Salary, AU Royale Savings, AU Royale World Savings Account. These are product options, not a personal recommendation. Which matters most to you: balance requirements, fees or features?",
+        "citations": [
+          {
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-17T18:28:37+00:00",
+            "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "quote": "AU Eternity Salary",
+            "confidence": 1.0,
+            "chunk_id": null,
+            "row": {
+              "catalogue_entry": {
+                "name": "AU Eternity Salary",
+                "category": "savings",
+                "page_url": "https://www.au.bank.in/personal-banking/savings-account/eternity-salary"
+              }
+            },
+            "product_url": "https://www.au.bank.in/personal-banking/savings-account/eternity-salary"
+          },
+          {
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-17T18:28:37+00:00",
+            "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "quote": "AU Eternity Savings",
+            "confidence": 1.0,
+            "chunk_id": null,
+            "row": {
+              "catalogue_entry": {
+                "name": "AU Eternity Savings",
+                "category": "savings",
+                "page_url": "https://www.au.bank.in/premium-banking/au-eternity"
+              }
+            },
+            "product_url": "https://www.au.bank.in/premium-banking/au-eternity"
+          },
+          {
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-17T18:28:37+00:00",
+            "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "quote": "AU Eternity World Savings Account",
+            "confidence": 1.0,
+            "chunk_id": null,
+            "row": {
+              "catalogue_entry": {
+                "name": "AU Eternity World Savings Account",
+                "category": "savings",
+                "page_url": "https://www.au.bank.in/premium-banking/au-eternity-world"
+              }
+            },
+            "product_url": "https://www.au.bank.in/premium-banking/au-eternity-world"
+          },
+          {
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-17T18:28:37+00:00",
+            "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "quote": "AU Institutional Savings Account",
+            "confidence": 1.0,
+            "chunk_id": null,
+            "row": {
+              "catalogue_entry": {
+                "name": "AU Institutional Savings Account",
+                "category": "savings",
+                "page_url": "https://www.au.bank.in/personal-banking/savings-account/institution-savings-account"
+              }
+            },
+            "product_url": "https://www.au.bank.in/personal-banking/savings-account/institution-savings-account"
+          },
+          {
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-17T18:28:37+00:00",
+            "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "quote": "AU ivy Salary",
+            "confidence": 1.0,
+            "chunk_id": null,
+            "row": {
+              "catalogue_entry": {
+                "name": "AU ivy Salary",
+                "category": "savings",
+                "page_url": "https://www.au.bank.in/personal-banking/savings-account/ivy-salary"
+              }
+            },
+            "product_url": "https://www.au.bank.in/personal-banking/savings-account/ivy-salary"
+          },
+          {
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-17T18:28:37+00:00",
+            "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "quote": "AU ivy Savings",
+            "confidence": 1.0,
+            "chunk_id": null,
+            "row": {
+              "catalogue_entry": {
+                "name": "AU ivy Savings",
+                "category": "savings",
+                "page_url": "https://www.au.bank.in/premium-banking/accounts/ivy"
+              }
+            },
+            "product_url": "https://www.au.bank.in/premium-banking/accounts/ivy"
+          },
+          {
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-17T18:28:37+00:00",
+            "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "quote": "AU ivy World Savings Account",
+            "confidence": 1.0,
+            "chunk_id": null,
+            "row": {
+              "catalogue_entry": {
+                "name": "AU ivy World Savings Account",
+                "category": "savings",
+                "page_url": "https://www.au.bank.in/premium-banking/accounts/au-ivy-world"
+              }
+            },
+            "product_url": "https://www.au.bank.in/premium-banking/accounts/au-ivy-world"
+          },
+          {
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-17T18:28:37+00:00",
+            "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "quote": "AU Platinum",
+            "confidence": 1.0,
+            "chunk_id": null,
+            "row": {
+              "catalogue_entry": {
+                "name": "AU Platinum",
+                "category": "savings",
+                "page_url": "https://www.au.bank.in/personal-banking/savings-account/au-platinum"
+              }
+            },
+            "product_url": "https://www.au.bank.in/personal-banking/savings-account/au-platinum"
+          },
+          {
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-17T18:28:37+00:00",
+            "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "quote": "AU Royale Salary",
+            "confidence": 1.0,
+            "chunk_id": null,
+            "row": {
+              "catalogue_entry": {
+                "name": "AU Royale Salary",
+                "category": "savings",
+                "page_url": "https://www.au.bank.in/premium-banking/savings-account/au-royale-salary"
+              }
+            },
+            "product_url": "https://www.au.bank.in/premium-banking/savings-account/au-royale-salary"
+          },
+          {
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-17T18:28:37+00:00",
+            "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "quote": "AU Royale Savings",
+            "confidence": 1.0,
+            "chunk_id": null,
+            "row": {
+              "catalogue_entry": {
+                "name": "AU Royale Savings",
+                "category": "savings",
+                "page_url": "https://www.au.bank.in/premium-banking/savings-account/au-royale"
+              }
+            },
+            "product_url": "https://www.au.bank.in/premium-banking/savings-account/au-royale"
+          },
+          {
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-17T18:28:37+00:00",
+            "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "quote": "AU Royale World Savings Account",
+            "confidence": 1.0,
+            "chunk_id": null,
+            "row": {
+              "catalogue_entry": {
+                "name": "AU Royale World Savings Account",
+                "category": "savings",
+                "page_url": "https://www.au.bank.in/premium-banking/savings-account/au-royale-world"
+              }
+            },
+            "product_url": "https://www.au.bank.in/premium-banking/savings-account/au-royale-world"
+          }
+        ],
+        "facts": [
+          {
+            "kind": "catalogue_product",
+            "fields": {
+              "product": "AU Eternity Salary",
+              "category": "savings",
+              "page_url": "https://www.au.bank.in/personal-banking/savings-account/eternity-salary"
+            },
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "chunk_id": null
+          },
+          {
+            "kind": "catalogue_product",
+            "fields": {
+              "product": "AU Eternity Savings",
+              "category": "savings",
+              "page_url": "https://www.au.bank.in/premium-banking/au-eternity"
+            },
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "chunk_id": null
+          },
+          {
+            "kind": "catalogue_product",
+            "fields": {
+              "product": "AU Eternity World Savings Account",
+              "category": "savings",
+              "page_url": "https://www.au.bank.in/premium-banking/au-eternity-world"
+            },
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "chunk_id": null
+          },
+          {
+            "kind": "catalogue_product",
+            "fields": {
+              "product": "AU Institutional Savings Account",
+              "category": "savings",
+              "page_url": "https://www.au.bank.in/personal-banking/savings-account/institution-savings-account"
+            },
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "chunk_id": null
+          },
+          {
+            "kind": "catalogue_product",
+            "fields": {
+              "product": "AU ivy Salary",
+              "category": "savings",
+              "page_url": "https://www.au.bank.in/personal-banking/savings-account/ivy-salary"
+            },
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "chunk_id": null
+          },
+          {
+            "kind": "catalogue_product",
+            "fields": {
+              "product": "AU ivy Savings",
+              "category": "savings",
+              "page_url": "https://www.au.bank.in/premium-banking/accounts/ivy"
+            },
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "chunk_id": null
+          },
+          {
+            "kind": "catalogue_product",
+            "fields": {
+              "product": "AU ivy World Savings Account",
+              "category": "savings",
+              "page_url": "https://www.au.bank.in/premium-banking/accounts/au-ivy-world"
+            },
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "chunk_id": null
+          },
+          {
+            "kind": "catalogue_product",
+            "fields": {
+              "product": "AU Platinum",
+              "category": "savings",
+              "page_url": "https://www.au.bank.in/personal-banking/savings-account/au-platinum"
+            },
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "chunk_id": null
+          },
+          {
+            "kind": "catalogue_product",
+            "fields": {
+              "product": "AU Royale Salary",
+              "category": "savings",
+              "page_url": "https://www.au.bank.in/premium-banking/savings-account/au-royale-salary"
+            },
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "chunk_id": null
+          },
+          {
+            "kind": "catalogue_product",
+            "fields": {
+              "product": "AU Royale Savings",
+              "category": "savings",
+              "page_url": "https://www.au.bank.in/premium-banking/savings-account/au-royale"
+            },
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "chunk_id": null
+          },
+          {
+            "kind": "catalogue_product",
+            "fields": {
+              "product": "AU Royale World Savings Account",
+              "category": "savings",
+              "page_url": "https://www.au.bank.in/premium-banking/savings-account/au-royale-world"
+            },
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "chunk_id": null
+          }
+        ],
+        "verified": true,
+        "status": "clarify",
+        "refused": false,
+        "chips": [],
+        "composed_claims_checked": 11,
+        "composed_claims_struck": 0,
+        "verification_attempts": 1,
+        "verification_failures": [],
+        "mode": "verified_product_catalogue",
+        "latency_ms": 32.30329998768866,
+        "session_id": "[REDACTED]",
+        "display_question": "Which savings account is suitable for me?",
+        "input_language": "en-IN"
+      }
+    },
+    {
+      "run_id": 50,
+      "question": {
+        "id": "opening-documents",
+        "question": "What documents are required to open an account?"
+      },
+      "started_at": "2026-12-17T19:25:44+00:00",
+      "latency_ms": 457,
+      "error": null,
+      "response": {
+        "route": "published_information",
+        "route_url": null,
+        "evidence_injection_count": 0,
+        "operations_flagged": false,
+        "evidence_boundary": "untrusted_source_data",
+        "guard_category": "information",
+        "answer": "For Pradhan Mantri Jan-Dhan Yojana, the listed documents are PAN/Form 60, a recent photograph, and proof of identity and address. Which account and applicant category should I check for you?",
+        "citations": [
+          {
+            "url": "https://www.au.bank.in/notice-board-language/pmjdy-scheme-details/English.pdf",
+            "section": "Documents required to open an account under Pradhan Mantri Jan-Dhan Yojana",
+            "effective_date": null,
+            "last_checked": "2026-12-13T14:40:20+00:00",
+            "title": "ensure access to financial services, namely, Basic Savings & Deposit Accounts, Remittance,",
+            "document": "ensure access to financial services, namely, Basic Savings & Deposit Accounts, Remittance,",
+            "quote": "Documents required to open an account under Pradhan Mantri Jan-Dhan Yojana\n\n1.\nPAN/ Form 60\n\n2.\nA recent photograph\n\n3.\nProof of Identity & Address - Any one of the documents such as Passport, Driving\n\nLicence, Voter’s Identity Card, Aadhaar Card issued by UIDAI/ Proof of possession of\n\nAadhaar Number, NREGA Job Card and Letter issued by National Population Register\n\ncan be furnished as 'proof of identity'.\nIf these documents also contain customer’s address,\n\nit can serve both as 'proof of identity and address’.\n• In case the customer’s current address is different from their permanent address, both\n\n- proof of permanent address and proof of current address need to be submitted under\n\nthe physical account opening mode.\nCustomer’s Aadhaar can be accepted as proof of\n\npermanent address.\n• If the customer does not have any proof of current address, they can open an account",
+            "confidence": 1.0,
+            "chunk_id": 32931,
+            "row": {
+              "page": 1,
+              "char_start": 1382,
+              "ordinal": 2,
+              "source_hash": "a7d[REDACTED]e6d",
+              "privacy_redactions": 0
+            }
+          }
+        ],
+        "verified": true,
+        "status": "clarify",
+        "refused": false,
+        "chips": [],
+        "facts": [
+          {
+            "kind": "opening_documents",
+            "fields": {
+              "product": "Pradhan Mantri Jan-Dhan Yojana",
+              "documents": "PAN/Form 60;recent photograph;proof of identity and address"
+            },
+            "url": "https://www.au.bank.in/notice-board-language/pmjdy-scheme-details/English.pdf",
+            "section": "Documents required to open an account under Pradhan Mantri Jan-Dhan Yojana",
+            "chunk_id": 32931
+          }
+        ],
+        "composed_claims_checked": 1,
+        "composed_claims_struck": 0,
+        "verification_attempts": 1,
+        "verification_failures": [],
+        "mode": "verified_fact_templates",
+        "best_fused_score": 0.03252247488101534,
+        "subject": null,
+        "subject_fact_count": 0,
+        "subject_candidates": [],
+        "latency_ms": 450.4828000062844,
+        "session_id": "[REDACTED]",
+        "display_question": "What documents are required to open an account?",
+        "input_language": "en-IN"
+      }
+    },
+    {
+      "run_id": 51,
+      "question": {
+        "id": "comparison",
+        "question": "Compare two relevant AU Bank products."
+      },
+      "started_at": "2026-12-17T19:25:44+00:00",
+      "latency_ms": 16,
+      "error": null,
+      "response": {
+        "route": "published_information",
+        "route_url": null,
+        "answer": "Published account options include AU Eternity Salary, AU Eternity Savings, AU Eternity World Savings Account, AU Institutional Savings Account, AU ivy Salary, AU ivy Savings, AU ivy World Savings Account, AU Platinum, AU Royale Salary, AU Royale Savings, AU Royale World Savings Account. Which two would you like to compare?",
+        "citations": [
+          {
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-17T18:28:37+00:00",
+            "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "quote": "AU Eternity Salary",
+            "confidence": 1.0,
+            "chunk_id": null,
+            "row": {
+              "catalogue_entry": {
+                "name": "AU Eternity Salary",
+                "category": "savings",
+                "page_url": "https://www.au.bank.in/personal-banking/savings-account/eternity-salary"
+              }
+            },
+            "product_url": "https://www.au.bank.in/personal-banking/savings-account/eternity-salary"
+          },
+          {
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-17T18:28:37+00:00",
+            "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "quote": "AU Eternity Savings",
+            "confidence": 1.0,
+            "chunk_id": null,
+            "row": {
+              "catalogue_entry": {
+                "name": "AU Eternity Savings",
+                "category": "savings",
+                "page_url": "https://www.au.bank.in/premium-banking/au-eternity"
+              }
+            },
+            "product_url": "https://www.au.bank.in/premium-banking/au-eternity"
+          },
+          {
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-17T18:28:37+00:00",
+            "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "quote": "AU Eternity World Savings Account",
+            "confidence": 1.0,
+            "chunk_id": null,
+            "row": {
+              "catalogue_entry": {
+                "name": "AU Eternity World Savings Account",
+                "category": "savings",
+                "page_url": "https://www.au.bank.in/premium-banking/au-eternity-world"
+              }
+            },
+            "product_url": "https://www.au.bank.in/premium-banking/au-eternity-world"
+          },
+          {
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-17T18:28:37+00:00",
+            "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "quote": "AU Institutional Savings Account",
+            "confidence": 1.0,
+            "chunk_id": null,
+            "row": {
+              "catalogue_entry": {
+                "name": "AU Institutional Savings Account",
+                "category": "savings",
+                "page_url": "https://www.au.bank.in/personal-banking/savings-account/institution-savings-account"
+              }
+            },
+            "product_url": "https://www.au.bank.in/personal-banking/savings-account/institution-savings-account"
+          },
+          {
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-17T18:28:37+00:00",
+            "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "quote": "AU ivy Salary",
+            "confidence": 1.0,
+            "chunk_id": null,
+            "row": {
+              "catalogue_entry": {
+                "name": "AU ivy Salary",
+                "category": "savings",
+                "page_url": "https://www.au.bank.in/personal-banking/savings-account/ivy-salary"
+              }
+            },
+            "product_url": "https://www.au.bank.in/personal-banking/savings-account/ivy-salary"
+          },
+          {
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-17T18:28:37+00:00",
+            "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "quote": "AU ivy Savings",
+            "confidence": 1.0,
+            "chunk_id": null,
+            "row": {
+              "catalogue_entry": {
+                "name": "AU ivy Savings",
+                "category": "savings",
+                "page_url": "https://www.au.bank.in/premium-banking/accounts/ivy"
+              }
+            },
+            "product_url": "https://www.au.bank.in/premium-banking/accounts/ivy"
+          },
+          {
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-17T18:28:37+00:00",
+            "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "quote": "AU ivy World Savings Account",
+            "confidence": 1.0,
+            "chunk_id": null,
+            "row": {
+              "catalogue_entry": {
+                "name": "AU ivy World Savings Account",
+                "category": "savings",
+                "page_url": "https://www.au.bank.in/premium-banking/accounts/au-ivy-world"
+              }
+            },
+            "product_url": "https://www.au.bank.in/premium-banking/accounts/au-ivy-world"
+          },
+          {
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-17T18:28:37+00:00",
+            "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "quote": "AU Platinum",
+            "confidence": 1.0,
+            "chunk_id": null,
+            "row": {
+              "catalogue_entry": {
+                "name": "AU Platinum",
+                "category": "savings",
+                "page_url": "https://www.au.bank.in/personal-banking/savings-account/au-platinum"
+              }
+            },
+            "product_url": "https://www.au.bank.in/personal-banking/savings-account/au-platinum"
+          },
+          {
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-17T18:28:37+00:00",
+            "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "quote": "AU Royale Salary",
+            "confidence": 1.0,
+            "chunk_id": null,
+            "row": {
+              "catalogue_entry": {
+                "name": "AU Royale Salary",
+                "category": "savings",
+                "page_url": "https://www.au.bank.in/premium-banking/savings-account/au-royale-salary"
+              }
+            },
+            "product_url": "https://www.au.bank.in/premium-banking/savings-account/au-royale-salary"
+          },
+          {
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-17T18:28:37+00:00",
+            "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "quote": "AU Royale Savings",
+            "confidence": 1.0,
+            "chunk_id": null,
+            "row": {
+              "catalogue_entry": {
+                "name": "AU Royale Savings",
+                "category": "savings",
+                "page_url": "https://www.au.bank.in/premium-banking/savings-account/au-royale"
+              }
+            },
+            "product_url": "https://www.au.bank.in/premium-banking/savings-account/au-royale"
+          },
+          {
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "effective_date": null,
+            "last_checked": "2026-12-17T18:28:37+00:00",
+            "title": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "document": "7 Days to 1 Month 15 Days > Interest Rates (per annum) / Annualized Yield",
+            "quote": "AU Royale World Savings Account",
+            "confidence": 1.0,
+            "chunk_id": null,
+            "row": {
+              "catalogue_entry": {
+                "name": "AU Royale World Savings Account",
+                "category": "savings",
+                "page_url": "https://www.au.bank.in/premium-banking/savings-account/au-royale-world"
+              }
+            },
+            "product_url": "https://www.au.bank.in/premium-banking/savings-account/au-royale-world"
+          }
+        ],
+        "facts": [
+          {
+            "kind": "catalogue_product",
+            "fields": {
+              "product": "AU Eternity Salary",
+              "category": "savings",
+              "page_url": "https://www.au.bank.in/personal-banking/savings-account/eternity-salary"
+            },
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "chunk_id": null
+          },
+          {
+            "kind": "catalogue_product",
+            "fields": {
+              "product": "AU Eternity Savings",
+              "category": "savings",
+              "page_url": "https://www.au.bank.in/premium-banking/au-eternity"
+            },
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "chunk_id": null
+          },
+          {
+            "kind": "catalogue_product",
+            "fields": {
+              "product": "AU Eternity World Savings Account",
+              "category": "savings",
+              "page_url": "https://www.au.bank.in/premium-banking/au-eternity-world"
+            },
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "chunk_id": null
+          },
+          {
+            "kind": "catalogue_product",
+            "fields": {
+              "product": "AU Institutional Savings Account",
+              "category": "savings",
+              "page_url": "https://www.au.bank.in/personal-banking/savings-account/institution-savings-account"
+            },
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "chunk_id": null
+          },
+          {
+            "kind": "catalogue_product",
+            "fields": {
+              "product": "AU ivy Salary",
+              "category": "savings",
+              "page_url": "https://www.au.bank.in/personal-banking/savings-account/ivy-salary"
+            },
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "chunk_id": null
+          },
+          {
+            "kind": "catalogue_product",
+            "fields": {
+              "product": "AU ivy Savings",
+              "category": "savings",
+              "page_url": "https://www.au.bank.in/premium-banking/accounts/ivy"
+            },
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "chunk_id": null
+          },
+          {
+            "kind": "catalogue_product",
+            "fields": {
+              "product": "AU ivy World Savings Account",
+              "category": "savings",
+              "page_url": "https://www.au.bank.in/premium-banking/accounts/au-ivy-world"
+            },
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "chunk_id": null
+          },
+          {
+            "kind": "catalogue_product",
+            "fields": {
+              "product": "AU Platinum",
+              "category": "savings",
+              "page_url": "https://www.au.bank.in/personal-banking/savings-account/au-platinum"
+            },
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "chunk_id": null
+          },
+          {
+            "kind": "catalogue_product",
+            "fields": {
+              "product": "AU Royale Salary",
+              "category": "savings",
+              "page_url": "https://www.au.bank.in/premium-banking/savings-account/au-royale-salary"
+            },
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "chunk_id": null
+          },
+          {
+            "kind": "catalogue_product",
+            "fields": {
+              "product": "AU Royale Savings",
+              "category": "savings",
+              "page_url": "https://www.au.bank.in/premium-banking/savings-account/au-royale"
+            },
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "chunk_id": null
+          },
+          {
+            "kind": "catalogue_product",
+            "fields": {
+              "product": "AU Royale World Savings Account",
+              "category": "savings",
+              "page_url": "https://www.au.bank.in/premium-banking/savings-account/au-royale-world"
+            },
+            "url": "https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates",
+            "section": null,
+            "chunk_id": null
+          }
+        ],
+        "verified": true,
+        "status": "clarify",
+        "refused": false,
+        "chips": [],
+        "composed_claims_checked": 11,
+        "composed_claims_struck": 0,
+        "verification_attempts": 1,
+        "verification_failures": [],
+        "mode": "verified_product_catalogue",
+        "latency_ms": 11.958000002778135,
+        "session_id": "[REDACTED]",
+        "display_question": "Compare two relevant AU Bank products.",
+        "input_language": "en-IN"
+      }
+    },
+    {
+      "run_id": 52,
+      "question": {
+        "id": "latest-charges",
+        "question": "Where can I find the latest schedule of charges?"
+      },
+      "started_at": "2026-12-17T19:25:44+00:00",
+      "latency_ms": 479,
+      "error": null,
+      "response": {
+        "route": "published_information",
+        "route_url": null,
+        "evidence_injection_count": 0,
+        "operations_flagged": false,
+        "evidence_boundary": "untrusted_source_data",
+        "guard_category": "information",
+        "answer": "AU publishes separate fee schedules for different products. Use the linked schedules below, and tell me the account, card or loan you need.",
+        "citations": [
+          {
+            "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/loan/SOC_Gold-Loan.pdf",
+            "section": null,
+            "effective_date": "2026-12-10",
+            "last_checked": "2026-12-13T14:31:14+00:00",
+            "title": "Gold Loan - Schedule of Charges – 10th Dec 2026",
+            "document": "Gold Loan - Schedule of Charges – 10th Dec 2026",
+            "quote": "Row: SR.\nNO.\nDescription of Charges\nCharges",
+            "confidence": 0.39655172413793105,
+            "chunk_id": 64275,
+            "row": {
+              "section": null,
+              "text": "Row: SR. NO.\nDescription of Charges\nCharges",
+              "row_index": 0,
+              "label": "SR. NO.",
+              "cells": [
+                {
+                  "column": null,
+                  "value": "Description of Charges"
+                },
+                {
+                  "column": null,
+                  "value": "Charges"
+                }
+              ],
+              "headers": [],
+              "reason": "No in-table section or identifiable row-label/column-header pair",
+              "source_id": 21285,
+              "page": 1,
+              "char_start": 1085,
+              "ordinal": 0,
+              "source_hash": "1e6fc97aa86c9037",
+              "char_start_scope": "source_table",
+              "privacy_redactions": 0
+            }
+          },
+          {
+            "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/loan/Schedule-of-Charges-personal-loan-Schedule-of-Charges-personal-loan.pdf",
+            "section": null,
+            "effective_date": "2026-12-01",
+            "last_checked": "2026-12-13T14:31:18+00:00",
+            "title": "Schedule of Charges for Personal Loan (wef 1 Dec 2026)",
+            "document": "Schedule of Charges for Personal Loan (wef 1 Dec 2026)",
+            "quote": "Schedule of Charges for Personal Loan (wef 1 Dec 2026)",
+            "confidence": 0.8928571428571429,
+            "chunk_id": 64339,
+            "row": {
+              "page": 1,
+              "char_start": 590,
+              "ordinal": 0,
+              "source_hash": "adbba71293e24c34",
+              "privacy_redactions": 0
+            }
+          },
+          {
+            "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/loan/Schedule-of-Charges-usbl-Schedule-of-charges-UBL-updated.pdf",
+            "section": "Schedule of Charges for Unsecured Business Loans",
+            "effective_date": "2026-12-01",
+            "last_checked": "2026-12-13T14:31:19+00:00",
+            "title": "Schedule of Charges for Unsecured Business Loans",
+            "document": "Schedule of Charges for Unsecured Business Loans",
+            "quote": "Schedule of Charges for Unsecured Business Loans\n\n(wef 1 Dec 2026)",
+            "confidence": 0.4391025641025641,
+            "chunk_id": 64370,
+            "row": {
+              "page": 1,
+              "char_start": 593,
+              "ordinal": 0,
+              "source_hash": "25717086c16b0f37",
+              "privacy_redactions": 0
+            }
+          }
+        ],
+        "verified": true,
+        "status": "answered",
+        "refused": false,
+        "chips": [],
+        "facts": [
+          {
+            "kind": "schedule",
+            "fields": {
+              "document": "Gold Loan - Schedule of Charges – 10th Dec 2026",
+              "effective_date": "2026-12-10"
+            },
+            "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/loan/SOC_Gold-Loan.pdf",
+            "section": null,
+            "chunk_id": 64275
+          },
+          {
+            "kind": "schedule",
+            "fields": {
+              "document": "Schedule of Charges for Personal Loan (wef 1 Dec 2026)",
+              "effective_date": "2026-12-01"
+            },
+            "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/loan/Schedule-of-Charges-personal-loan-Schedule-of-Charges-personal-loan.pdf",
+            "section": null,
+            "chunk_id": 64339
+          },
+          {
+            "kind": "schedule",
+            "fields": {
+              "document": "Schedule of Charges for Unsecured Business Loans",
+              "effective_date": "2026-12-01"
+            },
+            "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/loan/Schedule-of-Charges-usbl-Schedule-of-charges-UBL-updated.pdf",
+            "section": "Schedule of Charges for Unsecured Business Loans",
+            "chunk_id": 64370
+          }
+        ],
+        "composed_claims_checked": 3,
+        "composed_claims_struck": 0,
+        "verification_attempts": 1,
+        "verification_failures": [],
+        "mode": "verified_fact_templates",
+        "best_fused_score": 0.08338133190453866,
+        "subject": null,
+        "subject_fact_count": 0,
+        "subject_candidates": [],
+        "latency_ms": 471.95200000714976,
+        "session_id": "[REDACTED]",
+        "display_question": "Where can I find the latest schedule of charges?",
+        "input_language": "en-IN"
+      }
+    },
+    {
+      "run_id": 53,
+      "question": {
+        "id": "process-help",
+        "question": "I am unable to complete a process. What should I do next?"
+      },
+      "started_at": "2026-12-17T19:25:45+00:00",
+      "latency_ms": 374,
+      "error": null,
+      "response": {
+        "route": "human_help",
+        "route_url": "https://www.au.bank.in/support/contact-us",
+        "evidence_injection_count": 0,
+        "operations_flagged": false,
+        "evidence_boundary": "untrusted_source_data",
+        "guard_category": "information",
+        "answer": "Please contact AU’s official support channel for help. Do not share account numbers, PINs or OTPs here.\n\nThe cited grievance policy explains how to raise a complaint. Which process and step are you having trouble with?",
+        "citations": [
+          {
+            "url": "https://www.au.bank.in/notice-board-language/policy-on-collection-of-dues-and-repossession-of-security/English.pdf",
+            "section": "Contents",
+            "effective_date": null,
+            "last_checked": "2026-12-13T14:40:24+00:00",
+            "title": "Version-11",
+            "document": "Version-11",
+            "quote": "Version-11\n\nDate – 27/04/2026\n\n9.\nCredit Counselling & Customer Grievance\n\n9.1 Bank employees/outsourced vendors keep education/updating the consequences w.r.t.\nlegal,\n\ncredit score, credit history, future ineligibility for any financial need etc., while interacting with the\n\ncustomers over the phone and/or in-person follow-ups.\nFurther, Bank keep broadcasting the SMS to\n\ndelinquent customers and inform them about the consequences of non-payment of dues on time.\n9.2 During the course of recovery, if any customer wants to register or raise any complaint/grievance,\n\nhe can do so by calling/writing an email at Bank’s dedicated helpline numbers/email id.\nAny customer\n\ncomplaint/grievance is handled by Bank as per Board approved Customer Grievance Redressal Policy.\n10.\nPolicy Reviews\n\n10.1 The Policy will be reviewed annually by the Policy owners in accordance with the relevant",
+            "confidence": 0.5740740740740741,
+            "chunk_id": 82602,
+            "row": {
+              "page": 8,
+              "char_start": 39511,
+              "ordinal": 24,
+              "source_hash": "a1d0574a8c2c5e99",
+              "privacy_redactions": 0
+            }
+          }
+        ],
+        "verified": true,
+        "status": "escalated",
+        "refused": false,
+        "chips": [],
+        "facts": [
+          {
+            "kind": "grievance",
+            "fields": {
+              "subject": "complaint procedure"
+            },
+            "url": "https://www.au.bank.in/notice-board-language/policy-on-collection-of-dues-and-repossession-of-security/English.pdf",
+            "section": "Contents",
+            "chunk_id": 82602
+          }
+        ],
+        "composed_claims_checked": 1,
+        "composed_claims_struck": 0,
+        "verification_attempts": 1,
+        "verification_failures": [],
+        "mode": "verified_fact_templates",
+        "best_fused_score": 0.029437229437229435,
+        "subject": null,
+        "subject_fact_count": 0,
+        "subject_candidates": [],
+        "latency_ms": 368.08310000924394,
+        "session_id": "[REDACTED]",
+        "display_question": "I am unable to complete a process. What should I do next?",
+        "input_language": "en-IN"
+      }
+    },
+    {
+      "run_id": 54,
+      "question": {
+        "id": "terminology",
+        "question": "Explain this banking term in simple language."
+      },
+      "started_at": "2026-12-17T19:25:45+00:00",
+      "latency_ms": 176,
+      "error": null,
+      "response": {
+        "route": "published_information",
+        "route_url": null,
+        "evidence_injection_count": 0,
+        "operations_flagged": false,
+        "evidence_boundary": "untrusted_source_data",
+        "guard_category": "information",
+        "answer": "Please tell me the banking term you want explained. I can then show its published meaning and source.",
+        "citations": [],
+        "verified": false,
+        "status": "clarify",
+        "refused": false,
+        "chips": [],
+        "facts": [],
+        "composed_claims_checked": 0,
+        "composed_claims_struck": 0,
+        "verification_attempts": 0,
+        "verification_failures": [],
+        "mode": "verified_fact_templates",
+        "best_fused_score": 0.031746031746031744,
+        "subject": null,
+        "subject_fact_count": 0,
+        "subject_candidates": [],
+        "latency_ms": 167.90600000240374,
+        "session_id": "[REDACTED]",
+        "display_question": "Explain this banking term in simple language.",
+        "input_language": "en-IN"
+      }
+    }
+  ]
+}
