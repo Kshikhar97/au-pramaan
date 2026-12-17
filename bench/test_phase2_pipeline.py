@@ -39,7 +39,7 @@ class PipelineTests(unittest.TestCase):
     second=client.post('/v1/ask',json={'question':'TEST_TERM','session_id':first['session_id']}).json()
     self.assertEqual(first['status'],'clarify');self.assertTrue(second['verified']);self.assertGreater(second['verification_attempts'],0);self.assertIn('TEST_TERM',calls[-1])
     advice=client.post('/v1/ask',json={'question':'should I invest my savings'}).json()
-    self.assertTrue(advice['citations']);self.assertIn('cannot give a personal investment recommendation',advice['answer'])
+    self.assertFalse(advice['verified']);self.assertIn('cannot give a personal investment recommendation',advice['answer'])
  def test_pii_absent_from_written_report(self):
   real=httpx.Client;secret='123456789012'
   def transport(request):return httpx.Response(200,json={'answer':'Use the secure channel.','citations':[],'refused':True})

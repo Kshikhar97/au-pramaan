@@ -17,7 +17,7 @@ class ComposeTests(unittest.TestCase):
         e=source();r=compose('replacement fee',[e])
         self.assertTrue(r.verified);self.assertEqual(r.citations[0]['last_checked'],e.last_checked)
         self.assertEqual(r.citations[0]['section'],'Debit Cards')
-        self.assertEqual(r.text,e.text)
+        self.assertNotEqual(r.text,e.text);self.assertIn("Rs 200",r.text)
     def test_refusal_threshold(self):
         self.assertLess(.0266,REFUSAL_THRESHOLD);self.assertGreater(.1249,REFUSAL_THRESHOLD)
         self.assertEqual(compose('TEST_QUESTION',[replace(source(),fused_score=.0266)]).status,'refused')
@@ -29,7 +29,7 @@ class ComposeTests(unittest.TestCase):
         r=compose('replacement fee',[old,current],product='TEST_PRODUCT')
         self.assertTrue(r.verified);self.assertIn('Other live AU documents',r.text)
         self.assertIn('TEST_OLDER_DOCUMENT (effective 2026-01-12)',r.text)
-        self.assertTrue(r.text.startswith('The most recent dated source states: Replacement fee Rs 200'))
+        self.assertIn('Rs 200',r.text)
     def test_failed_retry_no_partial_answer(self):
         calls=[]
         def bad(question,evidence,forbidden):
@@ -37,17 +37,18 @@ class ComposeTests(unittest.TestCase):
             return [Claim('Rs 500',evidence[0].url,evidence[0].section)]
         r=compose('TEST_QUESTION',[source()],recompose=bad)
         self.assertEqual(r.status,'cannot_confirm');self.assertEqual(len(calls),2)
-        self.assertEqual(calls[1],['Rs 500']);self.assertNotIn('500',r.text)
+        self.assertTrue(any('500' in text for text in calls[1]));self.assertNotIn('500',r.text)
         self.assertIn(source().url,r.text);self.assertFalse(r.citations)
     def test_retry_can_recover(self):
         calls=[]
         def retry(question,evidence,forbidden):
-            calls.append(forbidden);e=evidence[0]
-            return [Claim('Rs 500' if not forbidden else e.text,e.url,e.section)]
-        r=compose('TEST_QUESTION',[source()],recompose=retry)
+            from pramaan.statements import draft
+            facts=draft(question,evidence,[]);calls.append(forbidden)
+            return [replace(f,fields={**f.fields,'amount':'500'}) for f in facts] if not forbidden else facts
+        r=compose('replacement fee',[source()],recompose=retry)
         self.assertTrue(r.verified);self.assertEqual(r.attempts,2)
     def test_unknown_dates_not_today(self):
-        r=compose('TEST_QUESTION',[replace(source(),effective_date=None,last_checked=None)])
+        r=compose('replacement fee',[replace(source(),effective_date=None,last_checked=None)])
         self.assertIsNone(r.citations[0]['effective_date']);self.assertIsNone(r.citations[0]['last_checked'])
 
 

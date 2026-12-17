@@ -73,7 +73,7 @@ class EvidenceEngine:
         for h in hits[:min(k,3)]:
             row=metadata[h.chunk_id]
             evidence.append(Evidence(h.text,h.url,h.section,h.effective_date,row['last_checked'],h.title,
-                                     fused_score=h.fused_score,live=row['http_status']==200,chunk_id=h.chunk_id,row=h.citation))
+                                     fused_score=h.fused_score,live=row['http_status']==200,chunk_id=h.chunk_id,row=h.citation,extraction_confidence=h.extraction_confidence))
         from .answering import intent
         kind=intent(question)
         supplements=getattr(self,'topic_rows',{}).get(kind,[])
@@ -99,7 +99,7 @@ class EvidenceEngine:
         from .retrieve import _row_citation
         for row in supplements:
             if row['id'] not in existing:
-                evidence.append(Evidence(row['text'],row['url'],row['section'],row['effective_date'],row['last_checked'],row['title'],fused_score=0.0,live=row['http_status']==200,chunk_id=row['id'],row=_row_citation(row)))
+                evidence.append(Evidence(row['text'],row['url'],row['section'],row['effective_date'],row['last_checked'],row['title'],fused_score=0.0,live=row['http_status']==200,chunk_id=row['id'],row=_row_citation(row),extraction_confidence=row['extraction_confidence']))
         subject=subject_of(question)
         conn=ledger.connect()
         try:
@@ -114,7 +114,7 @@ class EvidenceEngine:
             source=metadata.get(f['chunk_id'])
             evidence.append(Evidence(f['text'],f['url'],f['section'],f['effective_date'],f['last_checked'],f['title'],
                                      f['subject'],f['subject'],f['value'],0.0,f['http_status']==200,
-                                     f['chunk_id'],_row_citation(source) if source is not None else None))
+                                     f['chunk_id'],_row_citation(source) if source is not None else None,source['extraction_confidence'] if source is not None else None))
         from dataclasses import replace
         cleaned=[];injection_count=0
         for item in evidence:
@@ -139,7 +139,7 @@ class EvidenceEngine:
             finally:conn.close()
         return {'route':route.category,'route_url':route.url,'evidence_injection_count':injection_count,'operations_flagged':bool(injection_count),'evidence_boundary':'untrusted_source_data','guard_category':verdict.category,'answer':answer.text,'citations':answer.citations,'verified':answer.verified,
                 'status':answer.status,'refused':answer.status in ('refused','cannot_confirm'),
-                'chips':answer.chips,'composed_claims_checked':answer.claims_checked,'composed_claims_struck':answer.claims_struck,'verification_attempts':answer.attempts,'verification_failures':answer.verification_failures,'mode':'verified_extractive',
+                'chips':answer.chips,'facts':[asdict(f) for f in answer.facts],'composed_claims_checked':answer.claims_checked,'composed_claims_struck':answer.claims_struck,'verification_attempts':answer.attempts,'verification_failures':answer.verification_failures,'mode':'verified_fact_templates',
                 'best_fused_score':max((h.fused_score for h in hits),default=0.0),
                 'subject':subject,'subject_fact_count':len(facts),'subject_candidates':[{'url':f['url'],'section':f['section'],'value':f['value'],'conditions':f['conditions'],'effective_date':f['effective_date']} for f in facts],
                 'latency_ms':(time.perf_counter()-start)*1000}

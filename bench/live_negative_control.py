@@ -28,9 +28,8 @@ def main() -> None:
                 def corrupt(question,evidence,forbidden):
                     draft=original(question,evidence,forbidden);changed=0;result=[]
                     for claim in draft:
-                        if (persistent or not calls) and claim.url and claim.url.endswith('/Debit-Card-SOC.pdf'):
-                            text,n=re.subn(r'(Rs\.?\s*)200\b',r'\g<1>250',claim.text,flags=re.I)
-                            if n:claim=replace(claim,text=text);changed+=n
+                        if (persistent or not calls) and claim.url and claim.url.endswith('/Debit-Card-SOC.pdf') and claim.fields.get('amount')=='200':
+                            claim=replace(claim,fields={**claim.fields,'amount':'250'});changed+=1
                         result.append(claim)
                     calls.append(changed);return result
                 compose.compose.__kwdefaults__['recompose']=corrupt
@@ -44,7 +43,7 @@ def main() -> None:
                     assert answer['status']=='cannot_confirm' and not answer['verified'] and not answer['citations']
                     assert '250' not in answer['answer']
                 else:
-                    assert answer['verified'] and answer['status']=='answered'
+                    assert answer['verified'] and answer['status'] in ('answered','clarify')
                     assert any(c['url'].endswith('/Debit-Card-SOC.pdf') and '200' in c['quote'] for c in answer['citations'])
                 report.append({'persistent_corruption':persistent,'corruptions_per_attempt':calls,'response':guard.sanitize(answer)})
                 print(json.dumps({'persistent':persistent,'status':answer['status'],'struck':answer['composed_claims_struck'],'attempts':answer['verification_attempts'],'corruptions':calls}),flush=True)

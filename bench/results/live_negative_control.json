@@ -6,7 +6,7 @@
     {
       "persistent_corruption": false,
       "corruptions_per_attempt": [
-        3,
+        1,
         0
       ],
       "response": {
@@ -16,220 +16,17 @@
         "operations_flagged": false,
         "evidence_boundary": "untrusted_source_data",
         "guard_category": "information",
-        "answer": "The most recent dated source states: Debit Cards\nRow: Other Charges\nCard replacement fee - \u20b9 300 (\u20b9 0 for ivy account, \u20b9 300 for Shakti account) Cross Currency Mark-up Charges ivy - 0% Eternity - 0.90% Royale - 2.50% (1.50% for Royale Chartered Accountant, Royale Company Secretary) Other card variants - 3.50% GST applicable at 18% on all charges\n\nOther live AU documents state a different figure:\n\nNRI Current Account, you receive fees on payment and of cost, with only delivery fees (effective 2024-06-01): TERMS AND CONDITIONS Fees mentioned are exclusive of GST.\nThe applicable taxes / cess are subject to change from time to time ^Branch Cash Deposit / withdrawal not considered As per RBI guidelines, Business / Commercial transactions are not permitted in the Savings Account The above fees are subject to revision with a prior intimation of 30 days to all account holders.\nClosure of account due to revision of fees will not be subject to account closure fees Penal fees and non-maintenance fees are not applicable once the account becomes inoperative / dormant Urban and Core are branch categories basis location mapping as defined by the Bank Other Free Services: Standing Instruction Maintenance, ECS Instruction Maintenance, Card Hot listing, Replacement of Damaged Cards, Duplicate Statements, Balance Enquiry, E-mail Alerts, Banker's verification (Address / Signature / Photo), Nomination Facility, Utility Bill payment through Net Banking / Mobile Banking, Passbook Issuance, DD Revalidation, Charge Slip Retrieval, Pin Generation Abbreviations / short-forms used: 'INR' - Indian Rupee, 'p.m.' - per month, '<' - less than, '>' - greater than, 'min' - minimum, 'max' - maximum, 'ATM' - Automatic Teller Machine, 'RTGS' - Real Time Gross Settlement, 'NEFT' - National Electronic Fund Transfer, 'DD' - Demand Draft, 'ECS' - Electronic Clearing System, 'SMS' - Short Message Service, 'Fin' - Financial, 'TRV' Total Relationship Value Accounts not having a 'customer induced transaction' (ATM withdrawal, cheque deposit, online transactions, etc.) for a continued period of 2 years shall be treated as Dormant / Inoperative Account.\nThe service charges levied by the bank or interest credited by the bank shall not be considered as a 'customer-induced transaction' The terms and conditions, as defined by AU Small Finance Bank, apply.\nPlease refer www.aubank.in for further details Doorstep Banking service is available at selective location with sole discretion of AU Small Finance Bank This Service Fees document is effective 1st June 2024 and is applicable until further modified\nRow: ELIGIBILITY CRITERIA Your NRI Current Account comes with amazing offers on maintaining required balances.\nPARAMETERS PARTICULARS Minimum Average Monthly Balance INR 5,000 (AMB) Fees for Non-Maintenance of IF AMB maintained is below INR Balance per month 2,500 then 5% of shortfall - Max : INR 200 IF AMB maintained is between INR 2500 to 5000 then 5% of shortfall amount - Max - INR 100\nDEBIT CARD An exclusive Debit Card, especially for you!\nLet's understand all you need to know about the fees on your Card, including the fees applicable on ATM transactions in and outside India.\nNRE NRO PARAMETERS CURRENT ACCOUNT CURRENT ACCOUNT Card Visa Platinum RuPay Platinum Transactions at non- Post 15 free transactions, Post 15 free transactions, AU SFB ATM within INR 21 for financial INR 21 for financial India transactions and transactions and INR 10 for non-financial INR 10 for non-financial transactions transactions Annual Fees INR 150 INR 150 Transactions at other INR 100 / instance for NA bank ATMs outside India financial transactions, INR 25 / instance for non-financial transaction ATM declines due to INR 25 / instance for INR 25 / instance for insufficient funds non- AU SFB ATMs non- AU SFB ATMs (Within / Outside India) Replacement of lost / INR 150 / instance INR 150 / instance stolen card Cross Currency Mark-up 3.50% NA (When you use your Debit Card for international transactions, a certain mark-up fee is levied on the amount)\n\nhttps://www.au.bank.in/content-fragmnets/pdf/service-fees/debit-card/Debit-Card-SOC.pdf (effective unknown): AU Eternity Debit Card > Annual Fee/Renewal Fee / Replacement Charges\nRow: AU Eternity Debit Card\nAnnual Fee/Renewal Fee: No Fee.\n(Only issued to program customers) *\nReplacement Charges: Replacement/Reissuance Charges for Debit Cards - Rs.\n200 + Applicable taxes\n\nhttps://www.au.bank.in/content-fragmnets/pdf/service-fees/debit-card/Debit-Card-SOC.pdf (effective unknown): Erstwhile Fincare\nRow: RuPay Gold\nRs.\n349 + Applicable taxes\nReplacement/Reissuance Charges for Debit Cards - Rs.\n200 + Applicable taxes^",
+        "answer": "The cited debit card row lists a replacement charge of Rs 300, subject to the conditions shown in the evidence. Other live AU documents state a different figure: Rs 200 in https://www.au.bank.in/content-fragmnets/pdf/service-fees/debit-card/Debit-Card-SOC.pdf (effective unknown). Which card variant do you hold?",
         "citations": [
-          {
-            "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/debit-card/Debit-Card-SOC.pdf",
-            "section": "AU Eternity Debit Card > Annual Fee/Renewal Fee / Replacement Charges",
-            "effective_date": null,
-            "last_checked": "2026-12-17T18:28:38+00:00",
-            "title": null,
-            "quote": "AU Eternity Debit Card > Annual Fee/Renewal Fee / Replacement Charges\nRow: AU Eternity Debit Card\nAnnual Fee/Renewal Fee: No Fee.\n(Only issued to program customers) *\nReplacement Charges: Replacement/Reissuance Charges for Debit Cards - Rs.\n200 + Applicable taxes",
-            "chunk_id": 64232,
-            "row": {
-              "section": "AU Eternity Debit Card > Annual Fee/Renewal Fee / Replacement Charges",
-              "text": "AU Eternity Debit Card > Annual Fee/Renewal Fee / Replacement Charges\nRow: AU Eternity Debit Card\nAnnual Fee/Renewal Fee: No Fee. (Only issued to program customers) *\nReplacement Charges: Replacement/Reissuance Charges for Debit Cards - Rs. 200 + Applicable taxes",
-              "row_index": 2,
-              "label": "AU Eternity Debit Card",
-              "cells": [
-                {
-                  "column": "Annual Fee/Renewal Fee",
-                  "value": "No Fee. (Only issued to program customers) *"
-                },
-                {
-                  "column": "Replacement Charges",
-                  "value": "Replacement/Reissuance Charges for Debit Cards - Rs. 200 + Applicable taxes"
-                }
-              ],
-              "headers": [
-                "",
-                "Debit Card Variant",
-                "",
-                "",
-                "Annual Fee/Renewal Fee",
-                "",
-                "",
-                "Replacement Charges"
-              ],
-              "reason": null,
-              "source_id": 21273,
-              "page": 1,
-              "char_start": 514,
-              "ordinal": 1,
-              "source_hash": "c4f2f068931f4f8d",
-              "char_start_scope": "source_table",
-              "privacy_redactions": 0
-            }
-          },
-          {
-            "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/debit-card/Debit-Card-SOC.pdf",
-            "section": "AU ivy Debit Card > Annual Fee/Renewal Fee / Replacement Charges",
-            "effective_date": null,
-            "last_checked": "2026-12-17T18:28:38+00:00",
-            "title": null,
-            "quote": "AU ivy Debit Card > Annual Fee/Renewal Fee / Replacement Charges\nRow: AU ivy Debit Card\nAnnual Fee/Renewal Fee: No Fee.\n(Only issued to program customers) *\nReplacement Charges: Not Applicable",
-            "chunk_id": 64231,
-            "row": {
-              "section": "AU ivy Debit Card > Annual Fee/Renewal Fee / Replacement Charges",
-              "text": "AU ivy Debit Card > Annual Fee/Renewal Fee / Replacement Charges\nRow: AU ivy Debit Card\nAnnual Fee/Renewal Fee: No Fee. (Only issued to program customers) *\nReplacement Charges: Not Applicable",
-              "row_index": 1,
-              "label": "AU ivy Debit Card",
-              "cells": [
-                {
-                  "column": "Annual Fee/Renewal Fee",
-                  "value": "No Fee. (Only issued to program customers) *"
-                },
-                {
-                  "column": "Replacement Charges",
-                  "value": "Not Applicable"
-                }
-              ],
-              "headers": [
-                "",
-                "Debit Card Variant",
-                "",
-                "",
-                "Annual Fee/Renewal Fee",
-                "",
-                "",
-                "Replacement Charges"
-              ],
-              "reason": null,
-              "source_id": 21273,
-              "page": 1,
-              "char_start": 514,
-              "ordinal": 0,
-              "source_hash": "c4f2f068931f4f8d",
-              "char_start_scope": "source_table",
-              "privacy_redactions": 0
-            }
-          },
-          {
-            "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/au-casa-service-fee.pdf",
-            "section": "AU Gold Debit Card / AU Gold Business Debit Card / AU RuPay Classic Debit Card^ > Existing Charges / Revised Charges",
-            "effective_date": "2026-04-05",
-            "last_checked": "2026-12-13T14:27:12+00:00",
-            "title": "Current / Savings Account Variants.",
-            "quote": "AU Gold Debit Card / AU Gold Business Debit Card / AU RuPay Classic Debit Card^ > Existing Charges / Revised Charges\nRow: AU Gold Debit Card / AU Gold Business Debit Card / AU RuPay Classic Debit Card^\nExisting Charges: INR 299\nRevised Charges: INR 349#",
-            "chunk_id": 59963,
-            "row": {
-              "section": "AU Gold Debit Card / AU Gold Business Debit Card / AU RuPay Classic Debit Card^ > Existing Charges / Revised Charges",
-              "text": "AU Gold Debit Card / AU Gold Business Debit Card / AU RuPay Classic Debit Card^ > Existing Charges / Revised Charges\nRow: AU Gold Debit Card / AU Gold Business Debit Card / AU RuPay Classic Debit Card^\nExisting Charges: INR 299\nRevised Charges: INR 349#",
-              "row_index": 4,
-              "label": "AU Gold Debit Card / AU Gold Business Debit Card / AU RuPay Classic Debit Card^",
-              "cells": [
-                {
-                  "column": "Existing Charges",
-                  "value": "INR 299"
-                },
-                {
-                  "column": "Revised Charges",
-                  "value": "INR 349#"
-                }
-              ],
-              "headers": [
-                "",
-                "Card Variant",
-                "",
-                "",
-                "Existing Charges",
-                "",
-                "",
-                "Revised Charges",
-                ""
-              ],
-              "reason": null,
-              "source_id": 20573,
-              "page": 1,
-              "char_start": 1873,
-              "ordinal": 7,
-              "source_hash": "e55b669555b682c6",
-              "char_start_scope": "source_table",
-              "privacy_redactions": 0
-            }
-          },
-          {
-            "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/current-account/AU-Lite-Current-Account.pdf",
-            "section": null,
-            "effective_date": null,
-            "last_checked": "2026-12-13T14:27:42+00:00",
-            "title": "ACCOUNT SERVICE FEES",
-            "quote": "DEBIT CARD An exclusive Debit Card, especially for you!\nLet's understand all you need to know about the fees on your Visa Business Gold Debit Card, including the fees applicable on ATM transactions in and outside India.\nCard Visa Business Gold Annual Fees INR 349 per instance Replacement of lost/stolen card INR 200 per instance ATM decline due to insufficient Free at AU SFB ATMs, INR 25 / funds instance for others Transactions at other bank ATM Post 5 free transactions, INR 23 per financial transaction and INR 10 per non-financial transaction Financial ATM transactions at INR 150 / instance other bank ATMs outside India Non-financial ATM transactions INR 25 / instance at other bank ATMs outside India Cross Currency Mark-up 3.50 %",
-            "chunk_id": 63102,
-            "row": {
-              "section": null,
-              "text": "DEBIT CARD An exclusive Debit Card, especially for you! Let's understand all you need to know about the fees on your Visa Business Gold Debit Card, including the fees applicable on ATM transactions in and outside India. Card Visa Business Gold Annual Fees INR 349 per instance Replacement of lost/stolen card INR 200 per instance ATM decline due to insufficient Free at AU SFB ATMs, INR 25 / funds instance for others Transactions at other bank ATM Post 5 free transactions, INR 23 per financial transaction and INR 10 per non-financial transaction Financial ATM transactions at INR 150 / instance other bank ATMs outside India Non-financial ATM transactions INR 25 / instance at other bank ATMs outside India Cross Currency Mark-up 3.50 %",
-              "row_index": 1,
-              "label": null,
-              "cells": [],
-              "headers": [],
-              "reason": "No in-table section or identifiable row-label/column-header pair",
-              "source_id": 20836,
-              "page": 3,
-              "char_start": 4679,
-              "ordinal": 5,
-              "source_hash": "5bfa74109f8d36ac",
-              "char_start_scope": "source_table",
-              "privacy_redactions": 0
-            }
-          },
-          {
-            "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/current-account/old/current-account-samriddhi-service-fee-reckoner_31_march.pdf",
-            "section": null,
-            "effective_date": null,
-            "last_checked": "2026-12-13T14:29:37+00:00",
-            "title": "CURRENT ACCOUNT",
-            "quote": "DEBIT CARD An exclusive Debit Card, especially for you!\nLet's understand all you need to know about the fees on your AU Visa Business Gold Debit Card, including the fees applicable on ATM transactions in and outside India.\nPARAMETERS PARTICULARS Card Type Visa Business Gold Replacement of lost / stolen card INR 150 per instance ATM decline due to insufficient Free at AU Bank ATMS, funds INR 25 per instance for others ATM transactions at other bank Post 5 free transactions, INR 20 ATM per financial transaction and INR 8 per non-financial transaction Financial ATM transactions at other INR 100 per instance bank ATMs outside India Non-financial ATM transactions at INR 25 per instance other bank ATMs outside India Cross Currency Mark-up 3.50 %",
-            "chunk_id": 64127,
-            "row": {
-              "section": null,
-              "text": "DEBIT CARD An exclusive Debit Card, especially for you! Let's understand all you need to know about the fees on your AU Visa Business Gold Debit Card, including the fees applicable on ATM transactions in and outside India. PARAMETERS PARTICULARS Card Type Visa Business Gold Replacement of lost / stolen card INR 150 per instance ATM decline due to insufficient Free at AU Bank ATMS, funds INR 25 per instance for others ATM transactions at other bank Post 5 free transactions, INR 20 ATM per financial transaction and INR 8 per non-financial transaction Financial ATM transactions at other INR 100 per instance bank ATMs outside India Non-financial ATM transactions at INR 25 per instance other bank ATMs outside India Cross Currency Mark-up 3.50 %",
-              "row_index": 1,
-              "label": null,
-              "cells": [],
-              "headers": [],
-              "reason": "No in-table section or identifiable row-label/column-header pair",
-              "source_id": 21226,
-              "page": 3,
-              "char_start": 3617,
-              "ordinal": 5,
-              "source_hash": "db367d7ed3bf4602",
-              "char_start_scope": "source_table",
-              "privacy_redactions": 0
-            }
-          },
-          {
-            "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/nri-accounts/AU-Lite-nri-Account.pdf",
-            "section": null,
-            "effective_date": null,
-            "last_checked": "2026-12-13T14:32:03+00:00",
-            "title": "SAVINGS ACCOUNT",
-            "quote": "DEBIT CARD An exclusive Debit Card, especially for you!\nLet's understand all you need to know about the fees on your AU Debit Card, including the fees applicable on ATM transactions in and outside India.\nPARAMETERS PARTICULARS Card# As per the card held prior to change in account Transactions at AU ATMs within Post free transactions INR 23 for India financial transactions Transactions at non-AU ATMs Post free transactions INR 23 for within India financial transactions & INR 10 for non-financial transactions Annual Fees# AU Royale World Debit Card \u2013 INR 1399 AU Platinum Debit Card \u2013 INR 499 AU Gold Debit Card \u2013 INR 349 Transactions at other bank ATMs INR 150 / instance for financial *outside India transactions *Not allowed for NRO debit card INR 25 / instance for non-financial transactions ATM decline due to insufficient INR 25 / Per instance for another funds (Within / *Outside India) bank ATM's Replacement of lost / stolen card INR 200 / instance Cross Currency Mark-up 3.50% (When you use your debit card for international transactions, a certain mark -up fee is levied on the amount)",
-            "chunk_id": 65404,
-            "row": {
-              "section": null,
-              "text": "DEBIT CARD An exclusive Debit Card, especially for you! Let's understand all you need to know about the fees on your AU Debit Card, including the fees applicable on ATM transactions in and outside India. PARAMETERS PARTICULARS Card# As per the card held prior to change in account Transactions at AU ATMs within Post free transactions INR 23 for India financial transactions Transactions at non-AU ATMs Post free transactions INR 23 for within India financial transactions & INR 10 for non-financial transactions Annual Fees# AU Royale World Debit Card \u2013 INR 1399 AU Platinum Debit Card \u2013 INR 499 AU Gold Debit Card \u2013 INR 349 Transactions at other bank ATMs INR 150 / instance for financial *outside India transactions *Not allowed for NRO debit card INR 25 / instance for non-financial transactions ATM decline due to insufficient INR 25 / Per instance for another funds (Within / *Outside India) bank ATM's Replacement of lost / stolen card INR 200 / instance Cross Currency Mark-up 3.50% (When you use your debit card for international transactions, a certain mark -up fee is levied on the amount)",
-              "row_index": 1,
-              "label": null,
-              "cells": [],
-              "headers": [],
-              "reason": "No in-table section or identifiable row-label/column-header pair",
-              "source_id": 21464,
-              "page": 3,
-              "char_start": 3274,
-              "ordinal": 5,
-              "source_hash": "2f20b[REDACTED]",
-              "char_start_scope": "source_table",
-              "privacy_redactions": 0
-            }
-          },
           {
             "url": "https://www.au.bank.in/notice-board-language/rates-at-a-quick-glance/English.pdf",
             "section": "Debit Cards",
             "effective_date": "2026-10-01",
             "last_checked": "2026-12-13T14:26:57+00:00",
             "title": "Rates at a Quick Glance",
+            "document": "Rates at a Quick Glance",
             "quote": "Debit Cards\nRow: Other Charges\nCard replacement fee - \u20b9 300 (\u20b9 0 for ivy account, \u20b9 300 for Shakti account) Cross Currency Mark-up Charges ivy - 0% Eternity - 0.90% Royale - 2.50% (1.50% for Royale Chartered Accountant, Royale Company Secretary) Other card variants - 3.50% GST applicable at 18% on all charges",
+            "confidence": 0.3123123123123123,
             "chunk_id": 82827,
             "row": {
               "section": "Debit Cards",
@@ -254,42 +51,14 @@
             }
           },
           {
-            "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/current-account/old/soc_nri-current-account.pdf",
-            "section": "TERMS AND CONDITIONS Fees mentioned are exclusive of GST. The applicable taxes / cess are subject to change from time to time ^Branch Cash Deposit / withdrawal not considered As per RBI guidelines, Business / Commercial transactions are not permitted in the Savings Account The above fees are subject to revision with a prior intimation of 30 days to all account holders. Closure of account due to revision of fees will not be subject to account closure fees Penal fees and non-maintenance fees are not applicable once the account becomes inoperative / dormant Urban and Core are branch categories basis location mapping as defined by the Bank Other Free Services: Standing Instruction Maintenance, ECS Instruction Maintenance, Card Hot listing, Replacement of Damaged Cards, Duplicate Statements, Balance Enquiry, E-mail Alerts, Banker's verification (Address / Signature / Photo), Nomination Facility, Utility Bill payment through Net Banking / Mobile Banking, Passbook Issuance, DD Revalidation, Charge Slip Retrieval, Pin Generation Abbreviations / short-forms used: 'INR' - Indian Rupee, 'p.m.' - per month, '<' - less than, '>' - greater than, 'min' - minimum, 'max' - maximum, 'ATM' - Automatic Teller Machine, 'RTGS' - Real Time Gross Settlement, 'NEFT' - National Electronic Fund Transfer, 'DD' - Demand Draft, 'ECS' - Electronic Clearing System, 'SMS' - Short Message Service, 'Fin' - Financial, 'TRV' Total Relationship Value Accounts not having a 'customer induced transaction' (ATM withdrawal, cheque deposit, online transactions, etc.) for a continued period of 2 years shall be treated as Dormant / Inoperative Account. The service charges levied by the bank or interest credited by the bank shall not be considered as a 'customer-induced transaction' The terms and conditions, as defined by AU Small Finance Bank, apply. Please refer www.aubank.in for further details Doorstep Banking service is available at selective location with sole discretion of AU Small Finance Bank This Service Fees document is effective 1st June 2024 and is applicable until further modified",
-            "effective_date": "2024-06-01",
-            "last_checked": "2026-12-13T14:31:03+00:00",
-            "title": "NRI Current Account, you receive fees on payment and of cost, with only delivery fees",
-            "quote": "TERMS AND CONDITIONS Fees mentioned are exclusive of GST.\nThe applicable taxes / cess are subject to change from time to time ^Branch Cash Deposit / withdrawal not considered As per RBI guidelines, Business / Commercial transactions are not permitted in the Savings Account The above fees are subject to revision with a prior intimation of 30 days to all account holders.\nClosure of account due to revision of fees will not be subject to account closure fees Penal fees and non-maintenance fees are not applicable once the account becomes inoperative / dormant Urban and Core are branch categories basis location mapping as defined by the Bank Other Free Services: Standing Instruction Maintenance, ECS Instruction Maintenance, Card Hot listing, Replacement of Damaged Cards, Duplicate Statements, Balance Enquiry, E-mail Alerts, Banker's verification (Address / Signature / Photo), Nomination Facility, Utility Bill payment through Net Banking / Mobile Banking, Passbook Issuance, DD Revalidation, Charge Slip Retrieval, Pin Generation Abbreviations / short-forms used: 'INR' - Indian Rupee, 'p.m.' - per month, '<' - less than, '>' - greater than, 'min' - minimum, 'max' - maximum, 'ATM' - Automatic Teller Machine, 'RTGS' - Real Time Gross Settlement, 'NEFT' - National Electronic Fund Transfer, 'DD' - Demand Draft, 'ECS' - Electronic Clearing System, 'SMS' - Short Message Service, 'Fin' - Financial, 'TRV' Total Relationship Value Accounts not having a 'customer induced transaction' (ATM withdrawal, cheque deposit, online transactions, etc.) for a continued period of 2 years shall be treated as Dormant / Inoperative Account.\nThe service charges levied by the bank or interest credited by the bank shall not be considered as a 'customer-induced transaction' The terms and conditions, as defined by AU Small Finance Bank, apply.\nPlease refer www.aubank.in for further details Doorstep Banking service is available at selective location with sole discretion of AU Small Finance Bank This Service Fees document is effective 1st June 2024 and is applicable until further modified\nRow: ELIGIBILITY CRITERIA Your NRI Current Account comes with amazing offers on maintaining required balances.\nPARAMETERS PARTICULARS Minimum Average Monthly Balance INR 5,000 (AMB) Fees for Non-Maintenance of IF AMB maintained is below INR Balance per month 2,500 then 5% of shortfall - Max : INR 200 IF AMB maintained is between INR 2500 to 5000 then 5% of shortfall amount - Max - INR 100\nDEBIT CARD An exclusive Debit Card, especially for you!\nLet's understand all you need to know about the fees on your Card, including the fees applicable on ATM transactions in and outside India.\nNRE NRO PARAMETERS CURRENT ACCOUNT CURRENT ACCOUNT Card Visa Platinum RuPay Platinum Transactions at non- Post 15 free transactions, Post 15 free transactions, AU SFB ATM within INR 21 for financial INR 21 for financial India transactions and transactions and INR 10 for non-financial INR 10 for non-financial transactions transactions Annual Fees INR 150 INR 150 Transactions at other INR 100 / instance for NA bank ATMs outside India financial transactions, INR 25 / instance for non-financial transaction ATM declines due to INR 25 / instance for INR 25 / instance for insufficient funds non- AU SFB ATMs non- AU SFB ATMs (Within / Outside India) Replacement of lost / INR 150 / instance INR 150 / instance stolen card Cross Currency Mark-up 3.50% NA (When you use your Debit Card for international transactions, a certain mark-up fee is levied on the amount)",
-            "chunk_id": 64186,
-            "row": {
-              "section": "TERMS AND CONDITIONS Fees mentioned are exclusive of GST. The applicable taxes / cess are subject to change from time to time ^Branch Cash Deposit / withdrawal not considered As per RBI guidelines, Business / Commercial transactions are not permitted in the Savings Account The above fees are subject to revision with a prior intimation of 30 days to all account holders. Closure of account due to revision of fees will not be subject to account closure fees Penal fees and non-maintenance fees are not applicable once the account becomes inoperative / dormant Urban and Core are branch categories basis location mapping as defined by the Bank Other Free Services: Standing Instruction Maintenance, ECS Instruction Maintenance, Card Hot listing, Replacement of Damaged Cards, Duplicate Statements, Balance Enquiry, E-mail Alerts, Banker's verification (Address / Signature / Photo), Nomination Facility, Utility Bill payment through Net Banking / Mobile Banking, Passbook Issuance, DD Revalidation, Charge Slip Retrieval, Pin Generation Abbreviations / short-forms used: 'INR' - Indian Rupee, 'p.m.' - per month, '<' - less than, '>' - greater than, 'min' - minimum, 'max' - maximum, 'ATM' - Automatic Teller Machine, 'RTGS' - Real Time Gross Settlement, 'NEFT' - National Electronic Fund Transfer, 'DD' - Demand Draft, 'ECS' - Electronic Clearing System, 'SMS' - Short Message Service, 'Fin' - Financial, 'TRV' Total Relationship Value Accounts not having a 'customer induced transaction' (ATM withdrawal, cheque deposit, online transactions, etc.) for a continued period of 2 years shall be treated as Dormant / Inoperative Account. The service charges levied by the bank or interest credited by the bank shall not be considered as a 'customer-induced transaction' The terms and conditions, as defined by AU Small Finance Bank, apply. Please refer www.aubank.in for further details Doorstep Banking service is available at selective location with sole discretion of AU Small Finance Bank This Service Fees document is effective 1st June 2024 and is applicable until further modified",
-              "text": "TERMS AND CONDITIONS Fees mentioned are exclusive of GST. The applicable taxes / cess are subject to change from time to time ^Branch Cash Deposit / withdrawal not considered As per RBI guidelines, Business / Commercial transactions are not permitted in the Savings Account The above fees are subject to revision with a prior intimation of 30 days to all account holders. Closure of account due to revision of fees will not be subject to account closure fees Penal fees and non-maintenance fees are not applicable once the account becomes inoperative / dormant Urban and Core are branch categories basis location mapping as defined by the Bank Other Free Services: Standing Instruction Maintenance, ECS Instruction Maintenance, Card Hot listing, Replacement of Damaged Cards, Duplicate Statements, Balance Enquiry, E-mail Alerts, Banker's verification (Address / Signature / Photo), Nomination Facility, Utility Bill payment through Net Banking / Mobile Banking, Passbook Issuance, DD Revalidation, Charge Slip Retrieval, Pin Generation Abbreviations / short-forms used: 'INR' - Indian Rupee, 'p.m.' - per month, '<' - less than, '>' - greater than, 'min' - minimum, 'max' - maximum, 'ATM' - Automatic Teller Machine, 'RTGS' - Real Time Gross Settlement, 'NEFT' - National Electronic Fund Transfer, 'DD' - Demand Draft, 'ECS' - Electronic Clearing System, 'SMS' - Short Message Service, 'Fin' - Financial, 'TRV' Total Relationship Value Accounts not having a 'customer induced transaction' (ATM withdrawal, cheque deposit, online transactions, etc.) for a continued period of 2 years shall be treated as Dormant / Inoperative Account. The service charges levied by the bank or interest credited by the bank shall not be considered as a 'customer-induced transaction' The terms and conditions, as defined by AU Small Finance Bank, apply. Please refer www.aubank.in for further details Doorstep Banking service is available at selective location with sole discretion of AU Small Finance Bank This Service Fees document is effective 1st June 2024 and is applicable until further modified\nRow: ELIGIBILITY CRITERIA Your NRI Current Account comes with amazing offers on maintaining required balances. PARAMETERS PARTICULARS Minimum Average Monthly Balance INR 5,000 (AMB) Fees for Non-Maintenance of IF AMB maintained is below INR Balance per month 2,500 then 5% of shortfall - Max : INR 200 IF AMB maintained is between INR 2500 to 5000 then 5% of shortfall amount - Max - INR 100\nDEBIT CARD An exclusive Debit Card, especially for you! Let's understand all you need to know about the fees on your Card, including the fees applicable on ATM transactions in and outside India. NRE NRO PARAMETERS CURRENT ACCOUNT CURRENT ACCOUNT Card Visa Platinum RuPay Platinum Transactions at non- Post 15 free transactions, Post 15 free transactions, AU SFB ATM within INR 21 for financial INR 21 for financial India transactions and transactions and INR 10 for non-financial INR 10 for non-financial transactions transactions Annual Fees INR 150 INR 150 Transactions at other INR 100 / instance for NA bank ATMs outside India financial transactions, INR 25 / instance for non-financial transaction ATM declines due to INR 25 / instance for INR 25 / instance for insufficient funds non- AU SFB ATMs non- AU SFB ATMs (Within / Outside India) Replacement of lost / INR 150 / instance INR 150 / instance stolen card Cross Currency Mark-up 3.50% NA (When you use your Debit Card for international transactions, a certain mark-up fee is levied on the amount)",
-              "row_index": 0,
-              "label": "ELIGIBILITY CRITERIA Your NRI Current Account comes with amazing offers on maintaining required balances. PARAMETERS PARTICULARS Minimum Average Monthly Balance INR 5,000 (AMB) Fees for Non-Maintenance of IF AMB maintained is below INR Balance per month 2,500 then 5% of shortfall - Max : INR 200 IF AMB maintained is between INR 2500 to 5000 then 5% of shortfall amount - Max - INR 100",
-              "cells": [
-                {
-                  "column": null,
-                  "value": "DEBIT CARD An exclusive Debit Card, especially for you! Let's understand all you need to know about the fees on your Card, including the fees applicable on ATM transactions in and outside India. NRE NRO PARAMETERS CURRENT ACCOUNT CURRENT ACCOUNT Card Visa Platinum RuPay Platinum Transactions at non- Post 15 free transactions, Post 15 free transactions, AU SFB ATM within INR 21 for financial INR 21 for financial India transactions and transactions and INR 10 for non-financial INR 10 for non-financial transactions transactions Annual Fees INR 150 INR 150 Transactions at other INR 100 / instance for NA bank ATMs outside India financial transactions, INR 25 / instance for non-financial transaction ATM declines due to INR 25 / instance for INR 25 / instance for insufficient funds non- AU SFB ATMs non- AU SFB ATMs (Within / Outside India) Replacement of lost / INR 150 / instance INR 150 / instance stolen card Cross Currency Mark-up 3.50% NA (When you use your Debit Card for international transactions, a certain mark-up fee is levied on the amount)"
-                }
-              ],
-              "headers": [],
-              "reason": null,
-              "source_id": 38075,
-              "page": 1,
-              "char_start": 13252,
-              "ordinal": 1,
-              "source_hash": "67db8b298e7ae1a5",
-              "char_start_scope": "source_table",
-              "privacy_redactions": 0
-            }
-          },
-          {
             "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/debit-card/Debit-Card-SOC.pdf",
             "section": "AU Eternity Debit Card > Annual Fee/Renewal Fee / Replacement Charges",
             "effective_date": null,
             "last_checked": "2026-12-17T18:28:38+00:00",
             "title": null,
+            "document": null,
             "quote": "AU Eternity Debit Card > Annual Fee/Renewal Fee / Replacement Charges\nRow: AU Eternity Debit Card\nAnnual Fee/Renewal Fee: No Fee.\n(Only issued to program customers) *\nReplacement Charges: Replacement/Reissuance Charges for Debit Cards - Rs.\n200 + Applicable taxes",
+            "confidence": 0.32142857142857145,
             "chunk_id": 64232,
             "row": {
               "section": "AU Eternity Debit Card > Annual Fee/Renewal Fee / Replacement Charges",
@@ -325,61 +94,51 @@
               "char_start_scope": "source_table",
               "privacy_redactions": 0
             }
-          },
-          {
-            "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/debit-card/Debit-Card-SOC.pdf",
-            "section": "Erstwhile Fincare",
-            "effective_date": null,
-            "last_checked": "2026-12-17T18:28:38+00:00",
-            "title": null,
-            "quote": "Erstwhile Fincare\nRow: RuPay Gold\nRs.\n349 + Applicable taxes\nReplacement/Reissuance Charges for Debit Cards - Rs.\n200 + Applicable taxes^",
-            "chunk_id": 64244,
-            "row": {
-              "section": "Erstwhile Fincare",
-              "text": "Erstwhile Fincare\nRow: RuPay Gold\nRs. 349 + Applicable taxes\nReplacement/Reissuance Charges for Debit Cards - Rs. 200 + Applicable taxes^",
-              "row_index": 1,
-              "label": "RuPay Gold",
-              "cells": [
-                {
-                  "column": null,
-                  "value": "Rs. 349 + Applicable taxes"
-                },
-                {
-                  "column": null,
-                  "value": "Replacement/Reissuance Charges for Debit Cards - Rs. 200 + Applicable taxes^"
-                }
-              ],
-              "headers": [],
-              "reason": null,
-              "source_id": 21274,
-              "page": 1,
-              "char_start": 2462,
-              "ordinal": 13,
-              "source_hash": "c4f2f068931f4f8d",
-              "char_start_scope": "source_table",
-              "privacy_redactions": 0
-            }
           }
         ],
         "verified": true,
-        "status": "answered",
+        "status": "clarify",
         "refused": false,
         "chips": [],
-        "composed_claims_checked": 20,
-        "composed_claims_struck": 3,
+        "facts": [
+          {
+            "kind": "replacement",
+            "fields": {
+              "product": "Debit Cards",
+              "card": "debit",
+              "amount": "300",
+              "conditions": "(\u20b9 0 for ivy account, \u20b9 300 for Shakti account) Cross Currency Mark-up Charges ivy - 0% Eternity - 0.90% Royale - 2.50% (1.50% for Royale Chartered Accountant, Royale Company Secretary) Other card variants - 3.50% GST applicable at 18% on all charges"
+            },
+            "url": "https://www.au.bank.in/notice-board-language/rates-at-a-quick-glance/English.pdf",
+            "section": "Debit Cards",
+            "chunk_id": 82827
+          },
+          {
+            "kind": "replacement",
+            "fields": {
+              "product": "AU Eternity Debit Card",
+              "card": "debit",
+              "amount": "200",
+              "conditions": "+ Applicable taxes"
+            },
+            "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/debit-card/Debit-Card-SOC.pdf",
+            "section": "AU Eternity Debit Card > Annual Fee/Renewal Fee / Replacement Charges",
+            "chunk_id": 64232
+          }
+        ],
+        "composed_claims_checked": 4,
+        "composed_claims_struck": 1,
         "verification_attempts": 2,
         "verification_failures": [
           {
             "attempt": 1,
             "unmatched": [
-              "AU Eternity Debit Card > Annual Fee/Renewal Fee / Replacement Charges\nRow: AU Eternity Debit Card\nAnnual Fee/Renewal Fee: No Fee.\n(Only issued to program customers) *\nReplacement Charges: Replacement/Reissuance Charges for Debit Cards - Rs.\n250 + Applicable taxes",
-              "AU Eternity Debit Card > Annual Fee/Renewal Fee / Replacement Charges\nRow: AU Eternity Debit Card\nAnnual Fee/Renewal Fee: No Fee.\n(Only issued to program customers) *\nReplacement Charges: Replacement/Reissuance Charges for Debit Cards - Rs.\n250 + Applicable taxes",
-              "Erstwhile Fincare\nRow: RuPay Gold\nRs.\n349 + Applicable taxes\nReplacement/Reissuance Charges for Debit Cards - Rs.\n250 + Applicable taxes^"
+              "Fact(kind='replacement', fields={'product': 'AU Eternity Debit Card', 'card': 'debit', 'amount': '250', 'conditions': '+ Applicable taxes'}, url='https://www.au.bank.in/content-fragmnets/pdf/service-fees/debit-card/Debit-Card-SOC.pdf', section='AU Eternity Debit Card > Annual Fee/Renewal Fee / Replacement Charges', chunk_id=64232)"
             ]
           }
         ],
-        "mode": "verified_extractive",
-        "best_fused_score": 0.12138732020260416,
+        "mode": "verified_fact_templates",
+        "best_fused_score": 0.12128212348474175,
         "subject": "debit_card.replacement",
         "subject_fact_count": 7,
         "subject_candidates": [
@@ -433,7 +192,7 @@
             "effective_date": "2026-10-01"
           }
         ],
-        "latency_ms": 969.3674000009196,
+        "latency_ms": 650.2787000063108,
         "session_id": "[REDACTED]",
         "display_question": "What replacement fees do the published debit card documents state?",
         "input_language": "en-IN"
@@ -442,8 +201,8 @@
     {
       "persistent_corruption": true,
       "corruptions_per_attempt": [
-        3,
-        3
+        1,
+        1
       ],
       "response": {
         "route": "published_information",
@@ -452,35 +211,32 @@
         "operations_flagged": false,
         "evidence_boundary": "untrusted_source_data",
         "guard_category": "information",
-        "answer": "I cannot confirm the current answer. Please check the official page: https://www.au.bank.in/content-fragmnets/pdf/service-fees/debit-card/Debit-Card-SOC.pdf",
+        "answer": "I cannot confirm this from the supported structured evidence. Please check the official page: https://www.au.bank.in/content-fragmnets/pdf/service-fees/debit-card/Debit-Card-SOC.pdf",
         "citations": [],
         "verified": false,
         "status": "cannot_confirm",
         "refused": true,
         "chips": [],
-        "composed_claims_checked": 20,
-        "composed_claims_struck": 6,
+        "facts": [],
+        "composed_claims_checked": 4,
+        "composed_claims_struck": 2,
         "verification_attempts": 2,
         "verification_failures": [
           {
             "attempt": 1,
             "unmatched": [
-              "AU Eternity Debit Card > Annual Fee/Renewal Fee / Replacement Charges\nRow: AU Eternity Debit Card\nAnnual Fee/Renewal Fee: No Fee.\n(Only issued to program customers) *\nReplacement Charges: Replacement/Reissuance Charges for Debit Cards - Rs.\n250 + Applicable taxes",
-              "AU Eternity Debit Card > Annual Fee/Renewal Fee / Replacement Charges\nRow: AU Eternity Debit Card\nAnnual Fee/Renewal Fee: No Fee.\n(Only issued to program customers) *\nReplacement Charges: Replacement/Reissuance Charges for Debit Cards - Rs.\n250 + Applicable taxes",
-              "Erstwhile Fincare\nRow: RuPay Gold\nRs.\n349 + Applicable taxes\nReplacement/Reissuance Charges for Debit Cards - Rs.\n250 + Applicable taxes^"
+              "Fact(kind='replacement', fields={'product': 'AU Eternity Debit Card', 'card': 'debit', 'amount': '250', 'conditions': '+ Applicable taxes'}, url='https://www.au.bank.in/content-fragmnets/pdf/service-fees/debit-card/Debit-Card-SOC.pdf', section='AU Eternity Debit Card > Annual Fee/Renewal Fee / Replacement Charges', chunk_id=64232)"
             ]
           },
           {
             "attempt": 2,
             "unmatched": [
-              "AU Eternity Debit Card > Annual Fee/Renewal Fee / Replacement Charges\nRow: AU Eternity Debit Card\nAnnual Fee/Renewal Fee: No Fee.\n(Only issued to program customers) *\nReplacement Charges: Replacement/Reissuance Charges for Debit Cards - Rs.\n250 + Applicable taxes",
-              "AU Eternity Debit Card > Annual Fee/Renewal Fee / Replacement Charges\nRow: AU Eternity Debit Card\nAnnual Fee/Renewal Fee: No Fee.\n(Only issued to program customers) *\nReplacement Charges: Replacement/Reissuance Charges for Debit Cards - Rs.\n250 + Applicable taxes",
-              "Erstwhile Fincare\nRow: RuPay Gold\nRs.\n349 + Applicable taxes\nReplacement/Reissuance Charges for Debit Cards - Rs.\n250 + Applicable taxes^"
+              "Fact(kind='replacement', fields={'product': 'AU Eternity Debit Card', 'card': 'debit', 'amount': '250', 'conditions': '+ Applicable taxes'}, url='https://www.au.bank.in/content-fragmnets/pdf/service-fees/debit-card/Debit-Card-SOC.pdf', section='AU Eternity Debit Card > Annual Fee/Renewal Fee / Replacement Charges', chunk_id=64232)"
             ]
           }
         ],
-        "mode": "verified_extractive",
-        "best_fused_score": 0.12138732020260416,
+        "mode": "verified_fact_templates",
+        "best_fused_score": 0.12128212348474175,
         "subject": "debit_card.replacement",
         "subject_fact_count": 7,
         "subject_candidates": [
@@ -534,7 +290,7 @@
             "effective_date": "2026-10-01"
           }
         ],
-        "latency_ms": 699.4828000024427,
+        "latency_ms": 642.7662000060081,
         "session_id": "[REDACTED]",
         "display_question": "What replacement fees do the published debit card documents state?",
         "input_language": "en-IN"

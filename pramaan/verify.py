@@ -25,6 +25,7 @@ class Evidence:
     live: bool | None = None
     chunk_id: int | None = None
     row: dict | None = None
+    extraction_confidence: float | None = None
 
 
 @dataclass(frozen=True)
@@ -40,6 +41,18 @@ class Verification:
     """All-or-nothing verification with explicit unsupported claims."""
     passed: bool
     unmatched: list[str] = field(default_factory=list)
+
+
+def verify_facts(facts: list,evidence: list[Evidence]) -> Verification:
+    """Re-derive typed facts and compare every field, source and section exactly.
+
+    This is not a token-bag paraphrase allowance. The existing prose verifier
+    remains unchanged; only registered deterministic extraction rules qualify.
+    """
+    from .statements import extract
+    expected=[f for e in evidence for f in extract(e)]
+    unmatched=[repr(f) for f in facts if f not in expected]
+    return Verification(bool(facts) and not unmatched,unmatched)
 
 
 def normalize(text: str) -> str:

@@ -30,6 +30,8 @@ def retrieval_question(question: str) -> str:
 def respond(question: str,evidence: list[Evidence],*,threshold: float | None = None,retrieval_score: float | None = None) -> Answer:
     """Answer the common case; genuinely missing choices get evidence plus one question."""
     kind=intent(question)
+    if (kind=='comparison' and not re.search(r'\b(?:and|versus|vs|with)\b',question,re.I)) or (kind=='definition' and 'this banking term' in question.casefold()):
+        return compose(question,[])
     patterns={'documents':r'identity|address|passport|pan card|driving|aadhaar|documents? required',
               'process':r'contact|support|complaint|grievance|customer care',
               'locator':r'schedule|charges|tariff',
@@ -48,17 +50,8 @@ def respond(question: str,evidence: list[Evidence],*,threshold: float | None = N
     clarify_only=(kind=='comparison' and not re.search(r'\b(?:and|versus|vs|with)\b',question,re.I)) or (kind=='definition' and 'this banking term' in question.casefold())
     effective_threshold=0.0 if clarify_only else threshold
     answer=compose(question,neutral,score=max(e.fused_score for e in evidence) if retrieval_score is None else retrieval_score,**({'threshold':effective_threshold} if effective_threshold is not None else {}))
-    if not answer.verified:return answer
-    follow=None
-    if kind=='comparison' and not re.search(r'\b(?:and|versus|vs|with)\b',question,re.I):follow='Which two products would you like to compare?'
-    if kind=='definition' and 'this banking term' in question.casefold():follow='Which banking term would you like explained?'
-    if follow:
-        answer.text+='\n\n'+follow;answer.status='clarify'
-        answer.chips=list(dict.fromkeys(((e.row or {}).get('label') if kind=='definition' else e.title or e.product) for e in selected if ((e.row or {}).get('label') if kind=='definition' else e.title or e.product)))[:4]
-    elif kind=='suitability':answer.text+='\n\nThese are published features, not a personal recommendation. I can narrow the comparison to your priorities.'
-    elif kind=='documents':answer.text+='\n\nRequirements can depend on the account and applicant category; I can narrow this to yours.'
-    elif kind=='locator':answer.text='Published schedules:\n\n'+'\n\n'.join(dict.fromkeys((e.title or 'Source document')+'\n'+e.url for e in selected))
     return answer
+
 
 
 def topic_catalogue(rows: list) -> dict:

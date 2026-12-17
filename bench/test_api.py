@@ -38,8 +38,8 @@ class ApiChecks(unittest.TestCase):
 
     def test_replacement_column_survives_citation_selection(self) -> None:
         """A replacement header qualifies even when the cell contains only a price."""
-        row={'label':'TEST_VARIANT','cells':[{'column':'Replacement Charges','value':'TEST_VALUE'}]}
-        hit=Hit(1,'TEST_VARIANT\nReplacement Charges: TEST_VALUE','TEST_VARIANT > Replacement Charges',
+        row={'label':'TEST_VARIANT','cells':[{'column':'Replacement Charges','value':'200'}]}
+        hit=Hit(1,'TEST_VARIANT Debit Card\nReplacement Charges: 200','TEST_VARIANT Debit Card > Replacement Charges',
                 'https://test.invalid/source',None,None,None,'current',1,1,1,.12,citation=row)
         engine=EvidenceEngine.__new__(EvidenceEngine)
         class Retriever:
@@ -48,10 +48,10 @@ class ApiChecks(unittest.TestCase):
         engine.retriever=Retriever();engine.minimum_score=.05
         connect=ledger.connect
         with tempfile.TemporaryDirectory() as tmp,patch('pramaan.ledger.connect',side_effect=lambda:connect(Path(tmp)/'ledger.db')):
-            result=engine.answer('TEST_QUESTION')
+            result=engine.answer('debit card replacement fee')
         self.assertEqual(result['citations'][0]['quote'],hit.text)
-        self.assertEqual(result['mode'],'verified_extractive')
-        self.assertIn('TEST_VALUE',result['answer'])
+        self.assertEqual(result['mode'],'verified_fact_templates')
+        self.assertIn('200',result['answer'])
 
 
 if __name__=='__main__': unittest.main()
