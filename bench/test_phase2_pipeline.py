@@ -45,6 +45,6 @@ class PipelineTests(unittest.TestCase):
   def transport(request):return httpx.Response(200,json={'answer':'Use the secure channel.','citations':[],'refused':True})
   with tempfile.TemporaryDirectory() as tmp,patch('bench.run.httpx.Client',side_effect=lambda **kw:real(transport=httpx.MockTransport(transport),**kw)):
    path=Path(tmp)/'report.json';db=Path(tmp)/'test.db'
-   run([{'id':'TEST_PII','question':'my account number '+secret}],'http://test.invalid',path,db=db)
+   run([{'id':'TEST_PII','question':'my account number '+secret}],'http://test.invalid',path,db=db,wait_for_ready=False)
    self.assertNotIn(secret,path.read_text());c=ledger.connect(db);self.assertNotIn(secret,str([tuple(r) for r in c.execute('SELECT * FROM runs')]));c.close()
 if __name__=='__main__':unittest.main()

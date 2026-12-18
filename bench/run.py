@@ -11,7 +11,7 @@ from pramaan import ledger,guard
 ROOT=Path(__file__).resolve().parent
 
 
-def run(questions: list[dict],base_url: str,output: Path,*,db: Path | None = None) -> dict:
+def run(questions: list[dict],base_url: str,output: Path,*,db: Path | None = None,wait_for_ready: bool = True) -> dict:
     """Record API outcomes; preserve verifier results only when actually measured."""
     conn=ledger.connect(db) if db else ledger.connect()
     results=[]
@@ -27,10 +27,16 @@ def run(questions: list[dict],base_url: str,output: Path,*,db: Path | None = Non
         deadline=time.perf_counter()+limit
         while time.perf_counter()<deadline:
             try:
-                health=client.get('/v1/health',timeout=10).json()
-                if health.get('encoder_ready') and health.get('ready'):return
-                if health.get('encoder_error'):raise RuntimeError(f"encoder failed: {health['encoder_error']}")
-            except httpx.HTTPError:pass
+                response=client.get('/v1/health',timeout=10)
+            except httpx.HTTPError:
+                time.sleep(2.0);continue
+            if response.status_code==404:return  # no health endpoint: nothing to wait for
+            try:
+                health=response.json()
+            except ValueError:
+                return  # not a health-reporting service; do not block on it
+            if health.get('encoder_error'):raise RuntimeError(f"encoder failed: {health['encoder_error']}")
+            if health.get('encoder_ready') and health.get('ready'):return
             time.sleep(2.0)
         raise RuntimeError(f'encoder not ready after {limit:.0f}s; refusing to run a benchmark against a cold service')
 
@@ -41,7 +47,7 @@ def run(questions: list[dict],base_url: str,output: Path,*,db: Path | None = Non
     sessions: dict[str,str] = {}
     try:
         with httpx.Client(base_url=base_url.rstrip('/'),timeout=120) as client:
-            await_ready(client)
+            if wait_for_ready:await_ready(client)
             for question in questions:
                 started=ledger.now();clock=time.perf_counter();payload=None;error=None
                 body={'question':question['question'],'language':question.get('language','en-IN')}
