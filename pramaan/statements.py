@@ -60,10 +60,48 @@ def extract(e: Evidence) -> list[Fact]:
     if re.search(r'customer grievance redressal policy|grievance redressal',text,re.I):
         add('grievance',subject='complaint procedure')
     label=(e.row or {}).get('label')
-    if label and re.search(r'\bmeans\b|refers to',text,re.I):
-        match=re.search(r'(?:means|refers to)\s+(.+)',text,re.I)
-        if match and len(match[1])<220:add('definition',term=label,meaning=match[1].rstrip('.'))
+    if label:
+        match=_DEFINES.search(text)
+        if match and len(match[2])<220:add('definition',term=label,meaning=match[2].rstrip('. '))
     return facts
+
+
+# The selector in answering.py treats 'defined' and 'calculated' as definitional
+# signals, so passages using them are retrieved as relevant. Extraction matched
+# only 'means' and 'refers to', which is why a question like "what is minimum
+# balance" retrieved the right passage and then produced no fact at all.
+_DEFINES=re.compile(
+    r'(\b(?:means|refers to|is defined as|are defined as|shall mean|is calculated as|'
+    r'is computed as|stands for))\s+(.+)',re.I)
+
+_QUESTION_NOISE=re.compile(
+    r'\b(?:what|whats|what\u2019s|is|are|does|do|the|a|an|explain|define|definition|'
+    r'meaning|means|mean|in|simple|language|me|please|tell|about|banking|term)\b',re.I)
+
+
+def term_asked(question: str) -> str:
+    """The phrase whose meaning was asked for, stripped of question scaffolding."""
+    cleaned=_QUESTION_NOISE.sub(' ',question)
+    return ' '.join(cleaned.replace('?',' ').split()).strip()
+
+
+def prose_definition(term: str,evidence: list[Evidence]) -> Fact | None:
+    """A definition stated in prose rather than in a glossary row.
+
+    Most definitions in a citizen charter or policy are sentences, not table
+    rows, and the row-label path could never reach them. The term must appear
+    in the defining sentence itself, so this cannot attach an unrelated
+    definition to the question that was asked.
+    """
+    if len(term)<3:return None
+    pattern=re.compile(r'[^.]*\b'+re.escape(term)+r'\b[^.]*',re.I)
+    for e in evidence:
+        for sentence in pattern.findall(e.text or ''):
+            match=_DEFINES.search(sentence)
+            if match and 10<len(match[2])<220:
+                return Fact('definition',{'term':term,'meaning':match[2].rstrip('. ')},
+                            e.url,e.section,e.chunk_id)
+    return None
 
 def draft(question: str,evidence: list[Evidence],forbidden: list[str]) -> list[Fact]:
     """Select typed facts for one known intent; absence is a coverage result."""
@@ -75,6 +113,19 @@ def draft(question: str,evidence: list[Evidence],forbidden: list[str]) -> list[F
     if wanted is None:
         if re.search(r'replac|reissu',question,re.I):wanted='replacement'
         else:return []
+    if kind=='definition':
+        found=[f for e in evidence for f in extract(e) if f.kind=='definition']
+        if found:return found[:1]
+        term=term_asked(question)
+        prose=prose_definition(term,evidence)
+        if prose:return [prose]
+        # AU does not define every term it uses. Saying so, and showing where the
+        # term does appear, is more use to a customer than a bare refusal — and
+        # it keeps the claim honest, because we are not inventing a definition.
+        for e in evidence:
+            if term and re.search(r'\b'+re.escape(term)+r'\b',e.text or '',re.I):
+                return [Fact('definition_absent',{'term':term},e.url,e.section,e.chunk_id)]
+        return []
     result=[];seen=set()
     for e in evidence:
         for fact in extract(e):
@@ -126,6 +177,10 @@ def render(facts: list[Fact],evidence: list[Evidence],question: str='') -> tuple
     if f.kind=='schedule':return ('AU publishes separate fee schedules for different products. Use the linked schedules below, and tell me the account, card or loan you need.','answered')
     if f.kind=='grievance':return ('The cited grievance policy explains how to raise a complaint. Which process and step are you having trouble with?','clarify')
     if f.kind=='definition':return (v['term']+' means '+v['meaning']+'. Which part would you like explained further?','answered')
+    if f.kind=='definition_absent':
+        return ('AU does not publish a definition of \u201c'+v['term']+'\u201d that I can quote. '
+                'The cited document is where the term appears in their published content \u2014 '
+                'tell me which account or product you mean and I can show what it states there.','clarify')
     if f.kind=='replacement':
         from urllib.parse import urlparse,unquote
         dates={(e.url,e.section):e.effective_date for e in evidence}

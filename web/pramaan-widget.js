@@ -23,7 +23,7 @@ class PramaanWidget extends HTMLElement {
   this.status=text('p','',this.form,'foot');this.status.setAttribute('role','status');this.status.setAttribute('aria-live','polite');
   this.transcript.setAttribute('aria-live','polite');
   const starters=text('div','',this.transcript,'answer');text('p','Ask about AU’s published banking information.',starters);
-  const chips=text('div','',starters,'clarify');for(const q of ['What documents are required to open an account?','Where can I find the schedule of charges?','What does minimum balance mean?'])this.chip(q,chips);
+  const chips=text('div','',starters,'clarify');for(const q of ['What does it cost to replace my debit card?','What documents are required to open an account?','Where can I find the schedule of charges?'])this.chip(q,chips);
   this.form.addEventListener('submit',event=>{event.preventDefault();this.ask();});frame.querySelector('[aria-label="Ask by voice"]').addEventListener('click',()=>this.listen());
  }
  chip(label,parent){const button=text('button',label,parent,'chip');button.type='button';button.addEventListener('click',()=>{this.input.value=label;this.ask();});}
