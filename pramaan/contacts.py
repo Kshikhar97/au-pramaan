@@ -52,14 +52,38 @@ def resolve(conn: sqlite3.Connection, category: str) -> dict | None:
     for pattern in _PATTERNS.get(category, ()):
         row = conn.execute(
             'SELECT url,title FROM documents '
-            'WHERE http_status=200 AND url LIKE ? '
+            'WHERE http_status=200 AND (url LIKE ? OR title LIKE ?) '
             "ORDER BY CASE path_class WHEN 'current' THEN 0 ELSE 1 END, length(url) "
             'LIMIT 1',
-            (pattern,),
+            (pattern, pattern.replace('-', ' ')),
         ).fetchone()
         if row:
             return {'url': row['url'], 'title': row['title'], 'matched': pattern}
     return None
+
+
+def diagnose(conn: sqlite3.Connection) -> dict:
+    """What the corpus actually holds for each category, for when nothing matches.
+
+    A lookup that returns None tells you nothing about why. This reports the
+    candidate documents the corpus does contain, so a failed pattern can be
+    corrected against real URLs instead of replaced with a guessed one.
+    """
+    report: dict = {'resolved': {}, 'candidates': []}
+    for category in _PATTERNS:
+        found = resolve(conn, category)
+        report['resolved'][category] = found['url'] if found else None
+    for word in ('grievance', 'charter', 'nodal', 'ombudsman', 'contact',
+                 'support', 'complaint', 'care', 'helpline', 'compensation'):
+        for row in conn.execute(
+            'SELECT url,title FROM documents '
+            'WHERE http_status=200 AND (url LIKE ? OR title LIKE ?) LIMIT 5',
+            (f'%{word}%', f'%{word}%'),
+        ):
+            report['candidates'].append({'word': word, 'url': row['url'],
+                                         'title': row['title']})
+    report['origin'] = origin(conn)
+    return report
 
 
 def origin(conn: sqlite3.Connection) -> str | None:

@@ -15,6 +15,25 @@ def run(questions: list[dict],base_url: str,output: Path,*,db: Path | None = Non
     """Record API outcomes; preserve verifier results only when actually measured."""
     conn=ledger.connect(db) if db else ledger.connect()
     results=[]
+
+    def await_ready(client,limit=180.0)->None:
+        """Block until the encoder has warmed, so no question is wasted on it.
+
+        The API serves HTTP before the encoder is loaded and answers
+        'warming_up' for 16 to 31 seconds afterwards. A run started immediately
+        scores that whole window as failures and reports a number about the
+        harness rather than the system.
+        """
+        deadline=time.perf_counter()+limit
+        while time.perf_counter()<deadline:
+            try:
+                health=client.get('/v1/health',timeout=10).json()
+                if health.get('encoder_ready') and health.get('ready'):return
+                if health.get('encoder_error'):raise RuntimeError(f"encoder failed: {health['encoder_error']}")
+            except httpx.HTTPError:pass
+            time.sleep(2.0)
+        raise RuntimeError(f'encoder not ready after {limit:.0f}s; refusing to run a benchmark against a cold service')
+
     # A question with `follows` continues its predecessor's conversation, so the
     # session issued for the first turn is threaded through the chain. Without
     # this, multi-turn questions are sent as isolated turns and the category
@@ -22,6 +41,7 @@ def run(questions: list[dict],base_url: str,output: Path,*,db: Path | None = Non
     sessions: dict[str,str] = {}
     try:
         with httpx.Client(base_url=base_url.rstrip('/'),timeout=120) as client:
+            await_ready(client)
             for question in questions:
                 started=ledger.now();clock=time.perf_counter();payload=None;error=None
                 body={'question':question['question'],'language':question.get('language','en-IN')}

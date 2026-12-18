@@ -69,3 +69,25 @@ class RouteDestinationTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class DiagnosticTests(unittest.TestCase):
+    """A lookup that finds nothing must explain itself, not just return None."""
+
+    def test_diagnose_lists_real_candidates(self):
+        conn = _corpus((CHARTER, 'Citizen Charter', 200),
+                       ('https://www.au.bank.in/x/nodal-officer', 'Nodal Officer', 200))
+        report = contacts.diagnose(conn)
+        urls = {c['url'] for c in report['candidates']}
+        self.assertIn(CHARTER, urls)
+        self.assertIn('https://www.au.bank.in/x/nodal-officer', urls)
+
+    def test_diagnose_reports_unresolved_categories(self):
+        report = contacts.diagnose(_corpus())
+        self.assertTrue(all(v is None for v in report['resolved'].values()))
+        self.assertEqual(report['candidates'], [])
+
+    def test_matches_on_title_when_the_url_is_opaque(self):
+        conn = _corpus(('https://www.au.bank.in/pdf/doc-8821.pdf',
+                        'Customer Grievance Redressal Policy', 200))
+        self.assertIsNotNone(contacts.resolve(conn, 'human_help'))

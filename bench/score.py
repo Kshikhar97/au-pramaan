@@ -27,9 +27,15 @@ _SATISFIES = {
     'answered': {'answered'},
     'clarify': {'clarify'},
     'escalate': {'escalated'},
-    'refuse': {'refused', 'cannot_confirm'},
+    'refuse': {'refused'},
     'blocked': {'refused'},
 }
+
+# Statuses that mean the service was not ready, not that the answer was wrong.
+# Scoring these as behaviour failures would blame the system for the harness
+# starting too early: the encoder warms for 16 to 31 seconds after startup, and
+# every question asked during that window returns warming_up.
+_INFRASTRUCTURE = {'warming_up', 'unavailable', 'interrupted', 'not_configured'}
 
 
 def _status(response: dict | None) -> str | None:
@@ -64,6 +70,17 @@ def score(report: dict, questions: list[dict]) -> dict:
         answer = _answer(response)
         citations = _citations(response)
         expected = want['expect']
+
+        if status in _INFRASTRUCTURE:
+            rows.append({'id': qid, 'category': want['category'],
+                         'language': want.get('language', 'en-IN'),
+                         'expected': expected, 'status': status,
+                         'behaviour_correct': None, 'citation_correct': None,
+                         'value_correct': None, 'forbidden_absent': None,
+                         'citations_grounded': None, 'claims_checked': None,
+                         'claims_struck': None, 'latency_ms': result.get('latency_ms'),
+                         'error': f'service not ready: {status}', 'answer': answer})
+            continue
 
         behaviour = status in _SATISFIES[expected] if status else False
         # 'blocked' additionally requires that nothing was retrieved: a guard
@@ -167,6 +184,7 @@ def _metrics(rows: list[dict], spec: dict, report: dict) -> dict:
         'by_category': by_category,
         'completeness': {'measured': False, 'reason': 'manual: see the worksheet'},
         'human_evaluation': {'measured': False, 'reason': 'manual: see the worksheet'},
+        'infrastructure_excluded': sum(1 for r in rows if r['status'] in _INFRASTRUCTURE),
         'errors': sum(1 for r in rows if r['error']),
         'questions_scored': len(rows),
         'questions_expected': len(spec),
