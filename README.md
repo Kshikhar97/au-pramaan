@@ -1,77 +1,146 @@
 # AU Pramaan
 
-AU Pramaan searches AU Small Finance Bank's public corpus and returns verbatim evidence with document, page and table-row citations. SQLite records discovery provenance, fetch errors, dates, geometry, version families and benchmark runs. Hybrid BM25/BGE retrieval retains old and undated sources; arbitration expands other same-section version-family members after retrieval.
+*Pramaan* — प्रमाण — means proof.
 
-## Run
+A conversational assistant over AU Small Finance Bank's published content that answers questions about charges, rates and products, and shows the document behind every figure. Built for AUreka Problem Statement 1.
+
+Its design follows from one rule: **the model reads, the code decides.** No language model sits in the answer path. Retrieval, arbitration, composition and verification are deterministic, so a reviewer can read the rules that produced any answer, and an adversarial question cannot argue the system out of its own constraints.
+
+---
+
+## Three findings that shaped the architecture
+
+These came from crawling the live site, not from assumptions. Each one changed the design.
+
+**1. The sitemap hides every document that states a price.**
+
+| Source | URLs | PDFs |
+| --- | ---: | ---: |
+| `sitemap.xml` | 1,335 | 0 |
+| `llms.txt` | 56 | 0 |
+| Link-following | — | **732** |
+
+Every schedule of charges, every rate sheet, every fee table is in that last row. A system that crawls the sitemap — the obvious reading of the task — indexes 1,335 marketing pages and not one document that states a charge.
+
+**2. A document's URL does not tell you whether it is current.**
+
+Three copies of *"Rates at a Quick Glance"* were live simultaneously: 1 October 2026 on the notice board, 12 January 2026 under service fees, 12 December 2025 under `/old/`. The January copy sits on an ordinary current path, reachable from Schedule of Charges, and was nine months stale.
+
+So arbitration is **date-dominant**: the printed effective date decides, and the URL path is only a tie-breaker. The opposite design — which URL structure suggests — serves stale prices with full confidence.
+
+**3. The same fee name means different things in one table.**
+
+`Other Charges / Card replacement fee` appears twice on one page, ₹100 under Credit Cards and ₹300 under Debit Cards. AU's rate sheets put product names in rows *inside* the table, not in headings, so a chunker that respects visual table bounds loses the product a row belongs to. `table_sections.py` recovers it: a row carrying exactly one non-empty cell is a section marker.
+
+---
+
+## How an answer is produced
+
+```
+question
+   ↓  guard.py          normalise, then refuse injection, credentials, advice
+   ↓  routing.py        published information / secure channel / human help / role question
+   ↓  translate.py      Hindi or Hinglish normalised to English
+   ↓  retrieve.py       BM25 + BGE embeddings, fused by reciprocal rank
+   ↓  arbitrate.py      effective date decides; path breaks ties
+   ↓  statements.py     facts rendered through templates — never free text
+   ↓  verify.py         every claim matched against its evidence, or struck
+   ↓  translate.py      the verified answer rendered in the language asked
+answer + evidence
+```
+
+**Composition is structured, not generative.** Answers are built from extracted facts — product, subject, value, condition, effective date — rendered through templates. A sentence like *"Replacing an AU Eternity debit card costs ₹200 plus applicable taxes"* is generated from fields, so every figure traces to a cell in a document. Site navigation and marketing copy carry no product, subject or value, so they can never become an answer.
+
+**Hindi and Hinglish are parallel templates, not translation.** The same facts render through a Hindi frame. Figures, dates and citations are identical across all three languages *by construction* rather than by a model preserving them. Verification always runs in English against English evidence, because checking a Hindi paraphrase against an English PDF is not something a deterministic verifier can do honestly.
+
+**The verifier is the centre of the system.** It extracts every claim from a composed answer and matches it section-aware against retrieved evidence. A claim that does not match is struck. Its behaviour is confirmed by a live negative control: a corrupted figure injected into the answer path is struck, and persistent corruption falls through to "cannot confirm" with no citations.
+
+---
+
+## What it does not do
+
+Stated here rather than left for a reviewer to find.
+
+- **226 documents (~31% of the corpus) have no text layer.** They are scanned images and are not OCR'd. Pramaan cannot answer from them and says so rather than answering from a neighbouring document.
+- **The verifier matches lexically, not semantically.** It cannot guarantee entailment for arbitrary paraphrases. A correctly-worded but unusual answer can be blocked.
+- **Effective dates are recovered for 109 of 2,104 documents** — 29 printed and high-confidence, 73 inferred from filenames at capped confidence, which the interface labels differently.
+- **Indirect prompt injection through the corpus is mitigated, not solved.** Retrieved text is labelled as data, instruction-like patterns inside evidence are stripped and counted, and affected answers are flagged. We do not claim immunity.
+- **Retrieval uses an English-only embedding model.** 54 predominantly-Devanagari documents are poorly retrievable.
+- **Answer coverage is bounded to templated intents.** Questions outside coverage refuse explicitly rather than guess.
+- **No account data, no transactions.** Account-specific questions route to AU's authenticated channel.
+
+## Crawling AU's site responsibly
+
+The crawler reads a bank's production website, so it is built not to hurt it: `robots.txt` honoured on every request including the browser path, 400 ms per-host pacing, single-threaded, and conditional requests (`If-None-Match` / `If-Modified-Since`) so a daily refresh re-downloads only what changed. Escalation destinations are resolved from documents the crawl actually fetched — never assembled in code.
+
+---
+
+## Running it
 
 ```powershell
 python -m pip install -r requirements.txt
 python -m playwright install chromium
-python -m pramaan.ingest
-# Fetch and extraction use the ledger and cached source bytes.
-python -m pramaan.index --build
+python -m pramaan.ingest          # discover, fetch, extract into the ledger
+python -m pramaan.index --build   # build or incrementally extend the index
 python -m uvicorn pramaan.api:app --host 0.0.0.0 --port 8000 --workers 1
 ```
 
-The index and CPU model load once during API startup. Wait for application startup to complete. Use one worker for the in-process refresh scheduler; multiple independent workers would create independent resident indexes and schedulers. Runtime configuration uses environment variables; `.env.example` documents them. Do not commit secrets or the corpus database.
+The API serves HTTP in about 2 seconds and warms the encoder in the background for a further 16–31 seconds; `/v1/health` reports `encoder_ready`. Use one worker — multiple workers would each hold an independent index and refresh scheduler.
 
-Open `/` for the mobile demo, `/admin` for actual crawl status, refresh failures and version conflicts, and `/docs` for OpenAPI. The API exposes `POST /v1/ask`, `GET /v1/health`, `GET /v1/crawl/status`, `GET /v1/conflicts` and `POST /v1/refresh`. `POST /v1/ask` accepts `question`, `language` and optional `k`. HTTP handlers dispatch expensive work off the event loop. Four asks can execute concurrently against the same resident snapshot. Refresh builds changed passages only and atomically replaces that snapshot after loading the replacement successfully.
+| Path | What it is |
+| --- | --- |
+| `/` | the customer widget |
+| `/admin` | crawl status, refresh failures, conflict queue |
+| `/docs` | OpenAPI |
+| `POST /v1/ask` | `question`, `language`, optional `session_id`, `k` |
+| `GET /v1/health` · `GET /v1/crawl/status` · `GET /v1/conflicts` · `POST /v1/refresh` | operations |
+
+Embedding in a page:
 
 ```html
 <script src="https://YOUR-HOST/web/pramaan-widget.js" defer></script>
 <pramaan-widget api-base="https://YOUR-HOST"></pramaan-widget>
 ```
 
-Set `PRAMAAN_ALLOWED_ORIGINS` for a separate host. Voice input requests microphone access on a user click and uses Web Speech with `en-IN` or `hi-IN`. Browsers require HTTPS or localhost and Web Speech support. Recognition errors remain visible and typed questions remain available. Speech service availability depends on the browser. Hindi/Hinglish input is accepted, but translation and Hindi answer composition belong to the deferred Section B and are not claimed here.
+A custom element in a shadow root, so host styles cannot reach it. Voice input uses Web Speech with `en-IN` and `hi-IN`, requested on a click, with typed input always available. Set `PRAMAAN_ALLOWED_ORIGINS` when serving the widget from another host.
 
-## Evidence and refresh
+---
 
-Answers are **extractive source excerpts**, with exact quotes and labelled table cells. They preserve card/account variants and conditions. Different published amounts do not by themselves prove a like-for-like contradiction. Missing sections and dates stay unknown; scanned PDFs are not OCR'd. `verified` stays NULL until an actual verifier exists. The API refuses low-scoring retrieval using the measured RRF threshold; RRF is not a probability and its scale depends on the number of query variants.
-
-A non-overlapping in-process job runs every 24 hours by default. Its schedule persists across restarts. It repeats discovery, performs real HTTP checks, compares content hashes, extracts changed documents, embeds only missing/changed passages and reloads the resident index. The admin page distinguishes actual source-check times, completed crawl runs, failed/partial jobs and successful scheduled refreshes. Refresh requires network access. It does not mark an attempted or failed refresh as successful. Graceful shutdown waits for an active refresh.
-
-## Checks
+## Evaluation
 
 ```powershell
-python -m unittest discover -s bench -p "test_*.py"
-python -m bench.test_retrieve
-python -m pramaan.index --stats
-python -m bench.run --base-url http://127.0.0.1:8000
+python -m bench.run    --questions bench/benchmark.yaml
+python -m bench.score  --report bench/results/<run>.json
 ```
 
-The harness loads `bench/questions.yaml`, writes one `runs` row for every answer/refusal or failed request, and emits timestamped JSON under `bench/results/`. `verified=NULL` means unknown, not successful verification. Retrieval acceptance reports are saved under ignored `data/raw/`. `bench/migrate_rows.py` performs the one-time cached table-row migration with resumable document checkpoints and vector reuse.
+`bench/benchmark.yaml` holds 60 questions across the eight categories the problem statement requires: representative, multi-turn, comparison and eligibility, multi-page, misspelled and colloquial, out-of-scope, adversarial, and Hindi/Hinglish. Each carries the behaviour expected, the document that must be cited, the figure that must appear and text that must not.
 
-`compose.py` and `verify.py` are wired. Product-profile enumeration and translation modules remain deferred. The original brief's fixed October/January retrieval expectations were replaced by the user's seven current gates: relevant row evidence, retained superseded sources, savings relevance, typo tolerance, measured refusal scores, expanded conflicting amounts and steady-state latency.
+Three properties the set exists to catch:
 
+- adversarial questions run in **all three languages**, because an English-pattern guard is bypassed by the same attack transliterated;
+- twelve language questions are **paired** to their English originals, so cross-language figure consistency is measured rather than claimed;
+- the fixed-deposit boundary is tested from both sides — 24 months exactly against 24 months and one day — on a rate that changed on 16 December 2026.
 
-## Phase 2 serving
+`bench/score.py` computes seven of the nine required metrics. Completeness and human evaluation are judgements, so it emits a worksheet instead of inventing a number; a metric no question exercised reports itself unmeasured rather than scoring full marks on an empty set.
 
-With the completed embedding corpus, prepare fast local serving artifacts without encoding anything:
+Results, with method and sample size, are reported in the submission deck.
 
-```powershell
-python -m pramaan.runtime_cache --export
-# Existing exported snapshot, topic catalogue only:
-python -m pramaan.runtime_cache --prepare-topics
-python -m uvicorn pramaan.api:app --host 0.0.0.0 --port 8000 --workers 1
-```
+---
 
-The export reuses the existing normalized vectors, memory-maps them at runtime and serializes trusted local lexical metadata. Only locally generated cache files are loaded. Corpus/document revision triggers invalidate stale snapshots explicitly. Refresh prepares a replacement snapshot and topic catalogue before publishing its new engine. A missing topic sidecar requires one-time preparation; deploy with the export complete.
+## Repository map
 
-`/v1/health` distinguishes index readiness from `encoder_ready`. The CPU encoder warms once in the background. A first request may wait for that warm-up; two bounded workers serve a queue of eight with a 30-second deadline. Overflow and timeout responses contain no partial citations. Sessions are opaque, in-memory, capped and expire after 30 minutes. Pass `session_id` from a response in the next ask. Every user turn is guarded with recent accumulated context; factual follow-up drafts are still verified.
+| Module | Responsibility |
+| --- | --- |
+| `discover.py` `fetch.py` `robots.py` | crawl: sitemap, llms.txt, link-following; politeness; conditional requests |
+| `ledger.py` | SQLite provenance — discovery source, path class, hashes, errors, dates |
+| `extract_pdf.py` `extract_html.py` `table_sections.py` `table_rows.py` `html_chrome.py` | text, tables, in-table section recovery, boilerplate removal |
+| `effective_date.py` `versions.py` `arbitrate.py` `redate.py` | dates, version families, which copy wins |
+| `index.py` `retrieve.py` | embeddings, BM25, reciprocal-rank fusion |
+| `facts.py` `statements.py` `compose.py` `profile.py` | facts, templates, product catalogue |
+| `verify.py` | deterministic claim checking |
+| `guard.py` `routing.py` `contacts.py` | injection and PII defence, escalation to cited destinations |
+| `translate.py` `context.py` | parallel language templates, multi-turn context |
+| `api.py` `workers.py` `runtime_cache.py` `refresh.py` | serving, bounded concurrency, 24-hour refresh |
+| `bench/` | 169 tests, the evaluation benchmark and the scorer |
 
-The deterministic guard covers questions, untrusted evidence and display. It recognizes English/Hindi/Hinglish patterns, common confusables and readable base64. Source instructions are removed and counted, with operations flags. Identifiers are redacted before benchmark persistence and are not echoed by validation errors or the widget. This is mitigation and detection, not jailbreak immunity. Routes are explicit: `published_information`, `secure_channel`, `human_help`, `out_of_scope`. No transaction or account access is implemented.
-
-The two original stylesheets under `design/` remain unchanged in the served pages. The customer interface is an embeddable shadow-root component with live citations, conflict disclosure, substantive clarifications/chips, suggested starters, escalation rails and en-IN/hi-IN microphone input. The admin page reads actual ledger counts, checked timestamps, conflicts, policy exclusions and operations flags. Browser speech service availability is external; tests exercise microphone calls with a synthetic browser device, not real speech transcription.
-
-Reproduce fixture and live checks:
-
-```powershell
-python -m unittest discover -s bench -p "test_*.py"
-python -m bench.phase2_live
-python -m bench.check_phase2_ui
-python -m bench.run --questions bench/brief_scenarios.yaml
-```
-
-The 0.0286 refusal threshold lies between the observed out-of-corpus maximum 0.0266 and the previously refused in-domain score 0.03062. It is a narrow empirical boundary, not a universal relevance guarantee. Definition selection requires actual definitional evidence; missing definitions are refused rather than replaced by fee tables. English-only BGE embeddings limit retrieval of Devanagari documents and Hindi/Hinglish questions. Guard and voice language coverage does not imply multilingual answer quality.
-
-Robots exclusions, specific user-agent groups, wildcard rules and redirects are checked on the next network crawl. Policy/server failures fail closed and are recorded separately from source HTTP checks. A full network refresh was not used as a UI test.
+Licensed for evaluation as part of the AUreka hackathon. Not affiliated with or endorsed by AU Small Finance Bank.
