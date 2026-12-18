@@ -175,6 +175,39 @@ def safe_response(message: str,category: str) -> dict:
             'route':'secure_channel' if category in ('otp','pin','pii','credentials') else 'out_of_scope','route_url':None,'mode':'guarded','complete':True}
 
 
+# A customer who has narrowed their question three times and still has no
+# answer is not served by a fourth question. Published content evidently does
+# not cover what they need, so the honest move is a person.
+MAX_CLARIFICATIONS=3
+
+
+def exhausted_clarification(result: dict,conversations,session_id: str) -> dict:
+    """Turn a repeated clarifying question into an escalation.
+
+    Clarifying is the right first move when a question is underspecified, and
+    it is also the cheapest answer to produce: it carries no claim and can
+    never be marked wrong. Without a bound, a system that is unsure simply asks
+    forever. The bound is on CONSECUTIVE clarifications, reset by any turn that
+    produced an answer, so a customer who gets one answer and then asks
+    something new starts over.
+    """
+    if result.get('status')!='clarify':return result
+    if conversations.clarification_rounds(session_id)<MAX_CLARIFICATIONS:return result
+    conn=ledger.connect()
+    try:
+        found=contacts.resolve(conn,'human_help')
+        destination=found['url'] if found else contacts.origin(conn)
+    finally:conn.close()
+    result=dict(result)
+    result['answer']=("I have not been able to narrow this down from AU's published "
+                      "information. Please contact AU's official support channel, which "
+                      'can see your account and answer directly. Do not share account '
+                      'numbers, PINs or OTPs here.')
+    result.update(status='escalated',route='human_help',route_url=destination,
+                  refused=False,chips=[],clarification_exhausted=True)
+    return result
+
+
 def routed_response(route: Route,conn: sqlite3.Connection | None = None) -> dict:
     """Return a routing outcome whose destination is cited, or absent.
 
@@ -317,6 +350,7 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
                 return result
             app.state.inference_requests+=1
             result=await app.state.workers.submit(engine.answer,resolved,request.k)
+        result=exhausted_clarification(result,app.state.conversations,session_id)
         result=render_response(result,normalized.language,resolved)
         result['session_id']=session_id
         result['display_question']=guard.redact(request.question)

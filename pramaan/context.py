@@ -5,9 +5,15 @@ from . import guard
 
 @dataclass
 class Session:
-    """Recent safe turns and the last unresolved question, never account data."""
+    """Recent safe turns and the last unresolved question, never account data.
+
+    `clarifications` counts consecutive turns that ended in a question back.
+    A customer who has narrowed their question three times and still has no
+    answer is not helped by a fourth question; they need a person.
+    """
     turns: list[str] = field(default_factory=list)
     pending: str | None = None
+    clarifications: int = 0
     updated: float = field(default_factory=time.monotonic)
 
 
@@ -39,11 +45,24 @@ class Conversations:
             s.updated=now
             return session_id,resolved,verdict
 
+    def clarification_rounds(self,session_id: str | None) -> int:
+        """How many times in a row this conversation has asked a question back.
+
+        Reset by any turn that produced an answer, an escalation or a refusal,
+        so a customer who gets one answer and then asks something new starts
+        over rather than inheriting an old count.
+        """
+        with self.lock:
+            s=self.sessions.get(session_id)
+            return s.clarifications if s else 0
+
     def finish(self,session_id: str,question: str,result: dict,resolved: str | None = None) -> None:
         """Retain redacted user context; never store raw rejected input or secrets."""
         with self.lock:
             s=self.sessions.get(session_id)
             if s is None:return
             s.turns=(s.turns+[guard.redact(question)])[-6:]
-            s.pending=guard.redact(resolved or question) if result.get('status')=='clarify' else None
+            clarifying=result.get('status')=='clarify'
+            s.pending=guard.redact(resolved or question) if clarifying else None
+            s.clarifications=s.clarifications+1 if clarifying else 0
             s.updated=time.monotonic()
