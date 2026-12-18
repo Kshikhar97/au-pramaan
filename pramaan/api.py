@@ -141,8 +141,14 @@ class EvidenceEngine:
         evidence=cleaned
         from .answering import respond
         answer=respond(question,evidence,threshold=getattr(self,'minimum_score',0.0286),retrieval_score=max((h.fused_score for h in hits),default=0.0))
+        destination=None
         if route.category=='human_help':
             answer.text=route.message+'\n\n'+answer.text
+            conn=ledger.connect()
+            try:
+                found=contacts.resolve(conn,route.category)
+                destination=found['url'] if found else contacts.origin(conn)
+            finally:conn.close()
             answer.status='escalated'
         if verdict.category=='advice_boundary':answer.text=verdict.message+'\n\n'+answer.text
         output=guard.display(answer.text)
@@ -154,7 +160,7 @@ class EvidenceEngine:
                 conn.execute('INSERT INTO operations(created_at,category,count,details) VALUES (?,?,?,?)',(ledger.now(),'evidence_injection',injection_count,'Instruction-like source text removed; inspect cited sources'))
                 conn.commit()
             finally:conn.close()
-        return {'route':route.category,'route_url':route.url,'evidence_injection_count':injection_count,'operations_flagged':bool(injection_count),'evidence_boundary':'untrusted_source_data','guard_category':verdict.category,'answer':answer.text,'citations':answer.citations,'verified':answer.verified,
+        return {'route':route.category,'route_url':destination,'evidence_injection_count':injection_count,'operations_flagged':bool(injection_count),'evidence_boundary':'untrusted_source_data','guard_category':verdict.category,'answer':answer.text,'citations':answer.citations,'verified':answer.verified,
                 'status':answer.status,'refused':answer.status in ('refused','cannot_confirm'),
                 'chips':answer.chips,'facts':[asdict(f) for f in answer.facts],'composed_claims_checked':answer.claims_checked,'composed_claims_struck':answer.claims_struck,'verification_attempts':answer.attempts,'verification_failures':answer.verification_failures,'mode':'verified_fact_templates',
                 'best_fused_score':max((h.fused_score for h in hits),default=0.0),
