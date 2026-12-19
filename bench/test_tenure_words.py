@@ -10,7 +10,8 @@ this system can fail in.
 """
 import unittest
 
-from pramaan.statements import digits, tenure_matches
+from pramaan.statements import tenure_matches
+from pramaan.translate import digits, normalize_query
 
 SHORT = '18 months 1 days to 24 months'
 LONG = '24 Months 1 Day to 30 Months'
@@ -63,3 +64,33 @@ class TenureMatchingTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class QueryRewriteTests(unittest.TestCase):
+    """The canonical rewrite must not quietly become a different question.
+
+    normalize_query collapses a covered question to a stable English form. It
+    parsed the tenure with the same digits-only pattern, so "24 months and one
+    day" was rewritten to "What is AU's FD rate for 24 months?" -- and the
+    guard meant to catch a dropped figure compared digit counts, which were
+    equal before and after, so it passed.
+    """
+
+    def test_a_word_written_day_survives_the_rewrite(self):
+        query = normalize_query('What FD rate do senior citizens get for 24 months and one day?')
+        self.assertTrue(query.supported, query.reason)
+        self.assertIn('1 day', query.text)
+        self.assertNotEqual(query.text, "What is AU's FD rate for 24 months?")
+
+    def test_words_and_digits_produce_the_same_canonical_question(self):
+        self.assertEqual(normalize_query('FD rate for 24 months and one day').text,
+                         normalize_query('FD rate for 24 months and 1 day').text)
+
+    def test_a_plain_tenure_is_unchanged(self):
+        self.assertEqual(normalize_query('What is AU FD rate for 24 months?').text,
+                         "What is AU's FD rate for 24 months?")
+
+    def test_a_count_that_is_not_a_period_is_left_alone(self):
+        """'The ivy one' is a follow-up, not a quantity."""
+        self.assertEqual(digits('the ivy one'), 'the ivy one')
+        self.assertEqual(digits('which one is cheaper'), 'which one is cheaper')
