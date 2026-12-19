@@ -1,0 +1,109 @@
+"""Read a scored packet back, and report only what a person actually scored.
+
+The automatic metrics and the judged ones belong in the same report, or the
+judged ones quietly become a separate document nobody reads. This parses the
+scores table from a filled packet and emits the three judged metrics in the
+shape `score.py` uses.
+
+It never extrapolates. Thirty-one rows scored of forty-four is reported as
+thirty-one of forty-four, not as a rate over the whole benchmark, because a
+mean over the rows someone had time for is a mean over the rows someone had
+time for.
+
+    python -m bench.manual --packet bench/results/<run>.packet.md
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import statistics
+from pathlib import Path
+
+AXES = ('correctness', 'completeness', 'usefulness', 'relevance')
+METRIC_OF = {'completeness': 'completeness',
+             'relevance': 'retrieval_relevance',
+             'correctness': 'human_correctness',
+             'usefulness': 'human_usefulness'}
+ROW = re.compile(r'^\|\s*([\w-]+)\s*\|([^|]*)\|(.*)\|\s*$')
+
+
+class NothingScored(ValueError):
+    """Raised rather than reporting an empty table as a measured result."""
+
+
+def parse(text: str) -> list[dict]:
+    """Rows of the scores table, with blank cells left as None."""
+    rows = []
+    for line in text.splitlines():
+        match = ROW.match(line.strip())
+        if not match:
+            continue
+        qid, category, rest = match.group(1), match.group(2).strip(), match.group(3)
+        if qid in ('id', '---') or set(category) <= {'-'}:
+            continue
+        cells = [c.strip() for c in rest.split('|')]
+        if len(cells) < len(AXES):
+            continue
+        scores = {}
+        for axis, cell in zip(AXES, cells):
+            if cell == '':
+                scores[axis] = None
+            elif cell in ('0', '1', '2'):
+                scores[axis] = int(cell)
+            else:
+                raise ValueError(f'{qid}: {axis} is {cell!r}; scores are 0, 1 or 2 or blank')
+        rows.append({'id': qid, 'category': category, 'scores': scores,
+                     'note': cells[len(AXES)].strip() if len(cells) > len(AXES) else ''})
+    return rows
+
+
+def _axis(rows: list[dict], axis: str) -> dict:
+    scored = [r['scores'][axis] for r in rows if r['scores'][axis] is not None]
+    if not scored:
+        return {'measured': False,
+                'reason': f'manual: no row was scored for {axis}'}
+    return {'measured': True, 'scored': len(scored), 'of': len(rows),
+            'mean': round(statistics.mean(scored), 2),
+            'full_marks': sum(1 for s in scored if s == 2),
+            'zero': sum(1 for s in scored if s == 0),
+            'graders': 1, 'inter_rater_agreement': None}
+
+
+def metrics(rows: list[dict]) -> dict:
+    if not rows:
+        raise NothingScored('the packet has no scores table')
+    if all(v is None for r in rows for v in r['scores'].values()):
+        raise NothingScored('no row has been scored; the table is still empty')
+    result = {METRIC_OF[axis]: _axis(rows, axis) for axis in AXES}
+    result['human_evaluation'] = {
+        'measured': any(result[METRIC_OF[a]]['measured'] for a in AXES),
+        'rows_in_packet': len(rows),
+        'axes': {a: result[METRIC_OF[a]].get('scored', 0) for a in AXES},
+        'graders': 1,
+        'inter_rater_agreement': None,
+        'selection': 'every answerable question in the run; none sampled or set aside',
+    }
+    worst = sorted((r for r in rows if any(v == 0 for v in r['scores'].values() if v is not None)),
+                   key=lambda r: r['id'])
+    result['human_evaluation']['rows_scoring_zero_on_any_axis'] = [r['id'] for r in worst]
+    return result
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--packet', type=Path, required=True)
+    parser.add_argument('--output', type=Path)
+    args = parser.parse_args()
+
+    rows = parse(args.packet.read_text(encoding='utf-8'))
+    result = metrics(rows)
+    text = json.dumps(result, indent=2, ensure_ascii=False)
+    if args.output:
+        args.output.write_text(text + '\n', encoding='utf-8')
+    print(text)
+
+
+if __name__ == '__main__':
+    main()
