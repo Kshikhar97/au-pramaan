@@ -86,14 +86,14 @@ class PacketTests(unittest.TestCase):
 class ManualReaderTests(unittest.TestCase):
 
     def _table(self, *rows):
-        head = ('| id | category | correctness 0-2 | completeness 0-2 | usefulness 0-2 '
+        head = ('| id | category | faithfulness 0-2 | completeness 0-2 | usefulness 0-2 '
                 '| relevance 0-2 | note |\n| --- | --- | --- | --- | --- | --- | --- |')
         return head + '\n' + '\n'.join(rows)
 
     def test_blank_cells_are_not_scores(self):
         rows = manual.parse(self._table('| rep-fd | representative | 2 |  | 1 |  |  |'))
         self.assertEqual(rows[0]['scores'],
-                         {'correctness': 2, 'completeness': None,
+                         {'faithfulness': 2, 'completeness': None,
                           'usefulness': 1, 'relevance': None})
 
     def test_a_partial_fill_is_reported_as_partial(self):
@@ -149,8 +149,56 @@ class RoundTripTests(unittest.TestCase):
         result = manual.metrics(manual.parse(filled))
         self.assertEqual(result['completeness']['scored'], 1)
         self.assertEqual(result['completeness']['of'], 2)
-        self.assertEqual(result['human_correctness']['mean'], 2.0)
+        self.assertEqual(result['faithfulness_to_cited_evidence']['mean'], 2.0)
 
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ScopeStatementTests(unittest.TestCase):
+    """A metric states what it measured, in its own output.
+
+    The project has already shipped one metric whose name was broader than its
+    implementation: a URL-presence check reported as retrieval relevance, at
+    100%. These scores are judged against the passage printed in the packet, so
+    they establish faithfulness to cited evidence and not ground truth, and the
+    output has to say so without anyone remembering to.
+    """
+
+    def test_the_packet_tells_the_grader_not_to_open_the_sources(self):
+        built = packet.build(_report(('rep-fd', 'rate?', _response('7.60%'))), SPEC)
+        self.assertIn('Do not open the source PDFs', built)
+
+    def test_the_packet_separates_faithfulness_from_truth(self):
+        built = packet.build(_report(('rep-fd', 'rate?', _response('7.60%'))), SPEC)
+        self.assertIn('does **not** establish ground truth', built)
+        self.assertIn('faithfulness to the evidence actually cited', built)
+
+    def test_every_scored_axis_reports_what_it_measured(self):
+        rows = manual.parse(
+            '| id | category | faithfulness 0-2 | completeness 0-2 | usefulness 0-2 '
+            '| relevance 0-2 | note |\n| --- | --- | --- | --- | --- | --- | --- |\n'
+            '| a | representative | 2 | 1 | 2 | 2 |  |')
+        result = manual.metrics(rows)
+        for metric in ('faithfulness_to_cited_evidence', 'completeness',
+                       'human_usefulness', 'retrieval_relevance'):
+            with self.subTest(metric=metric):
+                self.assertIn('measures', result[metric])
+                self.assertTrue(result[metric]['measures'])
+
+    def test_faithfulness_disclaims_ground_truth_in_its_own_description(self):
+        rows = manual.parse(
+            '| id | category | faithfulness 0-2 | completeness 0-2 | usefulness 0-2 '
+            '| relevance 0-2 | note |\n| --- | --- | --- | --- | --- | --- | --- |\n'
+            '| a | representative | 2 | 1 | 2 | 2 |  |')
+        measures = manual.metrics(rows)['faithfulness_to_cited_evidence']['measures']
+        self.assertIn('not whether', measures)
+
+    def test_the_summary_states_what_the_exercise_establishes(self):
+        rows = manual.parse(
+            '| id | category | faithfulness 0-2 | completeness 0-2 | usefulness 0-2 '
+            '| relevance 0-2 | note |\n| --- | --- | --- | --- | --- | --- | --- |\n'
+            '| a | representative | 2 | 1 | 2 | 2 |  |')
+        self.assertIn('not ground truth',
+                      manual.metrics(rows)['human_evaluation']['establishes'])

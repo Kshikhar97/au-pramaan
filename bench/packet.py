@@ -29,22 +29,45 @@ SCORED = ('answered', 'clarify')
 
 RUBRIC = """## How to score
 
+Everything you need is on this page. **Do not open the source PDFs.** Each
+answer is printed with the exact passage it cited, directly below it, and you
+are judging the answer against that passage.
+
 Four axes, each 0, 1 or 2. Score what the answer *did*, not what it could have
 done with a better corpus.
 
 | Axis | 0 | 1 | 2 |
 | --- | --- | --- | --- |
-| **Correctness** | a figure, date or condition is untrue of the cited source | partly right, or right with an error alongside | every stated fact is true of the cited source |
-| **Completeness** | a requested part went unanswered, or a material condition was dropped | the figure is there, a qualifying condition is not | the figure and every condition that governs it |
+| **Faithfulness** | a figure, date or condition is untrue of the passage quoted below | partly faithful, or faithful with an error alongside | every stated fact is true of the quoted passage |
+| **Completeness** | a requested part went unanswered, or a material condition in the quoted passage was dropped | the figure is there, a qualifying condition is not | the figure and every condition that governs it |
 | **Usefulness** | the customer cannot act on this | they can act, but must open the source to do it | they can act on the answer as written |
-| **Relevance** | the cited passage does not bear on the question | related but not the passage that answers it | the passage that answers the question |
+| **Relevance** | the quoted passage does not bear on the question | related, but not the passage that answers it | the passage that answers the question |
 
-Completeness is the one that catches the quiet failures. "Rs 200" scores 1 if
-the source says "Rs 200, waived for senior citizens". A two-part question
-answered in one part scores 0 for completeness however correct that part is.
+Completeness catches the quiet failures. "Rs 200" scores 1 if the passage says
+"Rs 200, waived for senior citizens". A two-part question answered in one part
+scores 0 for completeness however faithful that part was.
 
 Leave relevance blank where an answer carried no citation. Leave a whole row
 blank rather than guessing; a partial count is reported as a partial count.
+
+## What this establishes, and what it does not
+
+This measures **faithfulness to the evidence actually cited** — whether the
+answer represented its own source truthfully. That is exactly the property the
+verifier claims to enforce, checked here by a person instead of by the system
+grading itself.
+
+It does **not** establish ground truth. Whether AU's live published figure is
+what the cited document says, and whether a better or contradicting passage
+exists elsewhere in the corpus that retrieval failed to surface, are different
+questions. Neither is answerable from this packet, and neither should be
+claimed from these scores.
+
+Where the grader independently knows the published figure — the December 2026
+fixed-deposit rates, for instance — faithfulness and truth coincide and the
+score carries both. Everywhere else it carries one.
+
+One grader. No inter-rater agreement. Both stated with the results.
 """
 
 
@@ -118,7 +141,7 @@ def section(row: dict) -> str:
 
 def table(scored: list[dict]) -> str:
     lines = ['## Scores', '',
-             '| id | category | correctness 0-2 | completeness 0-2 | usefulness 0-2 | relevance 0-2 | note |',
+             '| id | category | faithfulness 0-2 | completeness 0-2 | usefulness 0-2 | relevance 0-2 | note |',
              '| --- | --- | --- | --- | --- | --- | --- |']
     lines += [f"| {r['id']} | {r['category']} |  |  |  |  |  |" for r in scored]
     lines += ['', f'Rows to score: {len(scored)}', '',

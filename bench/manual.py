@@ -20,11 +20,22 @@ import re
 import statistics
 from pathlib import Path
 
-AXES = ('correctness', 'completeness', 'usefulness', 'relevance')
-METRIC_OF = {'completeness': 'completeness',
-             'relevance': 'retrieval_relevance',
-             'correctness': 'human_correctness',
-             'usefulness': 'human_usefulness'}
+AXES = ('faithfulness', 'completeness', 'usefulness', 'relevance')
+METRIC_OF = {'faithfulness': 'faithfulness_to_cited_evidence',
+             'completeness': 'completeness',
+             'usefulness': 'human_usefulness',
+             'relevance': 'retrieval_relevance'}
+# Each metric states what it measured. The last time a metric in this project
+# carried a name broader than its implementation, it reported 100% on a check
+# that only tested whether a URL was present.
+MEASURES = {
+    'faithfulness': 'whether the answer represented the passage it cited truthfully; '
+                    'not whether that passage states AU\'s current published figure',
+    'completeness': 'whether the conditions governing a figure travelled with it, '
+                    'and whether every requested part was answered',
+    'usefulness': 'whether a customer could act on the answer without opening the source',
+    'relevance': 'whether the cited passage bears on the question asked',
+}
 ROW = re.compile(r'^\|\s*([\w-]+)\s*\|([^|]*)\|(.*)\|\s*$')
 
 
@@ -63,7 +74,8 @@ def _axis(rows: list[dict], axis: str) -> dict:
     if not scored:
         return {'measured': False,
                 'reason': f'manual: no row was scored for {axis}'}
-    return {'measured': True, 'scored': len(scored), 'of': len(rows),
+    return {'measured': True, 'measures': MEASURES[axis],
+            'scored': len(scored), 'of': len(rows),
             'mean': round(statistics.mean(scored), 2),
             'full_marks': sum(1 for s in scored if s == 2),
             'zero': sum(1 for s in scored if s == 0),
@@ -83,6 +95,8 @@ def metrics(rows: list[dict]) -> dict:
         'graders': 1,
         'inter_rater_agreement': None,
         'selection': 'every answerable question in the run; none sampled or set aside',
+        'establishes': 'faithfulness to cited evidence, judged against the passage in '
+                       'the packet; not ground truth against AU\'s live publications',
     }
     worst = sorted((r for r in rows if any(v == 0 for v in r['scores'].values() if v is not None)),
                    key=lambda r: r['id'])
