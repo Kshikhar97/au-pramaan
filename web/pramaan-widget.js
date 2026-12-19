@@ -51,7 +51,12 @@ class PramaanWidget extends HTMLElement {
    const rail=text('div','',root,'evidence'+(unknown?' is-unknown':''));text('p',citation.quote,rail,'quote');const dl=text('dl','',rail,'provenance');
    text('dt','Document',dl);link(citation.url,citation.title || 'Open source document',text('dd','',dl));
    if(citation.product_url){text('dt','Product page',dl);link(citation.product_url,'View account details',text('dd','',dl));}
-   for(const [label,value] of [['Section',citation.section || 'Unknown — no reliable section attribution'],['Effective',citation.effective_date || 'Unknown — not substituted'],['Checked',citation.last_checked || 'Not recorded']]){text('dt',label,dl);text('dd',value,dl);}
+   // A catalogue entry is an official product link, which has no section to
+   // attribute. Saying the attribution is unreliable there reports a defect
+   // that is not one, on every product in the list.
+   const catalogue=Boolean(citation.row && citation.row.catalogue_entry);
+   const section=citation.section || (catalogue?'Official product link — no section applies':'Unknown — no reliable section attribution');
+   for(const [label,value] of [['Section',section],['Effective',citation.effective_date || 'Unknown — not substituted'],['Checked',citation.last_checked || 'Not recorded']]){text('dt',label,dl);text('dd',value,dl);}
   }
   if(/Other live AU documents/i.test(data.answer)){
    const details=text('details','',root,'conflict');text('summary','Published figures differ — review product conditions and dates',details);const body=text('div','',details,'conflict-body');
