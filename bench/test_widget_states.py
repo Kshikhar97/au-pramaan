@@ -89,3 +89,37 @@ class LanguageIndependenceTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class DocumentNameTests(unittest.TestCase):
+    """A citation names its document the same way the answer sentence does.
+
+    249 of AU's PDFs print no title, so an absent title is normal rather than
+    exceptional. compose.py already falls back to the published filename inside
+    the answer -- "Rs 200 in Debit-Card-SOC.pdf" -- while the citation beside it
+    read "Open source document", describing one document two ways in a single
+    answer.
+    """
+
+    def setUp(self):
+        self.source = WIDGET.read_text(encoding='utf-8')
+
+    def test_a_single_helper_names_every_citation(self):
+        self.assertIn('const documentName=', self.source)
+        self.assertNotIn("citation.title || 'Open source document'", self.source)
+        self.assertNotIn("c.title || 'Source document'", self.source)
+
+    def test_both_citation_renderings_use_it(self):
+        self.assertEqual(self.source.count('documentName('), 2,
+                         'the evidence rail and the conflict panel, both call sites')
+
+    def test_a_published_title_still_wins(self):
+        body = self.source[self.source.index('const documentName='):]
+        body = body[:body.index('};')]
+        self.assertIn('if(citation.title)return citation.title;', body)
+
+    def test_an_unparseable_url_cannot_throw(self):
+        body = self.source[self.source.index('const documentName='):]
+        body = body[:body.index('};')]
+        self.assertIn('catch(error){}', body)
+        self.assertIn("return 'Open source document';", body)

@@ -3,6 +3,17 @@
 const script=document.currentScript;
 const assets=new URL('.',script?.src || new URL('/web/',location.href));
 const demo=script?.hasAttribute('data-pramaan-demo');
+const documentName=citation=>{
+ // 249 of AU's PDFs print no title, so `title` is legitimately absent. The
+ // filename AU published is not a constructed name: compose.py already falls
+ // back to it inside the answer sentence, and a link reading "Open source
+ // document" beside a sentence naming "Debit-Card-SOC.pdf" describes one
+ // document two ways.
+ if(citation.title)return citation.title;
+ try{const name=decodeURIComponent(new URL(citation.url).pathname.split('/').filter(Boolean).pop() || '');
+  if(name)return name;}catch(error){}
+ return 'Open source document';
+};
 const text=(tag,value,parent,cls)=>{const node=document.createElement(tag);node.textContent=value;if(cls)node.className=cls;if(parent)parent.append(node);return node;};
 const link=(url,label,parent)=>{try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw Error('Unsupported URL');const a=text('a',label,parent);a.href=parsed.href;a.target='_blank';a.rel='noopener noreferrer';return a;}catch(error){return text('span','Source link unavailable',parent);}};
 class PramaanWidget extends HTMLElement {
@@ -59,7 +70,7 @@ class PramaanWidget extends HTMLElement {
   const unknown=!data.verified || data.status==='cannot_confirm';
   for(const citation of data.citations || []){
    const rail=text('div','',root,'evidence'+(unknown?' is-unknown':''));text('p',citation.quote,rail,'quote');const dl=text('dl','',rail,'provenance');
-   text('dt','Document',dl);link(citation.url,citation.title || 'Open source document',text('dd','',dl));
+   text('dt','Document',dl);link(citation.url,documentName(citation),text('dd','',dl));
    if(citation.product_url){text('dt','Product page',dl);link(citation.product_url,'View account details',text('dd','',dl));}
    // A catalogue entry is an official product link, which has no section to
    // attribute. Saying the attribution is unreliable there reports a defect
@@ -74,7 +85,7 @@ class PramaanWidget extends HTMLElement {
   const amounts=new Set((data.facts || []).map(f=>(f.fields || {}).amount).filter(Boolean));
   if(amounts.size>1){
    const details=text('details','',root,'conflict');text('summary','Published figures differ — review product conditions and dates',details);const body=text('div','',details,'conflict-body');
-   for(const c of data.citations || []){const p=text('p',(c.effective_date || 'Undated')+' · '+(c.section || 'Unknown section')+' · ',body);link(c.url,c.title || 'Source document',p);}
+   for(const c of data.citations || []){const p=text('p',(c.effective_date || 'Undated')+' · '+(c.section || 'Unknown section')+' · ',body);link(c.url,documentName(c),p);}
   }
   if(data.status==='clarify'){
    const choices=data.chips || ['Compare published features','Explain minimum balance','Show the schedule of charges'];const holder=text('div','',root,'clarify');for(const choice of choices)this.chip(choice,holder);
