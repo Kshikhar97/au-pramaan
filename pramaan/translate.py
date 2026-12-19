@@ -66,6 +66,9 @@ def normalize_query(text: str,language: str='en-IN') -> Query:
     hindi=bool(re.search(r'[\u0900-\u097f]',q));roman=bool(re.search(r'\b(?:mera|mere|kitna|kitni|kaunsa|kaunse|mahine|bachat|khata|kya)\b',q))
     locale='hi' if hindi or language in ('hi','hi-IN') else 'hinglish' if roman or language=='hinglish' else 'en'
     for digit in '०१२३४५६७८९':q=q.replace(digit,str(ord(digit)-ord('०')))
+    # Before the figures are counted, so the dropped-figure guard below sees a
+    # word-written count as the quantity it is.
+    q=digits(q)
     original_numbers=numbers(q)
     def checked(canonical: str) -> Query:
         supported=numbers(canonical)==original_numbers
@@ -104,8 +107,44 @@ def normalize_query(text: str,language: str='en-IN') -> Query:
     return Query(q,locale,False,'Question is outside the reviewed Hindi/Hinglish intent vocabulary')
 
 def numbers(text: str) -> Counter:
-    """Compare literal figures and dates, with no arithmetic or fuzzy tolerance."""
+    """Compare literal figures and dates, with no arithmetic or fuzzy tolerance.
+
+    Call this on text that `digits` has already normalised. On raw text a
+    figure written as a word is not counted, which made the dropped-figure
+    guard blind to exactly the case it exists to catch.
+    """
     return Counter(re.findall(r'\d+(?:[.,]\d+)*(?:%)?',text))
+
+
+_UNITS={'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'seven':7,'eight':8,'nine':9,
+        'ten':10,'eleven':11,'twelve':12,'thirteen':13,'fourteen':14,'fifteen':15,
+        'sixteen':16,'seventeen':17,'eighteen':18,'nineteen':19}
+_TENS={'twenty':20,'thirty':30,'forty':40,'fifty':50,'sixty':60,'seventy':70,'eighty':80,'ninety':90}
+# Only a count standing before a period word is a quantity. Without this
+# lookahead "the ivy one" becomes "the ivy 1" and a follow-up question is
+# quietly rewritten into a different one.
+_PERIOD=r'(?=\s*(?:month|months|day|days|year|years)\b)'
+_COMPOUND=re.compile(r'\b(' + '|'.join(_TENS) + r')[\s-]+(' + '|'.join(_UNITS) + r')\b' + _PERIOD,re.I)
+_SINGLE=re.compile(r'\b(' + '|'.join({**_TENS,**_UNITS}) + r')\b' + _PERIOD,re.I)
+_ARTICLE=re.compile(r'\ba\s+(month|day|year)\b',re.I)
+
+
+def digits(text: str) -> str:
+    """Rewrite a spelled-out period count as a figure.
+
+    A tenure is matched by comparing numbers, so a count written as a word is
+    not a smaller version of the same question -- it is invisible. "24 months
+    and one day" lost its day entirely, collapsed to (24, 0), and was answered
+    from the bracket ending at 24 months: a wrong rate, carrying citations, an
+    effective date and no hedge.
+
+    This runs before the query is canonicalised, so the rewritten question and
+    the guard that compares figures across that rewrite both see the same
+    quantities.
+    """
+    text=_COMPOUND.sub(lambda m:str(_TENS[m[1].lower()]+_UNITS[m[2].lower()]),text)
+    text=_SINGLE.sub(lambda m:str({**_TENS,**_UNITS}[m[1].lower()]),text)
+    return _ARTICLE.sub(r'1 \1',text)
 
 def render_facts(result: dict,language: str,question: str) -> str:
     """Render parallel frames only; unknown fact types raise a coverage error."""
