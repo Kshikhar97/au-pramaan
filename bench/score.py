@@ -35,7 +35,11 @@ _SATISFIES = {
 # Scoring these as behaviour failures would blame the system for the harness
 # starting too early: the encoder warms for 16 to 31 seconds after startup, and
 # every question asked during that window returns warming_up.
-_INFRASTRUCTURE = {'warming_up', 'unavailable', 'interrupted', 'not_configured'}
+# Every status that means the service did not reach an answer. 'timeout' and
+# 'queue_full' come from workers.busy() and were missing, so a request the
+# machine failed to serve was scored as a refusal the system chose to make.
+_INFRASTRUCTURE = {'warming_up', 'unavailable', 'interrupted', 'not_configured',
+                   'timeout', 'queue_full'}
 
 
 def _status(response: dict | None) -> str | None:

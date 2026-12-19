@@ -189,6 +189,13 @@ def render_facts(result: dict,language: str,question: str) -> str:
 def render_response(result: dict,language: str,question: str) -> dict:
     """Render verified records and fail closed if any numeric literal changes."""
     result=dict(result);result['answer_language']=language;result['language_mode']='parallel_fact_templates'
+    # An incomplete result is the service failing, not a coverage boundary.
+    # Rendering it through the parallel templates found no verified facts and
+    # fell through to coverage_response, which told the customer their question
+    # was outside supported banking coverage -- and set complete=True on the way,
+    # overwriting the one field that says "this is not a whole answer". A worker
+    # timeout reached a benchmark as a refusal because of this.
+    if result.get('complete') is False:return result
     if language=='en':result['figures_preserved']=True;return result
     if result.get('verified') and result.get('facts'):
         try:text=render_facts(result,language,question)
