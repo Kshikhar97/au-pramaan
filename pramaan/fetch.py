@@ -19,6 +19,13 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
 _last_request: dict[str, float] = {}
 _lock = threading.Lock()
 
+# A 403 means the plain client was refused, and a real browser usually gets
+# through. That rescue costs tens of seconds per page, which is affordable for
+# one document and not for a bulk crawl: at a 30% refusal rate it turns a
+# 25-minute run into a five-hour one. A caller doing many documents can switch
+# it off, record the refusals, and retry only those pages in a second pass.
+BROWSER_FALLBACK = True
+
 
 @dataclass
 class FetchResult:
@@ -181,6 +188,8 @@ def _fetch(conn: sqlite3.Connection, url: str, *, force: bool) -> FetchResult:
                 body = response.content
                 result.transferred_bytes=response.num_bytes_downloaded or len(body)
                 result.representation_bytes=result.transferred_bytes
+                if response.status_code == 403 and not BROWSER_FALLBACK:
+                    break
                 if response.status_code == 403:
                     result.url, result.status, result.content_type, body, browser_headers = _browser(result.url, headers)
                     result.etag=browser_headers.get('etag');result.last_modified=browser_headers.get('last-modified')

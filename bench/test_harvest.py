@@ -46,6 +46,44 @@ class SelectionTests(unittest.TestCase):
                          ['https://b.in/c'])
         self.assertEqual(len(harvest.pending(conn, limit=1)), 1)
 
+    def test_a_sample_spreads_across_the_site_where_a_limit_does_not(self):
+        """Discovery order follows the sitemap, so the first N are neighbours."""
+        conn = _ledger(*[(f'https://b.in/{"support" if n < 40 else "loans"}/{n}', 'html', None)
+                         for n in range(80)])
+        first = {harvest.section_of(d['url']) for d in harvest.pending(conn, limit=20)}
+        spread = {harvest.section_of(d['url']) for d in harvest.pending(conn, sample=20)}
+        self.assertEqual(first, {'support'}, 'a limit measures one corner of the site')
+        self.assertEqual(spread, {'support', 'loans'})
+
+    def test_a_sample_is_seeded_so_a_rerun_measures_the_same_pages(self):
+        conn = _ledger(*[(f'https://b.in/{n}', 'html', None) for n in range(50)])
+        self.assertEqual([d['url'] for d in harvest.pending(conn, sample=10)],
+                         [d['url'] for d in harvest.pending(conn, sample=10)])
+
+
+class RefusalTests(unittest.TestCase):
+    """A 403 is retriable with a browser; other failures are not worth a pass."""
+
+    def test_refused_selects_only_bot_blocked_pages_holding_no_bytes(self):
+        conn = _ledger(('https://b.in/blocked', 'html', 403), ('https://b.in/gone', 'html', 404),
+                       ('https://b.in/ok', 'html', 200), ('https://b.in/new', 'html', None))
+        self.assertEqual([d['url'] for d in harvest.refused(conn)], ['https://b.in/blocked'])
+
+    def test_a_rescued_page_leaves_the_retry_queue(self):
+        conn = _ledger(('https://b.in/blocked', 'html', 403))
+        self.assertEqual(len(harvest.refused(conn)), 1)
+        conn.execute("UPDATE documents SET http_status=200, raw_path='/tmp/x.html'")
+        self.assertEqual(harvest.refused(conn), [],
+                         'a page with bytes is not awaiting a browser')
+
+    def test_refusals_are_counted_apart_from_other_failures(self):
+        conn = _ledger(('https://b.in/a', 'html', None), ('https://b.in/b', 'html', None))
+        results = [mock.Mock(error='HTTP 403 fetching', status=403),
+                   mock.Mock(error='HTTP 404 fetching', status=404)]
+        with mock.patch.object(harvest, 'fetch', side_effect=results):
+            counts = harvest.harvest(conn, harvest.pending(conn), report_every=1000)
+        self.assertEqual((counts['failed'], counts['refused_403']), (2, 1))
+
     def test_a_failed_fetch_stays_pending_so_a_rerun_retries_it(self):
         """Resumability: nothing marks a page done that did not succeed."""
         conn = _ledger(('https://b.in/a', 'html', None))
@@ -188,3 +226,26 @@ class CorpusReportTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class SectionBreakdownTests(unittest.TestCase):
+    """Which parts of a site a plain fetch can read is a per-template fact."""
+
+    def test_section_is_the_first_path_segment(self):
+        self.assertEqual(harvest.section_of('https://b.in/support/contact-us/x'), 'support')
+        self.assertEqual(harvest.section_of('https://b.in/'), '(root)')
+
+    def test_outcomes_are_tallied_per_section(self):
+        with TemporaryDirectory() as directory:
+            rich = Path(directory) / 'rich.html'
+            rich.write_bytes(PAGE)
+            bare = Path(directory) / 'bare.html'
+            bare.write_bytes(b'<html><body><p>Apply now</p></body></html>')
+            conn = ledger.connect(':memory:')
+            for url, raw in (('https://b.in/tnc/a', rich), ('https://b.in/support/b', bare)):
+                ledger.upsert_document(conn, url, 'html', 'sitemap',
+                                       http_status=200, raw_path=str(raw))
+            conn.commit()
+            counts = harvest.extract_all(conn, harvest.extractable(conn), report_every=1000)
+        self.assertEqual(counts['by_section']['tnc']['pages_with_content'], 1)
+        self.assertEqual(counts['by_section']['support']['pages_with_nothing'], 1)

@@ -30,11 +30,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
 import sys
 import time
+from collections import Counter
 from pathlib import Path
+from urllib.parse import urlparse
 
-from pramaan import extract_html, extract_pdf, html_chrome, ledger
+from pramaan import extract_html, extract_pdf, fetch as fetch_module, html_chrome, ledger
 from pramaan.extraction import insert_chunks
 from pramaan.fetch import fetch
 
@@ -45,18 +48,40 @@ UNFETCHED = "http_status IS NULL"
 MINIMUM_TRAINING_PAGES = 25
 
 
-def pending(conn, *, kind: str | None = None, limit: int | None = None) -> list[dict]:
-    """Documents discovered but never fetched, oldest discovery first."""
+def pending(conn, *, kind: str | None = None, limit: int | None = None,
+            sample: int | None = None) -> list[dict]:
+    """Documents discovered but never fetched, oldest discovery first.
+
+    ``sample`` takes a seeded random selection instead of the first N.
+    Discovery order follows the sitemap, which groups a site by section, so
+    the first N pages are all neighbours: they measure one corner of the site
+    and say nothing about the rest. A sample estimates a rate.
+    """
     query = f"SELECT id,url,kind FROM documents WHERE {UNFETCHED}"
     params: list = []
     if kind:
         query += " AND kind=?"
         params.append(kind)
-    query += " ORDER BY id"
-    if limit:
-        query += " LIMIT ?"
-        params.append(limit)
-    return [dict(row) for row in conn.execute(query, params)]
+    rows = [dict(row) for row in conn.execute(query + " ORDER BY id", params)]
+    if sample:
+        return random.Random(20261219).sample(rows, min(sample, len(rows)))
+    return rows[:limit] if limit else rows
+
+
+def refused(conn, *, kind: str | None = None) -> list[dict]:
+    """Documents the plain client was refused on and that hold no bytes.
+
+    These are the pages a ``--no-browser`` pass skipped. They remain fetchable:
+    the cache short-circuit needs a 2xx and stored bytes, so a retry with the
+    browser fallback enabled goes to the network normally.
+    """
+    query = ("SELECT id,url,kind FROM documents WHERE http_status=403 "
+             "AND raw_path IS NULL")
+    params: list = []
+    if kind:
+        query += " AND kind=?"
+        params.append(kind)
+    return [dict(row) for row in conn.execute(query + " ORDER BY id", params)]
 
 
 def extractable(conn, *, kind: str | None = None, reextract: bool = False) -> list[dict]:
@@ -83,7 +108,7 @@ def harvest(conn, documents: list[dict], *, report_every: int = 25) -> dict:
     One failure is recorded against its own document and the run continues;
     ``fetch`` has already written the error to the ledger.
     """
-    counts = {"fetched": 0, "failed": 0, "attempted": len(documents)}
+    counts = {"fetched": 0, "failed": 0, "refused_403": 0, "attempted": len(documents)}
     failures: list[dict] = []
     started = time.monotonic()
     for index, document in enumerate(documents, 1):
@@ -91,6 +116,9 @@ def harvest(conn, documents: list[dict], *, report_every: int = 25) -> dict:
             result = fetch(document["url"], conn=conn)
             if result.error:
                 counts["failed"] += 1
+                # Counted apart because a refusal is retriable with a browser,
+                # where a 404 or a timeout is not worth a second pass.
+                counts["refused_403"] += int(result.status == 403)
                 if len(failures) < 25:
                     failures.append({"url": document["url"], "error": result.error})
             else:
@@ -136,11 +164,24 @@ def learn_chrome(conn) -> dict:
             "minimum_pages": training["minimum_pages"], "repeated_blocks": len(training["blocks"])}
 
 
+def section_of(url: str) -> str:
+    """The first path segment, which is how AU groups its site.
+
+    A page that yields nothing may be rendered client-side, and that is a
+    property of a section's template rather than of one page. Counting
+    outcomes per section says which parts of the site a plain fetch can read.
+    """
+    parts = [p for p in urlparse(url).path.split('/') if p]
+    return parts[0] if parts else '(root)'
+
+
 def extract_all(conn, documents: list[dict], *, report_every: int = 50) -> dict:
     """Extract chunks from bytes already held; never touches the network."""
     counts = {"extracted": 0, "empty": 0, "failed": 0, "chunks": 0, "attempted": len(documents)}
     failures: list[dict] = []
+    by_section: dict[str, Counter] = {}
     for index, document in enumerate(documents, 1):
+        section = by_section.setdefault(section_of(document["url"]), Counter())
         try:
             raw = Path(document["raw_path"]).read_bytes()
             extractor = extract_pdf.extract if document["kind"] == "pdf" else extract_html.extract
@@ -149,17 +190,23 @@ def extract_all(conn, documents: list[dict], *, report_every: int = 50) -> dict:
                 insert_chunks(conn, document["id"], chunks)
                 counts["extracted"] += 1
                 counts["chunks"] += len(chunks)
+                section["pages_with_content"] += 1
+                section["chunks"] += len(chunks)
             else:
                 counts["empty"] += 1
+                section["pages_with_nothing"] += 1
             conn.commit()
         except Exception as exc:
             conn.rollback()
             counts["failed"] += 1
+            section["failed"] += 1
             if len(failures) < 25:
                 failures.append({"url": document["url"], "error": f"{type(exc).__name__}: {exc}"})
         if index % report_every == 0 or index == len(documents):
             print(f"  extracted {index}/{len(documents)}", file=sys.stderr)
     counts["failures"] = failures
+    counts["by_section"] = {name: dict(tally) for name, tally in
+                            sorted(by_section.items(), key=lambda item: -sum(item[1].values()))}
     return counts
 
 
@@ -181,7 +228,16 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--limit", type=int, help="fetch at most this many documents")
+    parser.add_argument("--sample", type=int,
+                        help="fetch a seeded random sample instead of the first N, "
+                             "so refusal and empty-page rates estimate the whole site")
     parser.add_argument("--kind", choices=("html", "pdf"), help="restrict to one kind")
+    parser.add_argument("--no-browser", action="store_true",
+                        help="record a 403 and move on instead of rescuing the page "
+                             "with a browser, which costs tens of seconds each")
+    parser.add_argument("--retry-refused", action="store_true",
+                        help="fetch only the pages a --no-browser pass was refused on, "
+                             "with the browser fallback enabled")
     parser.add_argument("--reextract", action="store_true",
                         help="also re-extract documents already fetched (no network)")
     parser.add_argument("--fetch-only", action="store_true", help="skip extraction")
@@ -195,10 +251,22 @@ def main() -> None:
 
         report: dict = {}
         if not args.extract_only:
-            documents = pending(conn, kind=args.kind, limit=args.limit)
-            print(f"\n=== fetching {len(documents)} discovered but unfetched documents ===",
+            if args.retry_refused:
+                documents = refused(conn, kind=args.kind)
+                if args.sample or args.limit:
+                    documents = documents[:args.sample or args.limit]
+                label = "pages previously refused, retrying with a browser"
+            else:
+                documents = pending(conn, kind=args.kind, limit=args.limit, sample=args.sample)
+                label = "discovered but unfetched documents"
+            # A retry pass exists to use the browser; it never disables it.
+            fetch_module.BROWSER_FALLBACK = args.retry_refused or not args.no_browser
+            report["browser_fallback"] = fetch_module.BROWSER_FALLBACK
+            print(f"\n=== fetching {len(documents)} {label} "
+                  f"(browser fallback {'on' if fetch_module.BROWSER_FALLBACK else 'off'}) ===",
                   file=sys.stderr)
             report["fetch"] = harvest(conn, documents) if documents else {"attempted": 0}
+            report["awaiting_browser_retry"] = len(refused(conn, kind=args.kind))
 
         if not args.fetch_only:
             print("\n=== learning repeated page blocks ===", file=sys.stderr)
