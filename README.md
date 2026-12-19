@@ -61,9 +61,11 @@ answer + evidence
 
 Stated here rather than left for a reviewer to find.
 
+- **The corpus is AU's published PDFs, not its web pages.** 2,106 documents were discovered; 736 were fetched — 732 PDFs and four web pages — before AU's edge began refusing automated clients on 19 December 2026. 41 documents carry a recorded 403. Every schedule of charges and rate sheet is in what was fetched; product and FAQ pages are not.
+- **Operations endpoints are unauthenticated in this prototype.** `/admin` and the operations routes are intended to be run locally. This is a stated gap, not a design position.
 - **226 documents (~31% of the corpus) have no text layer.** They are scanned images and are not OCR'd. Pramaan cannot answer from them and says so rather than answering from a neighbouring document.
 - **The verifier matches lexically, not semantically.** It cannot guarantee entailment for arbitrary paraphrases. A correctly-worded but unusual answer can be blocked.
-- **Effective dates are recovered for 109 of 2,104 documents** — 29 printed and high-confidence, 73 inferred from filenames at capped confidence, which the interface labels differently.
+- **Effective dates are recovered for 109 documents** — 29 printed and high-confidence, 73 inferred from filenames at capped confidence, which the interface labels differently.
 - **Indirect prompt injection through the corpus is mitigated, not solved.** Retrieved text is labelled as data, instruction-like patterns inside evidence are stripped and counted, and affected answers are flagged. We do not claim immunity.
 - **Retrieval uses an English-only embedding model.** 54 predominantly-Devanagari documents are poorly retrievable.
 - **Answer coverage is bounded to templated intents.** Questions outside coverage refuse explicitly rather than guess.
@@ -71,7 +73,7 @@ Stated here rather than left for a reviewer to find.
 
 ## Crawling AU's site responsibly
 
-The crawler reads a bank's production website, so it is built not to hurt it: `robots.txt` honoured on every request including the browser path, 400 ms per-host pacing, single-threaded, and conditional requests (`If-None-Match` / `If-Modified-Since`) so a daily refresh re-downloads only what changed. Escalation destinations are resolved from documents the crawl actually fetched — never assembled in code.
+The crawler reads a bank's production website, so it is built not to hurt it: `robots.txt` honoured on every request including the browser path, 400 ms per-host pacing, single-threaded, and conditional requests (`If-None-Match` / `If-Modified-Since`) so a refresh re-downloads only what changed. Scheduled refresh is implemented and disabled in this prototype: AU began refusing our client on 19 December 2026, the crawler recorded each refusal and stopped, and we did not work around it. Escalation destinations are resolved from documents the crawl actually fetched — never assembled in code.
 
 ---
 
@@ -80,10 +82,22 @@ The crawler reads a bank's production website, so it is built not to hurt it: `r
 ```powershell
 python -m pip install -r requirements.txt
 python -m playwright install chromium
-python -m pramaan.ingest          # discover, fetch, extract into the ledger
-python -m pramaan.index --build   # build or incrementally extend the index
+python -m pramaan.ingest          # discover URLs; records them, fetches nothing
+python -m bench.harvest           # fetch and extract what discovery recorded
+python -m pramaan.index --build   # embed new or changed passages only
+python -m pramaan.runtime_cache --export   # publish the serving snapshot
 python -m uvicorn pramaan.api:app --host 0.0.0.0 --port 8000 --workers 1
 ```
+
+`ingest` only discovers. It writes a row per URL and fetches nothing, which is
+why a ledger can report thousands of documents while holding the bytes of a few
+hundred. `harvest` is the step that fetches; it is resumable and commits per
+document.
+
+The serving snapshot is bound to the ledger's revision, so after any manual
+corpus or index change `runtime_cache --export` must run before the API will
+load it. Without that step `/v1/health` reports the snapshot as stale rather
+than serving a mismatched index.
 
 The API serves HTTP in about 2 seconds and warms the encoder in the background for a further 16–31 seconds; `/v1/health` reports `encoder_ready`. Use one worker — multiple workers would each hold an independent index and refresh scheduler.
 
@@ -140,7 +154,7 @@ Results, with method and sample size, are reported in the submission deck.
 | `verify.py` | deterministic claim checking |
 | `guard.py` `routing.py` `contacts.py` | injection and PII defence, escalation to cited destinations |
 | `translate.py` `context.py` | parallel language templates, multi-turn context |
-| `api.py` `workers.py` `runtime_cache.py` `refresh.py` | serving, bounded concurrency, 24-hour refresh |
-| `bench/` | 169 tests, the evaluation benchmark and the scorer |
+| `api.py` `workers.py` `runtime_cache.py` `refresh.py` | serving, bounded concurrency, refresh (disabled here) |
+| `bench/` | the evaluation benchmark, scorer, human-scoring packet and 300+ tests |
 
 Licensed for evaluation as part of the AUreka hackathon. Not affiliated with or endorsed by AU Small Finance Bank.
