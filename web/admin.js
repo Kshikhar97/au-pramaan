@@ -1,12 +1,14 @@
 /* Render real ledger state into the supplied admin structure. */
+export function startAdmin(readToken,onUnauthorized){
 const text=(tag,value,parent,cls)=>{const n=document.createElement(tag);n.textContent=value;if(cls)n.className=cls;parent.append(n);return n;};
 const link=(url,label,parent)=>{try{const u=new URL(url);if(!['http:','https:'].includes(u.protocol))throw Error('URL');const a=text('a',label,parent);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';}catch(error){text('span','Unavailable source link',parent);}};
-const json=async(url,options)=>{const r=await fetch(url,options);if(!r.ok)throw Error('HTTP '+r.status);return r.json();};
+const json=async(url,options={})=>{const r=await fetch(url,{...options,cache:'no-store',headers:{...options.headers,Authorization:'Bearer '+readToken()}});if(r.status===401){onUnauthorized();throw Error('Unauthorized');}if(!r.ok)throw Error('HTTP '+r.status);return r.json();};
 let refreshing=false;const button=document.querySelector('.refresh');const queue=document.querySelector('.queue');const message=text('p','',document.querySelector('.masthead > div'),'note');message.setAttribute('role','status');
 async function load(){try{
  const [state,conflicts]=await Promise.all([json('/v1/crawl/status'),json('/v1/conflicts')]);
  const values=[state.indexed_documents,state.link_only_pdfs,state.refresh?.last_successful_refresh || state.last_successful_update || 'No successful run recorded',conflicts.families.length+(conflicts.subject_conflicts || []).length,state.scanned_documents];
- document.querySelectorAll('.state dd').forEach((dd,i)=>dd.textContent=values[i]??'Not recorded');button.disabled=refreshing || !!state.refresh?.active;
+ document.querySelectorAll('.state dd').forEach((dd,i)=>dd.textContent=values[i]??'Not recorded');button.disabled=!state.manual_refresh_enabled || refreshing || !!state.refresh?.active;
+ button.textContent=state.manual_refresh_enabled?'Refresh now':'Manual refresh disabled';
  message.textContent='Last source check: '+(state.last_checked || 'not recorded')+' · Refresh: '+(state.refresh?.status || 'not recorded');
  queue.replaceChildren();
  for(const change of state.content_changes || []){const article=text('article','',queue,'item');text('h3',change.previous_hash?'Source content changed':'Initial source capture (no prior hash)',article);link(change.url,change.url,article);text('p','Effective: '+(change.effective_date || 'Undated')+' · Checked: '+change.detected_at,article,'note');text('p','Previous hash: '+(change.previous_hash || 'not recorded')+' · New hash: '+change.new_hash,article,'note');}
@@ -23,4 +25,5 @@ async function load(){try{
  if(state.refresh?.last_job?.error)message.textContent+=' · '+state.refresh.last_job.error;
 }catch(error){message.textContent='Unable to read live operations: '+error.message;}}
 button.addEventListener('click',async()=>{refreshing=true;button.disabled=true;try{const result=await json('/v1/refresh',{method:'POST'});message.textContent='Refresh job '+result.job_id+' '+result.status;}catch(error){message.textContent='Refresh failed: '+error.message;}finally{refreshing=false;await load();}});
-load();setInterval(load,10000);
+load();const timer=setInterval(load,10000);return ()=>clearInterval(timer);
+}

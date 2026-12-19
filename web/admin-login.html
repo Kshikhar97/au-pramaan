@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Pramaan operations sign-in</title>
+<style>
+body{font:16px system-ui,sans-serif;color:#171c22;background:#f5f6f7;margin:0;padding:2rem}
+main{max-width:32rem;margin:10vh auto;background:white;padding:2rem;border:1px solid #dfe3e7;border-radius:8px}
+label,input,button{display:block;margin-top:1rem}input{box-sizing:border-box;width:100%;padding:.75rem}button{padding:.7rem 1rem;cursor:pointer}
+:focus-visible{outline:2px solid #175cd3;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Content operations</h1>
+<p>Enter the operations token for this page session. It is cleared when you leave or reload this page.</p>
+<form autocomplete="off">
+<label for="token">Operations token</label>
+<input id="token" type="password" autocomplete="off" spellcheck="false" required>
+<button type="submit">Open operations</button>
+<p role="status" aria-live="polite"></p>
+</form>
+</main>
+<script type="module">
+let token='',stop;
+const form=document.querySelector('form'),input=document.querySelector('#token'),status=document.querySelector('[role=status]');
+function logout(){token='';stop?.();location.replace('/admin/login');}
+form.addEventListener('submit',async event=>{
+ event.preventDefault();token=input.value;input.value='';status.textContent='Checking access…';
+ try{
+  const response=await fetch('/admin',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+  if(!response.ok){token='';status.textContent='Unable to authorize operations access.';return;}
+  const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+  doc.querySelectorAll('script').forEach(node=>node.remove());
+  document.head.querySelector('style')?.remove();doc.querySelectorAll('head style,head link[rel=stylesheet]').forEach(node=>document.head.append(node));
+  document.body.replaceChildren(...doc.body.childNodes);
+  const exit=document.createElement('button');exit.type='button';exit.textContent='Sign out';exit.addEventListener('click',logout);document.querySelector('.masthead').append(exit);
+  const {startAdmin}=await import('/web/admin.js');stop=startAdmin(()=>token,logout);
+ }catch(error){token='';status.textContent='Unable to open operations. Reload and try again.';}
+});
+window.addEventListener('pagehide',()=>{token='';stop?.();});
+</script>
+</body>
+</html>

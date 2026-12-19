@@ -62,7 +62,7 @@ answer + evidence
 Stated here rather than left for a reviewer to find.
 
 - **The corpus is AU's published PDFs, not its web pages.** 2,106 documents were discovered; 736 were fetched — 732 PDFs and four web pages — before AU's edge began refusing automated clients on 19 December 2026. 41 documents carry a recorded 403. Every schedule of charges and rate sheet is in what was fetched; product and FAQ pages are not.
-- **Operations endpoints are unauthenticated in this prototype.** `/admin` and the operations routes are intended to be run locally. This is a stated gap, not a design position.
+- **Operations access is a shared token, not an identity system.** `/admin` and the operations routes require a bearer token held in the server environment. There is one token for everyone who holds it: no per-operator identity, no roles, no revocation, no audit of who acted. It is a boundary, not production SSO.
 - **226 documents (~31% of the corpus) have no text layer.** They are scanned images and are not OCR'd. Pramaan cannot answer from them and says so rather than answering from a neighbouring document.
 - **The verifier matches lexically, not semantically.** It cannot guarantee entailment for arbitrary paraphrases. A correctly-worded but unusual answer can be blocked.
 - **Effective dates are recovered for 109 documents** — 29 printed and high-confidence, 73 inferred from filenames at capped confidence, which the interface labels differently.
@@ -86,7 +86,7 @@ python -m pramaan.ingest          # discover URLs; records them, fetches nothing
 python -m bench.harvest           # fetch and extract what discovery recorded
 python -m pramaan.index --build   # embed new or changed passages only
 python -m pramaan.runtime_cache --export   # publish the serving snapshot
-python -m uvicorn pramaan.api:app --host 0.0.0.0 --port 8000 --workers 1
+python -m uvicorn pramaan.api:app --host 127.0.0.1 --port 8000 --workers 1 --no-proxy-headers
 ```
 
 `ingest` only discovers. It writes a row per URL and fetches nothing, which is
@@ -104,10 +104,12 @@ The API serves HTTP in about 2 seconds and warms the encoder in the background f
 | Path | What it is |
 | --- | --- |
 | `/` | the customer widget |
-| `/admin` | crawl status, refresh failures, conflict queue |
+| `/admin/login` | public token-entry shell; no operations data |
+| `/admin` | authenticated crawl status, refresh failures, conflict queue |
 | `/docs` | OpenAPI |
 | `POST /v1/ask` | `question`, `language`, optional `session_id`, `k` |
-| `GET /v1/health` · `GET /v1/crawl/status` · `GET /v1/conflicts` · `POST /v1/refresh` | operations |
+| `GET /v1/health` | public readiness only |
+| `GET /v1/operations/health` · `GET /v1/crawl/status` · `GET /v1/conflicts` · `POST /v1/refresh` | bearer-token protected operations |
 
 Embedding in a page:
 
@@ -117,6 +119,28 @@ Embedding in a page:
 ```
 
 A custom element in a shadow root, so host styles cannot reach it. Voice input uses Web Speech with `en-IN` and `hi-IN`, requested on a click, with typed input always available. Set `PRAMAAN_ALLOWED_ORIGINS` when serving the widget from another host.
+
+### Prototype operations boundary and client limiter
+
+Set `PRAMAAN_ADMIN_TOKEN` in the server environment before launch. There is no default token: unset or empty refuses every protected route with the same 401 as a wrong token. Send `Authorization: Bearer <token>`; OpenAPI documents the bearer scheme. `/admin` and its static alias `/web/admin.html` are protected too. Open `/admin/login` to enter a token: it is held in a page-session JavaScript variable, cleared on sign-out or reload, and never put in localStorage, sessionStorage, a cookie or a URL. The password field is cleared on submission. Do not put a token in a script snippet or commit it. This shared-token prototype is **not production SSO**, role-based access control, or a full deployment security boundary; use HTTPS for non-local transport and restrict network exposure.
+
+Manual refresh separately requires `PRAMAAN_MANUAL_REFRESH_ENABLED=1`. Every other value, including unset, disables it even for an authenticated operator (403). The admin button reflects that flag. This does not change the scheduled-refresh switch: **keep `PRAMAAN_SCHEDULE_REFRESH=0` while AU requests are prohibited**. No manual or scheduled AU traffic is needed for the cached demo.
+
+PowerShell setup (run before starting the server; changing a different shell's environment does not reconfigure an existing process):
+
+```powershell
+$secureAdminToken = Read-Host 'Operations token' -AsSecureString
+$env:PRAMAAN_ADMIN_TOKEN = [System.Net.NetworkCredential]::new('', $secureAdminToken).Password
+Remove-Variable secureAdminToken
+$env:PRAMAAN_MANUAL_REFRESH_ENABLED = '0' # stay off during the demo
+$env:PRAMAAN_SCHEDULE_REFRESH = '0'
+# Only after explicit permission to contact AU, enable manual refresh with:
+# $env:PRAMAAN_MANUAL_REFRESH_ENABLED = '1'
+```
+
+`POST /v1/ask` has an in-memory token bucket per socket client address: `PRAMAAN_ASK_BURST=240`, `PRAMAAN_ASK_RATE_PER_SECOND=2` by default. Excess requests receive 429, `Retry-After` in whole seconds, `X-RateLimit-Limit`, and a JSON detail stating both limits. Capacity refills with monotonic time; client keys are bounded and idle buckets expire. Invalid/non-positive configuration fails startup. The default leaves the entire 60-question benchmark plus the 5/10/20/40 burst curve (135 requests) below the initial capacity even with no refill. The worker queue remains a separate overload boundary.
+
+Use `--no-proxy-headers` as above so an incoming forwarded header cannot redefine the socket client. All users behind a proxy/NAT share that visible address; proxy-aware identity and distributed enforcement are out of scope. This is a **per-client limiter on one endpoint in one process**, not satisfaction of Task 6's broader production rate-limiting requirement. It resets on process restart and is independent per worker. No runtime dependency was added. Rollback of coherent ledger/vector/metadata generations remains outside this change.
 
 ---
 

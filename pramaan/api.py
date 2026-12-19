@@ -13,7 +13,7 @@ import re
 import sqlite3
 import time
 
-from fastapi import FastAPI,HTTPException,Request
+from fastapi import Depends,FastAPI,HTTPException,Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse,JSONResponse
 from fastapi.exceptions import RequestValidationError
@@ -25,8 +25,20 @@ from .routing import classify,Route
 from .arbitrate import Candidate,arbitrate
 from .index import model
 from .retrieve import Retriever
+from .access import ClientLimiter,require_admin
 
 ROOT=Path(__file__).resolve().parent.parent
+
+
+class PublicAssets(StaticFiles):
+    """Serve the admin document only through its explicitly authenticated routes."""
+    async def get_response(self,path: str,scope):
+        # Windows filesystems are case-insensitive; a differently cased static
+        # URL must not bypass the exact /web/admin.html authenticated route.
+        filename=path.replace('\\','/').split('/')[-1].split(':',1)[0].rstrip(' .').casefold()
+        if filename=='admin.html':
+            raise HTTPException(401,'Unauthorized',headers={'WWW-Authenticate':'Bearer','Cache-Control':'no-store'})
+        return await super().get_response(path,scope)
 
 
 class AskRequest(BaseModel):
@@ -278,6 +290,9 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
         app.state.warm_error=None
         app.state.encoder_warm_seconds=None
         app.state.inference_requests=0
+        app.state.client_limiter=ClientLimiter(
+            burst=int(os.getenv('PRAMAAN_ASK_BURST') or '240'),
+            rate=float(os.getenv('PRAMAAN_ASK_RATE_PER_SECOND') or '2'))
         async def warm_encoder() -> None:
             if not hasattr(app.state.engine,'warm'):return
             started=time.perf_counter()
@@ -309,15 +324,28 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
     async def invalid_request(request: Request,exc: RequestValidationError) -> JSONResponse:
         """Never echo raw validated fields, which may contain volunteered identifiers."""
         return JSONResponse(safe_response('Please check the request format and question length. Do not include personal identifiers.','invalid_request'),status_code=422)
-    app.add_middleware(CORSMiddleware,allow_origins=os.getenv('PRAMAAN_ALLOWED_ORIGINS','*').split(','),allow_methods=['GET','POST'],allow_headers=['Content-Type'],allow_credentials=False)
+    app.add_middleware(CORSMiddleware,allow_origins=os.getenv('PRAMAAN_ALLOWED_ORIGINS','*').split(','),allow_methods=['GET','POST'],allow_headers=['Content-Type','Authorization'],allow_credentials=False)
+
+    async def limit_client(request: Request) -> None:
+        limiter=app.state.client_limiter
+        delay=limiter.take(request.client.host if request.client else 'unknown')
+        if delay:
+            raise HTTPException(429,{'message':'Per-client request limit exceeded',
+                                   'burst':limiter.burst,'refill_per_second':limiter.rate},
+                                headers={'Retry-After':str(delay),'X-RateLimit-Limit':str(limiter.burst),'Cache-Control':'no-store'})
 
     @app.get('/v1/health')
     async def health() -> dict:
-        """Report readiness and the resident startup-load count."""
-        return {'status':'unavailable' if app.state.warm_error else 'ok','ready':not bool(app.state.warm_error),'encoder_ready':getattr(app.state.engine,'encoder_ready',True),'encoder_error':app.state.warm_error,'encoder_warm_seconds':app.state.encoder_warm_seconds,'inference_requests':app.state.inference_requests,'queue_depth':app.state.workers.queue.qsize(),'chunk_count':app.state.engine.chunk_count,
+        """Public readiness only; operational diagnostics require the admin token."""
+        return {'status':'unavailable' if app.state.warm_error else 'ok','ready':not bool(app.state.warm_error),
+                'encoder_ready':getattr(app.state.engine,'encoder_ready',True),'encoder_error':bool(app.state.warm_error)}
+
+    @app.get('/v1/operations/health',dependencies=[Depends(require_admin)])
+    async def operations_health() -> dict:
+        return {**await health(),'encoder_warm_seconds':app.state.encoder_warm_seconds,'inference_requests':app.state.inference_requests,'queue_depth':app.state.workers.queue.qsize(),'chunk_count':app.state.engine.chunk_count,
                 'startup_seconds':app.state.startup_seconds,'startup_index_loads':app.state.startup_loads,'uptime_seconds':time.monotonic()-app.state.started}
 
-    @app.post('/v1/ask')
+    @app.post('/v1/ask',dependencies=[Depends(limit_client)])
     async def ask(request: AskRequest) -> dict:
         """Answer from cached evidence without blocking the event loop."""
         if not request.question.strip(): raise HTTPException(422,'Question cannot be whitespace')
@@ -364,22 +392,25 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
         from .translate import COVERAGE,GLOSSARY
         return {'intents':COVERAGE,'glossary':GLOSSARY,'mode':'deterministic_parallel_templates','limitations':['Captured catalogue is not a completeness guarantee','Product comparison covers names/categories, not unverified fees or balances','FD coverage uses published month/day brackets and annual-rate columns','Hindi and Hinglish are a closed banking vocabulary, not general translation','Arbitrary definition text has no Hindi/Hinglish template']}
 
-    @app.get('/v1/crawl/status')
+    @app.get('/v1/crawl/status',dependencies=[Depends(require_admin)])
     async def status() -> dict:
         """Read real crawl timestamps, failure details and scheduler state."""
         result=await asyncio.to_thread(crawl_status)
         service=app.state.refresh_service
         result['refresh']=await asyncio.to_thread(service.status) if service else {'status':'not_configured'}
+        result['manual_refresh_enabled']=os.getenv('PRAMAAN_MANUAL_REFRESH_ENABLED')=='1'
         return result
 
-    @app.post('/v1/refresh',status_code=202)
+    @app.post('/v1/refresh',status_code=202,dependencies=[Depends(require_admin)])
     async def refresh() -> dict:
         """Start a non-overlapping refresh job; no fake completion response."""
+        if os.getenv('PRAMAAN_MANUAL_REFRESH_ENABLED')!='1':
+            raise HTTPException(403,'Manual refresh is disabled')
         service=app.state.refresh_service
         if service is None: raise HTTPException(503,'Refresh service is not configured')
         return await service.trigger('manual')
 
-    @app.get('/v1/conflicts')
+    @app.get('/v1/conflicts',dependencies=[Depends(require_admin)])
     async def conflicts() -> dict:
         """Expose version arbitration evidence without hiding older documents."""
         return await asyncio.to_thread(conflict_queue)
@@ -391,14 +422,20 @@ def create_app(engine_factory: Callable[[],EvidenceEngine] = EvidenceEngine) -> 
         if not path.exists(): raise HTTPException(503,'Demo host is not installed')
         return FileResponse(path)
 
-    @app.get('/admin')
+    @app.get('/admin/login',include_in_schema=False)
+    async def admin_login() -> FileResponse:
+        """Public inert sign-in shell; it contains no operations data or token."""
+        return FileResponse(ROOT/'web'/'admin-login.html',headers={'Cache-Control':'no-store'})
+
+    @app.get('/web/admin.html',dependencies=[Depends(require_admin)],include_in_schema=False)
+    @app.get('/admin',dependencies=[Depends(require_admin)])
     async def admin() -> FileResponse:
         """Serve the crawl and conflict admin view."""
         path=ROOT/'web'/'admin.html'
         if not path.exists(): raise HTTPException(503,'Admin page is not installed')
-        return FileResponse(path)
+        return FileResponse(path,headers={'Cache-Control':'no-store'})
 
-    app.mount('/web',StaticFiles(directory=ROOT/'web'),name='web')
+    app.mount('/web',PublicAssets(directory=ROOT/'web'),name='web')
     return app
 
 

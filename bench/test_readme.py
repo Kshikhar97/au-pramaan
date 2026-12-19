@@ -58,8 +58,15 @@ class HonestCountTests(unittest.TestCase):
         self.assertNotIn('daily refresh', self.text)
         self.assertIn('implemented and disabled', self.text)
 
-    def test_the_unauthenticated_admin_gap_is_stated(self):
-        self.assertIn('unauthenticated in this prototype', self.text)
+    def test_the_operations_boundary_is_described_without_overclaiming(self):
+        """A shared token is a boundary. Calling it access control would overstate it."""
+        self.assertIn('shared token, not an identity system', self.text)
+        self.assertIn('not production SSO', self.text)
+        self.assertNotIn('unauthenticated in this prototype', self.text,
+                         'the gap was closed; the limitation must describe what exists')
+
+    def test_the_limiter_is_not_claimed_as_production_rate_limiting(self):
+        self.assertIn('per-client limiter on one endpoint in one process', self.text)
 
     def test_no_hardcoded_test_count_can_go_stale(self):
         self.assertNotRegex(self.text, r'\b\d{2,4} tests\b')
