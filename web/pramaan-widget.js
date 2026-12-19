@@ -14,6 +14,26 @@ const documentName=citation=>{
   if(name)return name;}catch(error){}
  return 'Open source document';
 };
+const STATE={
+ // The deck names four states and their colours: green for a verified claim,
+ // amber where something needs the customer's attention, grey for an honest
+ // refusal. Never red -- declining to guess is not an error. Until now the
+ // state lived only in the JSON, and a verified clarification on screen was
+ // indistinguishable from a settled answer.
+ clarify:['Clarification','is-disputed'],
+ cannot_confirm:['Cannot confirm','is-unknown'],
+ escalated:['Official support','is-unknown'],
+ refused:['Refused','is-unknown'],
+ warming_up:['Starting up','is-unknown'],
+ unavailable:['Unavailable','is-unknown'],
+ queue_full:['Busy','is-unknown'],
+ timeout:['Timed out','is-unknown'],
+};
+const stateOf=(data,conflict)=>{
+ if(conflict)return ['Conflict disclosed','is-disputed'];
+ if(data.status==='answered')return data.verified?['Verified','']:['Answer — not verified','is-unknown'];
+ return STATE[data.status] || [data.status || 'Response','is-unknown'];
+};
 const text=(tag,value,parent,cls)=>{const node=document.createElement(tag);node.textContent=value;if(cls)node.className=cls;if(parent)parent.append(node);return node;};
 const link=(url,label,parent)=>{try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw Error('Unsupported URL');const a=text('a',label,parent);a.href=parsed.href;a.target='_blank';a.rel='noopener noreferrer';return a;}catch(error){return text('span','Source link unavailable',parent);}};
 class PramaanWidget extends HTMLElement {
@@ -66,7 +86,11 @@ class PramaanWidget extends HTMLElement {
   this.transcript.scrollTop=Math.max(0,this.transcript.scrollTop+offset);
  }
  render(data){
-  const root=text('div','',this.transcript,'answer');this.answer=root;text('p',data.answer,root);
+  const root=text('div','',this.transcript,'answer');this.answer=root;
+  const amounts=new Set((data.facts || []).map(f=>(f.fields || {}).amount).filter(Boolean));
+  const [label,tone]=stateOf(data,amounts.size>1);
+  text('span',label,root,tone?'stamp '+tone:'stamp');
+  text('p',data.answer,root);
   const unknown=!data.verified || data.status==='cannot_confirm';
   for(const citation of data.citations || []){
    const rail=text('div','',root,'evidence'+(unknown?' is-unknown':''));text('p',citation.quote,rail,'quote');const dl=text('dl','',rail,'provenance');
@@ -79,10 +103,8 @@ class PramaanWidget extends HTMLElement {
    const section=citation.section || (catalogue?'Official product link — no section applies':'Unknown — no reliable section attribution');
    for(const [label,value] of [['Section',section],['Effective',citation.effective_date || 'Unknown — not substituted'],['Checked',citation.last_checked || 'Not recorded']]){text('dt',label,dl);text('dd',value,dl);}
   }
-  // Structural, not textual. Testing the English sentence meant the Hindi and
-  // Hinglish frames -- which say the same thing in their own words -- silently
-  // lost the conflict disclosure, on the one question built to demonstrate it.
-  const amounts=new Set((data.facts || []).map(f=>(f.fields || {}).amount).filter(Boolean));
+  // Structural, not textual: the English sentence test lost this panel in the
+  // Hindi and Hinglish frames, on the one question built to demonstrate it.
   if(amounts.size>1){
    const details=text('details','',root,'conflict');text('summary','Published figures differ — review product conditions and dates',details);const body=text('div','',details,'conflict-body');
    for(const c of data.citations || []){const p=text('p',(c.effective_date || 'Undated')+' · '+(c.section || 'Unknown section')+' · ',body);link(c.url,documentName(c),p);}

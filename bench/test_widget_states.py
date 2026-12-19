@@ -123,3 +123,57 @@ class DocumentNameTests(unittest.TestCase):
         body = body[:body.index('};')]
         self.assertIn('catch(error){}', body)
         self.assertIn("return 'Open source document';", body)
+
+
+class AnswerStateLabelTests(unittest.TestCase):
+    """The state must be on the screen, not only in the JSON.
+
+    render() used to distinguish states by prose, the presence of chips and a
+    rail colour, so a verified clarification looked like a settled answer and a
+    refusal looked like a service failure. The deck claims four honest states;
+    the interface has to show which one the customer is in.
+    """
+
+    def setUp(self):
+        self.source = WIDGET.read_text(encoding='utf-8')
+        self.table = self.source[self.source.index('const STATE='):
+                                 self.source.index('const stateOf=')]
+        self.resolver = self.source[self.source.index('const stateOf='):
+                                    self.source.index('const text=')]
+
+    def test_every_status_the_api_returns_has_a_label(self):
+        for status in ('clarify', 'cannot_confirm', 'escalated', 'refused',
+                       'warming_up', 'unavailable', 'queue_full', 'timeout'):
+            with self.subTest(status=status):
+                self.assertIn(status + ':', self.table)
+
+    def test_an_unknown_status_still_renders_rather_than_crashing(self):
+        self.assertIn("STATE[data.status] || [data.status || 'Response'", self.resolver)
+
+    def test_a_verified_answer_is_the_only_green_state(self):
+        self.assertIn("data.verified?['Verified','']", self.resolver)
+        self.assertNotIn("''", self.table, 'no table entry may claim the verified tone')
+
+    def test_an_unverified_answer_does_not_borrow_the_verified_tone(self):
+        self.assertIn("['Answer — not verified','is-unknown']", self.resolver)
+
+    def test_a_conflict_outranks_the_status(self):
+        """A conflict arrives as a clarification; the panel is the real state."""
+        self.assertRegex(self.resolver, r"if\(conflict\)return \['Conflict disclosed'")
+
+    def test_refusal_is_never_an_error_colour(self):
+        self.assertNotIn('is-error', self.source)
+        self.assertNotIn('danger', self.source)
+        for status in ('refused', 'cannot_confirm'):
+            entry = next(l for l in self.table.splitlines() if l.strip().startswith(status + ':'))
+            self.assertIn('is-unknown', entry, 'declining to guess is not an error')
+
+    def test_the_label_is_rendered_before_the_answer_text(self):
+        render = self.source[self.source.index(' render(data){'):]
+        self.assertLess(render.index("'stamp"), render.index("text('p',data.answer"))
+
+    def test_the_label_uses_a_class_both_stylesheets_already_define(self):
+        for page in ('web/index.html', 'design/index.html'):
+            with self.subTest(page=page):
+                self.assertIn('.stamp {',
+                              (WIDGET.parent.parent / page).read_text(encoding='utf-8'))
