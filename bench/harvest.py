@@ -40,6 +40,10 @@ from pramaan.fetch import fetch
 
 UNFETCHED = "http_status IS NULL"
 
+# Below this many cached pages the repeated-block filter cannot tell a site's
+# furniture from its content, and marks headings and labels as boilerplate.
+MINIMUM_TRAINING_PAGES = 25
+
 
 def pending(conn, *, kind: str | None = None, limit: int | None = None) -> list[dict]:
     """Documents discovered but never fetched, oldest discovery first."""
@@ -112,15 +116,19 @@ def learn_chrome(conn) -> dict:
 
     The filter needs a block to appear on a majority of pages before it counts
     as chrome. Trained on two pages that threshold is two, so anything the two
-    share is discarded -- and anything a real page repeats is kept. It is only
-    meaningful once the pages are actually here.
+    share is discarded: the heading "Fixed Deposits" and the label "Apply now"
+    were both being deleted from pages as boilerplate. A sample this small does
+    not distinguish a site's furniture from its content, so below the floor the
+    filter is left untrained rather than trained badly.
     """
     paths = [Path(row["raw_path"]) for row in conn.execute(
         "SELECT raw_path FROM documents WHERE kind='html' AND raw_path IS NOT NULL")]
     pages = [p.read_bytes() for p in paths if p.is_file()]
-    if len(pages) < 3:
+    if len(pages) < MINIMUM_TRAINING_PAGES:
         return {"trained": False, "pages": len(pages),
-                "reason": "fewer than three cached pages; the filter would learn noise"}
+                "reason": f"fewer than {MINIMUM_TRAINING_PAGES} cached pages; a filter "
+                          "trained on this few deletes real content as boilerplate",
+                "existing_filter_left_in_place": html_chrome.PATH.exists()}
     training = html_chrome.learn(pages)
     html_chrome.PATH.parent.mkdir(parents=True, exist_ok=True)
     html_chrome.PATH.write_text(json.dumps(training, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -200,7 +208,10 @@ def main() -> None:
             report["extract"] = extract_all(conn, documents) if documents else {"attempted": 0}
 
         report["corpus"] = corpus(conn)
-        print(json.dumps(report, indent=2, ensure_ascii=False))
+        # Escaped, not raw: a Windows console is cp1252, several AU documents
+        # carry Devanagari titles, and a UnicodeEncodeError here would throw
+        # away the report for a run that had already succeeded.
+        print(json.dumps(report, indent=2))
         awaiting = report["corpus"]["awaiting_embedding"] or 0
         if awaiting:
             print(f"\n{awaiting} chunks await embedding. Next:\n"

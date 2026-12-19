@@ -6,6 +6,7 @@ of a few hundred, with nothing in the pipeline that notices the difference.
 The second failure is subtler -- a crawl that dies on page 40 of 1,400 and
 leaves the ledger in a state nobody can resume from.
 """
+import json
 import sqlite3
 import unittest
 from pathlib import Path
@@ -132,28 +133,45 @@ class ExtractionTests(unittest.TestCase):
 class ChromeTrainingTests(unittest.TestCase):
     """A boilerplate filter trained on two pages learns whatever those two share."""
 
+    def _pages(self, directory: str, count: int):
+        conn = ledger.connect(':memory:')
+        for n in range(count):
+            raw = Path(directory) / f'{n}.html'
+            raw.write_bytes(b'<html><body><p>Shared footer</p><p>Unique ' +
+                            str(n).encode() + b'</p></body></html>')
+            ledger.upsert_document(conn, f'https://b.in/{n}', 'html', 'sitemap',
+                                   http_status=200, raw_path=str(raw))
+        conn.commit()
+        return conn
+
     def test_refuses_to_train_on_too_few_pages(self):
-        conn = _ledger(('https://b.in/a', 'html', 200))
-        conn.execute("UPDATE documents SET raw_path='/nonexistent.html'")
-        result = harvest.learn_chrome(conn)
+        """Two pages taught the live filter that 'Fixed Deposits' was boilerplate."""
+        with TemporaryDirectory() as directory:
+            conn = self._pages(directory, 2)
+            result = harvest.learn_chrome(conn)
         self.assertFalse(result['trained'])
-        self.assertIn('three', result['reason'])
+        self.assertEqual(result['pages'], 2)
+        self.assertIn('boilerplate', result['reason'])
+
+    def test_a_declined_training_run_does_not_write_a_filter(self):
+        with TemporaryDirectory() as directory:
+            conn = self._pages(directory, 2)
+            path = Path(directory) / 'chrome.json'
+            with mock.patch.object(harvest.html_chrome, 'PATH', path):
+                harvest.learn_chrome(conn)
+            self.assertFalse(path.exists())
 
     def test_trains_once_there_are_enough_pages(self):
         with TemporaryDirectory() as directory:
-            conn = ledger.connect(':memory:')
-            for n in range(4):
-                raw = Path(directory) / f'{n}.html'
-                raw.write_bytes(b'<html><body><p>Shared footer</p><p>Unique ' +
-                                str(n).encode() + b'</p></body></html>')
-                ledger.upsert_document(conn, f'https://b.in/{n}', 'html', 'sitemap',
-                                       http_status=200, raw_path=str(raw))
-            conn.commit()
-            with mock.patch.object(harvest.html_chrome, 'PATH',
-                                   Path(directory) / 'chrome.json'):
+            conn = self._pages(directory, harvest.MINIMUM_TRAINING_PAGES)
+            path = Path(directory) / 'chrome.json'
+            with mock.patch.object(harvest.html_chrome, 'PATH', path):
                 result = harvest.learn_chrome(conn)
             self.assertTrue(result['trained'])
-            self.assertEqual(result['pages'], 4)
+            self.assertEqual(result['pages'], harvest.MINIMUM_TRAINING_PAGES)
+            self.assertTrue(path.exists())
+            self.assertIn('shared footer', json.loads(path.read_text(encoding='utf-8'))['blocks'],
+                          'the block every page repeats is what should be learned')
 
 
 class CorpusReportTests(unittest.TestCase):

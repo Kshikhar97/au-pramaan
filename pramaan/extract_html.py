@@ -81,12 +81,21 @@ def _parse(html: bytes, url: str) -> tuple[list[Chunk], str]:
     chrome=load()
     tree = LexborHTMLParser(html)
     def prune(node) -> None:
-        if node.tag != '-text' and normalize(node.text(separator=' ',strip=True)) in chrome:
-            node.decompose();return
+        # Each child is tested and removed by its parent, so decompose() is
+        # never reached on the node pruning starts from. lexbor refuses to
+        # decompose the root, and a page whose whole text matches a learned
+        # block -- which a filter trained on too few pages will produce -- used
+        # to raise there and lose the page outright. walk() applies the same
+        # test per node, so such a page still yields nothing; it just does so
+        # by extracting nothing rather than by throwing.
         child=node.child
         while child is not None:
             following=child.next
-            if child.tag != '-text':prune(child)
+            if child.tag != '-text':
+                if normalize(child.text(separator=' ',strip=True)) in chrome:
+                    child.decompose()
+                else:
+                    prune(child)
             child=following
     if tree.root is not None:prune(tree.root)
     for node in tree.css('script,style,nav,footer,header,aside,form,button,[role="navigation"],[role="menu"],[role="button"],[aria-roledescription="carousel"],[data-calculator-config],[id*="cookie"],[class*="cookie"],[id*="Cookie"],[class*="Cookie"]'):

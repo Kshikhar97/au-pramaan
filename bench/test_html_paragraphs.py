@@ -7,7 +7,9 @@ ever became a chunk. Only tables survived -- which is why answers drawn from
 web pages read as table fragments.
 """
 import unittest
+from unittest import mock
 
+from pramaan import html_chrome
 from pramaan.extract_html import _nests_block, _parse
 from selectolax.lexbor import LexborHTMLParser
 
@@ -17,8 +19,16 @@ SECOND = ('Premature withdrawal of a fixed deposit attracts a penalty of 1.00% o
           'rate applicable for the period the deposit was actually held.')
 
 
-def _chunks(body: bytes):
-    return _parse(b'<html><body>' + body + b'</body></html>', 'https://b.in/x')[0]
+def _chunks(body: bytes, *, chrome: set[str] | None = None):
+    """Extract with an explicit chrome vocabulary.
+
+    These tests must not read whatever html_chrome.json happens to sit in the
+    data directory: a filter trained on a handful of pages marks real headings
+    as boilerplate, and a test that silently inherits it reports a bug in the
+    extractor that is really a bug in the training set.
+    """
+    with mock.patch.object(html_chrome, 'load', return_value=chrome or set()):
+        return _parse(b'<html><body>' + body + b'</body></html>', 'https://b.in/x')[0]
 
 
 class NestingTests(unittest.TestCase):
@@ -75,6 +85,31 @@ class ParagraphExtractionTests(unittest.TestCase):
 
     def test_a_link_is_navigation_not_a_passage(self):
         self.assertEqual(_chunks(b'<a href="/x">' + SENTENCE.encode() + b'</a>'), [])
+
+
+class ChromeFilterTests(unittest.TestCase):
+    """A learned block must suppress content, never destroy the document.
+
+    These guard a crash found on Windows against a filter trained on two
+    pages: a page whose entire text matched a learned block reached
+    `node.decompose()` on the root and raised SelectolaxError, losing the page.
+    """
+
+    def test_a_page_that_is_entirely_chrome_yields_nothing_and_does_not_raise(self):
+        self.assertEqual(_chunks(b'<p>Apply now</p>', chrome={'apply now'}), [])
+
+    def test_a_learned_block_is_removed_without_taking_the_page_with_it(self):
+        chunks = _chunks(b'<p>Apply now</p><p>' + SENTENCE.encode() + b'</p>',
+                         chrome={'apply now'})
+        self.assertEqual(len(chunks), 1)
+        self.assertEqual(chunks[0].text, SENTENCE)
+
+    def test_an_over_broad_filter_cannot_silently_empty_a_real_page(self):
+        """Training on too few pages marks headings as chrome; it must not crash."""
+        chunks = _chunks(b'<h1>Fixed Deposits</h1><p>' + SENTENCE.encode() + b'</p>',
+                         chrome={'fixed deposits'})
+        self.assertEqual(len(chunks), 1)
+        self.assertIsNone(chunks[0].section, 'the heading was filtered, not the page')
 
 
 if __name__ == '__main__':

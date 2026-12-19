@@ -52,7 +52,9 @@ class ContactResolutionTests(unittest.TestCase):
         from pathlib import Path
         root = Path(contacts.__file__).parent
         for module in root.glob('*.py'):
-            self.assertNotIn('/support/contact-us', module.read_text(),
+            # Explicit encoding: the package carries Devanagari in its Hindi
+            # templates, and Windows defaults read_text() to cp1252.
+            self.assertNotIn('/support/contact-us', module.read_text(encoding='utf-8'),
                              f'{module.name} constructs a support URL')
 
 
