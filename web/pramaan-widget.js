@@ -68,7 +68,11 @@ class PramaanWidget extends HTMLElement {
    const section=citation.section || (catalogue?'Official product link — no section applies':'Unknown — no reliable section attribution');
    for(const [label,value] of [['Section',section],['Effective',citation.effective_date || 'Unknown — not substituted'],['Checked',citation.last_checked || 'Not recorded']]){text('dt',label,dl);text('dd',value,dl);}
   }
-  if(/Other live AU documents/i.test(data.answer)){
+  // Structural, not textual. Testing the English sentence meant the Hindi and
+  // Hinglish frames -- which say the same thing in their own words -- silently
+  // lost the conflict disclosure, on the one question built to demonstrate it.
+  const amounts=new Set((data.facts || []).map(f=>(f.fields || {}).amount).filter(Boolean));
+  if(amounts.size>1){
    const details=text('details','',root,'conflict');text('summary','Published figures differ — review product conditions and dates',details);const body=text('div','',details,'conflict-body');
    for(const c of data.citations || []){const p=text('p',(c.effective_date || 'Undated')+' · '+(c.section || 'Unknown section')+' · ',body);link(c.url,c.title || 'Source document',p);}
   }
