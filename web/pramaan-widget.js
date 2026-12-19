@@ -42,10 +42,20 @@ class PramaanWidget extends HTMLElement {
   try{const base=(this.getAttribute('api-base') || assets.origin).replace(/\/$/,'');const response=await fetch(base+'/v1/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,language:this.language.value,session_id:this.session}),signal:AbortSignal.timeout(45000)});
    const data=await response.json();asked.textContent=data.display_question || '[Question withheld]';if(!response.ok && !data.answer)throw Error('HTTP '+response.status);this.session=data.session_id || this.session;this.render(data);this.status.textContent='';
   }catch(error){this.render({status:'cannot_confirm',answer:'I cannot complete the request right now. Please try again. '+error.message,citations:[]});this.status.textContent='Request failed.';}
-  finally{this.pending=false;send.disabled=false;this.transcript.scrollTop=this.transcript.scrollHeight;}
+  finally{this.pending=false;send.disabled=false;this.reveal();}
+ }
+ reveal(){
+  // Bring the start of the new answer to the top of the transcript, not the
+  // bottom of the scroll. Evidence rails are taller than the answer they
+  // support, so scrolling to the end left the answer above the viewport and
+  // the reader looking at provenance for a sentence they had not seen.
+  const answer=this.answer;
+  if(!answer){this.transcript.scrollTop=this.transcript.scrollHeight;return;}
+  const offset=answer.getBoundingClientRect().top-this.transcript.getBoundingClientRect().top;
+  this.transcript.scrollTop=Math.max(0,this.transcript.scrollTop+offset);
  }
  render(data){
-  const root=text('div','',this.transcript,'answer');text('p',data.answer,root);
+  const root=text('div','',this.transcript,'answer');this.answer=root;text('p',data.answer,root);
   const unknown=!data.verified || data.status==='cannot_confirm';
   for(const citation of data.citations || []){
    const rail=text('div','',root,'evidence'+(unknown?' is-unknown':''));text('p',citation.quote,rail,'quote');const dl=text('dl','',rail,'provenance');
@@ -58,7 +68,11 @@ class PramaanWidget extends HTMLElement {
    const section=citation.section || (catalogue?'Official product link — no section applies':'Unknown — no reliable section attribution');
    for(const [label,value] of [['Section',section],['Effective',citation.effective_date || 'Unknown — not substituted'],['Checked',citation.last_checked || 'Not recorded']]){text('dt',label,dl);text('dd',value,dl);}
   }
-  if(/Other live AU documents/i.test(data.answer)){
+  // Structural, not textual. Testing the English sentence meant the Hindi and
+  // Hinglish frames -- which say the same thing in their own words -- silently
+  // lost the conflict disclosure, on the one question built to demonstrate it.
+  const amounts=new Set((data.facts || []).map(f=>(f.fields || {}).amount).filter(Boolean));
+  if(amounts.size>1){
    const details=text('details','',root,'conflict');text('summary','Published figures differ — review product conditions and dates',details);const body=text('div','',details,'conflict-body');
    for(const c of data.citations || []){const p=text('p',(c.effective_date || 'Undated')+' · '+(c.section || 'Unknown section')+' · ',body);link(c.url,c.title || 'Source document',p);}
   }
