@@ -56,6 +56,26 @@ def first_page_text(html: bytes, url: str) -> str:
     return _parse(html, url)[1]
 
 
+def _nests_block(node) -> bool:
+    """True when a paragraph-like node has another paragraph or table inside it.
+
+    A node that merely *contains* blocks is a container: its text belongs to
+    its children, and emitting it too would duplicate them. A node that nests
+    nothing is a passage and must be emitted.
+
+    This cannot be asked as ``node.css('p,table')``, because selectolax matches
+    the node against its own selector: every ``<p>`` reports a nested ``<p>``,
+    the guard never holds, and every HTML paragraph is treated as a container
+    and dropped from the chunk stream. Descendants are walked explicitly.
+    """
+    child = node.child
+    while child is not None:
+        if child.tag in ('p', 'table') or _nests_block(child):
+            return True
+        child = child.next
+    return False
+
+
 def _parse(html: bytes, url: str) -> tuple[list[Chunk], str]:
     from .html_chrome import load,normalize
     chrome=load()
@@ -108,7 +128,7 @@ def _parse(html: bytes, url: str) -> tuple[list[Chunk], str]:
                 first_page.append(record['text'])
                 offset+=len(record['text'])+2
             return
-        elif tag in ('p', 'li', 'blockquote') and not node.css('p,table'):
+        elif tag in ('p', 'li', 'blockquote') and not _nests_block(node):
             text = node.text(separator=' ', strip=True)
         else:
             child = node.child
