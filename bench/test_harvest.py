@@ -137,10 +137,25 @@ class ExtractionTests(unittest.TestCase):
         self.assertEqual(len(harvest.extractable(conn, reextract=True)), 1,
                          'reextract reads bytes already held')
 
-    def test_extractable_ignores_documents_whose_fetch_errored(self):
+    def test_a_failed_refresh_does_not_hide_good_cached_bytes(self):
+        """fetch_error describes the last attempt, not the bytes on disk.
+
+        `_record` keeps a good cached copy when a refresh fails, writing the
+        failure to fetch_error and last_http_status while http_status and
+        raw_path still describe what was successfully fetched. Testing
+        fetch_error here dropped the FD rates page from re-extraction because
+        a later refresh had been refused.
+        """
         conn = _ledger(('https://b.in/a', 'html', 200))
-        conn.execute("UPDATE documents SET raw_path='/tmp/a.html', fetch_error='boom'")
-        self.assertEqual(harvest.extractable(conn), [])
+        conn.execute("UPDATE documents SET raw_path='/tmp/a.html', fetch_error="
+                     "'Page.goto: net::ERR_ABORTED', last_http_status=403")
+        self.assertEqual([d['url'] for d in harvest.extractable(conn)], ['https://b.in/a'])
+
+    def test_extractable_ignores_documents_that_hold_no_bytes(self):
+        conn = _ledger(('https://b.in/a', 'html', 403))
+        conn.execute("UPDATE documents SET fetch_error='HTTP 403'")
+        self.assertEqual(harvest.extractable(conn), [],
+                         'a refused page has no raw_path and nothing to extract')
 
     def test_extraction_reads_the_title_from_the_page_not_the_first_row(self):
         """The FD page was titled '7 Days to 1 Month 15 Days > ...' for this reason."""

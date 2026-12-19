@@ -91,8 +91,14 @@ def extractable(conn, *, kind: str | None = None, reextract: bool = False) -> li
     an older version of the extractor is re-read from the bytes already held,
     which needs no network access.
     """
+    # A stored raw_path with a 2xx status is the test for usable bytes, and
+    # fetch_error is not part of it. `_record` deliberately keeps a good cached
+    # copy when a later refresh fails, writing the failure to fetch_error and
+    # last_http_status while http_status and raw_path still describe the bytes
+    # on disk. Excluding those documents drops a page from extraction because
+    # of something that happened after it was successfully fetched.
     query = ("SELECT d.id,d.url,d.kind,d.raw_path FROM documents d WHERE d.raw_path IS NOT NULL "
-             "AND d.http_status BETWEEN 200 AND 299 AND d.fetch_error IS NULL")
+             "AND d.http_status BETWEEN 200 AND 299")
     params: list = []
     if kind:
         query += " AND d.kind=?"

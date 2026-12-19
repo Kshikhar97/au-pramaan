@@ -238,7 +238,10 @@ def backfill_titles(conn: sqlite3.Connection) -> dict:
     from .extract_html import first_page_text, page_title
 
     logging.getLogger('pdfminer').setLevel(logging.ERROR)
-    rows = conn.execute("SELECT id,url,kind,raw_path FROM documents WHERE raw_path IS NOT NULL AND http_status BETWEEN 200 AND 299 AND fetch_error IS NULL ORDER BY url").fetchall()
+    # fetch_error describes the most recent attempt, not the stored bytes: a
+    # failed refresh leaves a good cached copy in place and populates it. The
+    # bytes are usable whenever raw_path and a 2xx status survive.
+    rows = conn.execute("SELECT id,url,kind,raw_path FROM documents WHERE raw_path IS NOT NULL AND http_status BETWEEN 200 AND 299 ORDER BY url").fetchall()
     titled = 0
     failures = []
     for index, row in enumerate(rows, 1):
