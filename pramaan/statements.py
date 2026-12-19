@@ -154,8 +154,32 @@ def draft(question: str,evidence: list[Evidence],forbidden: list[str]) -> list[F
         return selected
     return result[:3] if wanted=='schedule' else result[:1]
 
+_UNITS={'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'seven':7,'eight':8,'nine':9,
+        'ten':10,'eleven':11,'twelve':12,'thirteen':13,'fourteen':14,'fifteen':15,
+        'sixteen':16,'seventeen':17,'eighteen':18,'nineteen':19}
+_TENS={'twenty':20,'thirty':30,'forty':40,'fifty':50,'sixty':60,'seventy':70,'eighty':80,'ninety':90}
+_COMPOUND=re.compile(r'\b(' + '|'.join(_TENS) + r')[\s-]+(' + '|'.join(_UNITS) + r')\b',re.I)
+_SINGLE=re.compile(r'\b(' + '|'.join({**_TENS,**_UNITS}) + r')\b',re.I)
+_ARTICLE=re.compile(r'\ba\s+(month|day)\b',re.I)
+
+
+def digits(text: str) -> str:
+    """Rewrite spelled-out counts as digits.
+
+    A tenure is matched by comparing numbers, so a count written as a word is
+    not a smaller version of the same question -- it is invisible. "24 months
+    and one day" lost its day entirely, collapsed to (24, 0), and was answered
+    from the bracket ending at 24 months: a wrong rate, stated with citations
+    and no hedge. Numbers are normalised before any boundary is compared.
+    """
+    text=_COMPOUND.sub(lambda m:str(_TENS[m[1].lower()]+_UNITS[m[2].lower()]),text)
+    text=_SINGLE.sub(lambda m:str({**_TENS,**_UNITS}[m[1].lower()]),text)
+    return _ARTICLE.sub(r'1 \1',text)
+
+
 def tenure_matches(label: str,question: str) -> bool:
     """Compare month/day boundaries as tuples; never calculate an interest rate."""
+    question=digits(question)
     query=re.search(r'(\d+)\s*[- ]?months?(?:\s*(?:and|plus)?\s*(\d+)\s*days?)?',question,re.I)
     parts=re.split(r'\s+to\s+',label,flags=re.I)
     if not query or len(parts)!=2:return False
