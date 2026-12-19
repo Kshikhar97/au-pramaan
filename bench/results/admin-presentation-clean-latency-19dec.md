@@ -1,5 +1,7 @@
 # Admin presentation and one clean latency run — 19 December 2026
 
+> **WITHHELD FROM PRESENTATION — diagnosis pending.** The measurement below is an archived observation, not an approved deck metric. The changed Hinglish answer is under investigation. Do not copy these latency figures into submission material or substitute a more flattering rerun.
+
 ## Delivery and gate
 
 - Merged `f695525` by fast-forward, retaining the corrected discovery-only ingest description, full runbook, `--no-proxy-headers` and shared-token limitations.
