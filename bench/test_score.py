@@ -156,3 +156,46 @@ class BenchmarkShapeTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class HonestMetricNameTests(unittest.TestCase):
+    """A metric must measure what its name claims.
+
+    `citations_grounded` tests that every citation carries a URL. Reported as
+    "retrieval relevance" it read 24/24 -- 100% -- on a run where an utterly
+    irrelevant document would have passed just as cleanly. The name was the
+    only thing doing the measuring.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.questions = yaml.safe_load(QUESTIONS.read_text(encoding='utf-8'))
+
+    def _metrics(self, *citations):
+        report = _report(('rep-eternity-replacement',
+                          _answer('The replacement charge is Rs 200 plus taxes.',
+                                  citations=citations)))
+        return score(report, self.questions)['metrics']
+
+    def test_relevance_is_reported_as_a_judgement_not_a_url_check(self):
+        metrics = self._metrics({'url': 'https://www.au.bank.in/x'})
+        self.assertFalse(metrics['retrieval_relevance']['measured'])
+        self.assertIn('judgement', metrics['retrieval_relevance']['reason'])
+
+    def test_the_url_check_is_reported_under_its_own_name(self):
+        metrics = self._metrics({'url': 'https://www.au.bank.in/x'})
+        self.assertTrue(metrics['citations_carry_source']['measured'])
+        self.assertEqual(metrics['citations_carry_source']['rate'], 1.0)
+
+    def test_a_citation_without_a_url_fails_the_structural_check(self):
+        metrics = self._metrics({'url': ''})
+        self.assertEqual(metrics['citations_carry_source']['rate'], 0.0)
+
+    def test_the_worksheet_asks_for_relevance(self):
+        from bench.score import worksheet
+        report = _report(('rep-eternity-replacement', _answer('Rs 200.')))
+        self.assertIn('relevance 0-2', worksheet(score(report, self.questions)))
+
+
+if __name__ == '__main__':
+    unittest.main()

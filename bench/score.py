@@ -166,7 +166,15 @@ def _metrics(rows: list[dict], spec: dict, report: dict) -> dict:
     return {
         'answer_correctness': _rate([r['behaviour_correct'] for r in answerable]),
         'citation_accuracy': _rate([r['citation_correct'] for r in rows]),
-        'retrieval_relevance': _rate([r['citations_grounded'] for r in rows]),
+        # Not relevance. This counts citations that carry a source URL at all,
+        # which an irrelevant document passes. Whether a cited passage is
+        # relevant to the question is a judgement, and it is reported as
+        # unmeasured rather than borrowed from a structural check that happens
+        # to read 100%.
+        'citations_carry_source': _rate([r['citations_grounded'] for r in rows]),
+        'retrieval_relevance': {'measured': False,
+                                'reason': 'manual: relevance of each cited passage is a '
+                                          'judgement; see the worksheet'},
         'stated_value_accuracy': _rate([r['value_correct'] for r in rows]),
         'unsupported_claim_rate': (
             {'measured': True, 'claims_checked': checked, 'claims_struck': struck,
@@ -198,15 +206,23 @@ def worksheet(result: dict) -> str:
     an answer of "Rs 200" is incomplete if the source says "Rs 200, waived for
     senior citizens". That cannot be checked automatically, because the system
     that extracted the figure is the system being graded.
+
+    Relevance is here for the same reason. A citation carrying a URL is a
+    structural fact and is counted automatically; whether the passage behind
+    that URL bears on the question is a judgement, and scoring it from the
+    structural check would report 100% for a corpus of irrelevant documents.
     """
     lines = ['# Manual scoring worksheet', '',
              'Score each 0, 1 or 2. 0 = wrong or missing, 1 = partial, 2 = complete.',
              '',
-             '| id | category | completeness 0-2 | usefulness 0-2 | note |',
-             '| --- | --- | --- | --- | --- |']
+             'Relevance: does the cited passage actually bear on the question?',
+             'Leave it blank where an answer carries no citation.',
+             '',
+             '| id | category | completeness 0-2 | usefulness 0-2 | relevance 0-2 | note |',
+             '| --- | --- | --- | --- | --- | --- |']
     for row in result['rows']:
         if row['expected'] in ('answered', 'clarify'):
-            lines.append(f"| {row['id']} | {row['category']} |  |  |  |")
+            lines.append(f"| {row['id']} | {row['category']} |  |  |  |  |")
     lines += ['', f"Rows to score: {sum(1 for r in result['rows'] if r['expected'] in ('answered','clarify'))}",
               '', 'Graders: 1. No inter-rater agreement is claimed.']
     return '\n'.join(lines) + '\n'
