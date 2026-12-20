@@ -23,12 +23,24 @@ from pathlib import Path
 from bench.packet import SCORED, load_questions, rows
 
 AXES = [
-    ('faithfulness', 'Is everything the answer says true of the quoted source below it?'),
-    ('completeness', 'Did the conditions in the quote make it into the answer? Was every part of the question answered?'),
-    ('usefulness', 'Could a bank customer act on this without opening the source document?'),
-    ('relevance', 'Is the quoted passage the one that answers the question?'),
+    ('faithfulness', 'Is everything the answer says true of the quoted passage below it?',
+     'Something it says is untrue of the quote',
+     'Partly true, or true with an error alongside',
+     'Everything it says is true of the quote'),
+    ('completeness', 'Did the conditions in the quote reach the answer? Was every part of the question answered?',
+     'A part of the question went unanswered, or a condition in the quote was dropped',
+     'The figure is there, a condition that governs it is not',
+     'The figure and every condition that governs it'),
+    ('usefulness', 'Could a bank customer act on this without opening the source document?',
+     'They cannot act on it',
+     'They can act, but must open the source to do it',
+     'They can act on the answer as written'),
+    ('relevance', 'Is the quoted passage the one that answers the question?',
+     'The quote does not bear on the question',
+     'Related, but not the passage that answers it',
+     'The passage that answers the question'),
 ]
-CHOICES = [('0', 'No'), ('1', 'Partly'), ('2', 'Yes')]
+CHOICES = [('0', '0 \u2014 No'), ('1', '1 \u2014 Partly'), ('2', '2 \u2014 Yes')]
 
 PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -44,10 +56,14 @@ header,main,footer{max-width:50rem;margin:0 auto;padding:1.5rem 1.25rem}
 header{border-bottom:1px solid var(--rule);background:var(--surface)}
 h1{font-size:1.4rem;margin:0 0 .4rem}
 .lede{color:var(--soft);margin:.3rem 0}
-details.how{background:var(--surface);border:1px solid var(--rule);border-radius:8px;
-padding:.85rem 1rem;margin-top:1rem}
-details.how summary{cursor:pointer;font-weight:600}
-details.how td,details.how th{padding:.3rem .6rem;text-align:left;vertical-align:top;font-size:.9rem}
+section.how{background:var(--surface);border:1px solid var(--rule);border-radius:8px;
+padding:.9rem 1rem 1rem;margin-top:1rem}
+section.how h2{font-size:1rem;margin:0 0 .3rem}
+section.how table{border-collapse:collapse;margin-top:.6rem;width:100%}
+section.how td,section.how th{padding:.35rem .5rem;text-align:left;vertical-align:top;
+font-size:.85rem;border-top:1px solid var(--rule)}
+section.how th{color:var(--soft);font-weight:600;border-top:0}
+section.how td:first-child,section.how th:first-child{font-weight:600;white-space:nowrap}
 .name{margin-top:1rem}
 .name input{width:100%;padding:.6rem;border:1px solid var(--rule);border-radius:6px;font:inherit}
 .card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;
@@ -91,12 +107,14 @@ has published, and shows the passage it used. You are judging the answers, not t
 <p class="lede"><strong>You need no banking knowledge.</strong> Each answer is printed with
 the exact passage it quoted. You are judging the answer against that passage \u2014
 everything you need is on screen.</p>
-<details class="how"><summary>How to score (read once)</summary>
-<table>__RUBRIC__</table>
+<section class="how">
+<h2>How to score</h2>
+<p class="lede">Four questions about each answer. For each one choose <strong>0</strong>, <strong>1</strong> or <strong>2</strong>.</p>
+<table><tr><th></th><th>0</th><th>1</th><th>2</th></tr>__RUBRIC__</table>
 <p class="lede">Score as many as you have time for and stop whenever you like \u2014 partial
-answers are useful and are counted as partial. If you are unsure, skip the question
-rather than guessing.</p>
-</details>
+answers are useful and are counted as partial. If you are unsure, leave that one blank
+rather than guessing. Where an answer quotes no source, leave <strong>relevance</strong> blank.</p>
+</section>
 <div class="name"><label for="rater"><strong>Your name or initials</strong>
 (so your ratings can be told apart from other people's)</label>
 <input id="rater" autocomplete="off" placeholder="e.g. A. Sharma"></div>
@@ -195,12 +213,13 @@ def payload(report: dict, spec: dict) -> list[dict]:
 def build(report: dict, spec: dict) -> str:
     data = payload(report, spec)
     rubric = ''.join(
-        f'<tr><th>{axis.title()}</th><td>{ask}</td></tr>' for axis, ask in AXES)
+        f'<tr><td>{axis.title()}</td><td>{zero}</td><td>{one}</td><td>{two}</td></tr>'
+        for axis, _ask, zero, one, two in AXES)
     # Inside a script element, < must not close it. JSON stays JSON.
     encoded = json.dumps(data, ensure_ascii=False).replace('<', '\\u003c')
     return (PAGE.replace('__RUBRIC__', rubric)
                 .replace('__TOTAL__', str(len(data)))
-                .replace('__AXES__', json.dumps(AXES))
+                .replace('__AXES__', json.dumps([[axis, ask] for axis, ask, *_ in AXES]))
                 .replace('__CHOICES__', json.dumps(CHOICES))
                 .replace('__DATA__', encoded))
 
