@@ -245,3 +245,55 @@ class GraderLabellingTests(unittest.TestCase):
         result = manual.metrics(manual.parse(self.TABLE), 'automated')
         self.assertIn('helped build the system',
                       result['automated_completeness']['graded_by'])
+
+
+class IndependentRaterTests(unittest.TestCase):
+    """Several people's blocks stay separable, so agreement is measurable.
+
+    Pooling judgements and reporting one mean hides the most informative thing
+    a multi-rater exercise produces: whether people who saw the same answer
+    reached the same verdict.
+    """
+
+    BLOCKS = ('# Ratings by: A. Sharma\n'
+              '| a | representative | 2 | 1 | 2 | 2 |  |\n'
+              '| b | comparison | 1 | 0 | 1 |  | thin |\n'
+              '# Ratings by: R. Iyer\n'
+              '| a | representative | 2 | 2 | 2 | 2 |  |\n'
+              '| b | comparison | 0 | 0 | 1 |  |  |\n')
+
+    def test_blocks_are_attributed_to_their_rater(self):
+        by_rater = manual.parse_raters(self.BLOCKS)
+        self.assertEqual(sorted(by_rater), ['A. Sharma', 'R. Iyer'])
+        self.assertEqual(len(by_rater['A. Sharma']), 2)
+
+    def test_a_file_without_a_heading_is_one_unnamed_grader(self):
+        by_rater = manual.parse_raters('| a | representative | 2 | 2 | 2 | 2 |  |')
+        self.assertEqual(list(by_rater), ['(unnamed)'])
+
+    def test_agreement_separates_exact_from_close(self):
+        result = manual.agreement(manual.parse_raters(self.BLOCKS))
+        self.assertTrue(result['measured'])
+        # a: faith 2/2 agree, complete 1/2 close, useful 2/2 agree, relevance 2/2 agree
+        # b: faith 1/0 close, complete 0/0 agree, useful 1/1 agree
+        self.assertEqual(result['compared'], 7)
+        self.assertEqual(result['exact'], 5)
+        self.assertEqual(result['within_one'], 7,
+                         'scoring 1 and 2 is not a disagreement that matters')
+
+    def test_one_rater_cannot_agree_with_themselves(self):
+        single = manual.parse_raters('# Ratings by: Solo\n| a | rep | 2 | 2 | 2 | 2 |  |')
+        self.assertFalse(manual.agreement(single)['measured'])
+
+    def test_raters_who_share_no_rows_report_nothing_to_compare(self):
+        apart = manual.parse_raters('# Ratings by: A\n| a | rep | 2 | 2 | 2 | 2 |  |\n'
+                                    '# Ratings by: B\n| b | rep | 1 | 1 | 1 | 1 |  |')
+        result = manual.agreement(apart)
+        self.assertFalse(result['measured'])
+        self.assertIn('more than one rater', result['reason'])
+
+    def test_a_blank_cell_is_not_compared(self):
+        """Relevance is left blank where an answer cited nothing."""
+        blocks = manual.parse_raters('# Ratings by: A\n| a | rep | 2 | 2 | 2 |  |  |\n'
+                                     '# Ratings by: B\n| a | rep | 2 | 2 | 2 |  |  |')
+        self.assertEqual(manual.agreement(blocks)['compared'], 3)

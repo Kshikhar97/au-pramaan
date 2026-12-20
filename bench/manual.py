@@ -37,6 +37,7 @@ MEASURES = {
     'relevance': 'whether the cited passage bears on the question asked',
 }
 ROW = re.compile(r'^\|\s*([\w-]+)\s*\|([^|]*)\|(.*)\|\s*$')
+RATER = re.compile(r'^#\s*Ratings by:\s*(.+?)\s*$', re.I)
 
 
 class NothingScored(ValueError):
@@ -67,6 +68,51 @@ def parse(text: str) -> list[dict]:
         rows.append({'id': qid, 'category': category, 'scores': scores,
                      'note': cells[len(AXES)].strip() if len(cells) > len(AXES) else ''})
     return rows
+
+
+def parse_raters(text: str) -> dict[str, list[dict]]:
+    """Split a file of pasted-together rating blocks by who wrote each one.
+
+    Each block the rating page produces opens with "# Ratings by: <name>".
+    Several people's blocks concatenated into one file stay separable, which is
+    what makes agreement between them measurable rather than averaged away.
+    A file with no such heading is one unnamed grader.
+    """
+    blocks, name = {}, None
+    for line in text.splitlines():
+        heading = RATER.match(line.strip())
+        if heading:
+            name = heading.group(1)
+            blocks.setdefault(name, [])
+            continue
+        blocks.setdefault(name or '(unnamed)', []).extend(parse(line))
+    return {who: rows for who, rows in blocks.items() if rows}
+
+
+def agreement(by_rater: dict[str, list[dict]]) -> dict:
+    """How often raters who judged the same thing said the same thing.
+
+    Exact and within-one are both reported. Two people scoring 1 and 2 have not
+    disagreed in any way that matters; scoring 0 and 2 have.
+    """
+    if len(by_rater) < 2:
+        return {'measured': False,
+                'reason': 'needs two or more raters who scored the same rows'}
+    judgements: dict[tuple, list[int]] = {}
+    for rows in by_rater.values():
+        for row in rows:
+            for axis, score in row['scores'].items():
+                if score is not None:
+                    judgements.setdefault((row['id'], axis), []).append(score)
+    shared = {key: scores for key, scores in judgements.items() if len(scores) > 1}
+    if not shared:
+        return {'measured': False, 'reason': 'no row and axis was scored by more than one rater'}
+    exact = sum(1 for scores in shared.values() if len(set(scores)) == 1)
+    close = sum(1 for scores in shared.values() if max(scores) - min(scores) <= 1)
+    return {'measured': True, 'compared': len(shared),
+            'exact': exact, 'exact_rate': round(exact / len(shared), 2),
+            'within_one': close, 'within_one_rate': round(close / len(shared), 2),
+            'raters': sorted(by_rater)}
 
 
 def _axis(rows: list[dict], axis: str) -> dict:
@@ -123,13 +169,27 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--packet', type=Path, required=True)
+    parser.add_argument('--ratings', type=Path, nargs='*', default=[],
+                        help='rating blocks returned by independent raters')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--grader', choices=tuple(GRADERS), default='human',
                         help="who scored it; 'automated' is not human evaluation")
     args = parser.parse_args()
 
-    rows = parse(args.packet.read_text(encoding='utf-8'))
-    result = metrics(rows, args.grader)
+    if args.ratings:
+        text = '\n'.join(path.read_text(encoding='utf-8') for path in args.ratings)
+        by_rater = parse_raters(text)
+        rows = [row for rated in by_rater.values() for row in rated]
+        result = metrics(rows, args.grader)
+        result['human_evaluation']['graders'] = sorted(by_rater)
+        result['human_evaluation']['rows_rated_by_anyone'] = len({r['id'] for r in rows})
+        result['human_evaluation']['inter_rater_agreement'] = agreement(by_rater)
+        result['human_evaluation']['selection'] = (
+            'independent raters, none of whom built the system; each scored what they '
+            'had time for and partial sets are reported as partial')
+    else:
+        rows = parse(args.packet.read_text(encoding='utf-8'))
+        result = metrics(rows, args.grader)
     text = json.dumps(result, indent=2, ensure_ascii=False)
     if args.output:
         args.output.write_text(text + '\n', encoding='utf-8')
