@@ -202,3 +202,46 @@ class ScopeStatementTests(unittest.TestCase):
             '| a | representative | 2 | 1 | 2 | 2 |  |')
         self.assertIn('not ground truth',
                       manual.metrics(rows)['human_evaluation']['establishes'])
+
+
+class GraderLabellingTests(unittest.TestCase):
+    """An automated pass must not be able to become human evaluation.
+
+    The requirement is "human evaluation results". A language-model agent
+    scoring the output of a system it helped build is a different thing with a
+    different weight, and the difference cannot depend on whoever writes the
+    deck remembering it. It is enforced in the shape of the output.
+    """
+
+    TABLE = ('| id | category | faithfulness 0-2 | completeness 0-2 | usefulness 0-2 '
+             '| relevance 0-2 | note |\n| --- | --- | --- | --- | --- | --- | --- |\n'
+             '| a | representative | 2 | 1 | 2 | 2 |  |')
+
+    def test_an_automated_pass_leaves_human_evaluation_unmeasured(self):
+        result = manual.metrics(manual.parse(self.TABLE), 'automated')
+        self.assertFalse(result['human_evaluation']['measured'])
+        self.assertIn('not a person', result['human_evaluation']['reason'])
+
+    def test_automated_scores_carry_their_own_metric_names(self):
+        result = manual.metrics(manual.parse(self.TABLE), 'automated')
+        self.assertIn('automated_completeness', result)
+        self.assertNotIn('completeness', result)
+
+    def test_a_human_pass_keeps_the_required_metric_names(self):
+        result = manual.metrics(manual.parse(self.TABLE), 'human')
+        self.assertIn('completeness', result)
+        self.assertNotIn('automated_completeness', result)
+        self.assertTrue(result['human_evaluation']['measured'])
+
+    def test_every_score_states_who_graded_it(self):
+        for grader in ('human', 'automated'):
+            with self.subTest(grader=grader):
+                result = manual.metrics(manual.parse(self.TABLE), grader)
+                key = 'automated_completeness' if grader == 'automated' else 'completeness'
+                self.assertIn('graded_by', result[key])
+                self.assertTrue(result[key]['graded_by'])
+
+    def test_the_automated_conflict_of_interest_is_stated(self):
+        result = manual.metrics(manual.parse(self.TABLE), 'automated')
+        self.assertIn('helped build the system',
+                      result['automated_completeness']['graded_by'])

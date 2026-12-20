@@ -82,16 +82,31 @@ def _axis(rows: list[dict], axis: str) -> dict:
             'graders': 1, 'inter_rater_agreement': None}
 
 
-def metrics(rows: list[dict]) -> dict:
+GRADERS = {
+    'human': ('', 'one person, scoring each answer against the passage printed beside it'),
+    'automated': ('automated_', 'a language-model agent, not a person; this is an automated '
+                  'faithfulness pass and is not human evaluation. The agent that scored this '
+                  'also helped build the system it is scoring.'),
+}
+
+
+def metrics(rows: list[dict], grader: str = 'human') -> dict:
     if not rows:
         raise NothingScored('the packet has no scores table')
     if all(v is None for r in rows for v in r['scores'].values()):
         raise NothingScored('no row has been scored; the table is still empty')
-    result = {METRIC_OF[axis]: _axis(rows, axis) for axis in AXES}
-    result['human_evaluation'] = {
-        'measured': any(result[METRIC_OF[a]]['measured'] for a in AXES),
+    prefix, who = GRADERS[grader]
+    result = {prefix + METRIC_OF[axis]: _axis(rows, axis) for axis in AXES}
+    for key in result:
+        result[key]['graded_by'] = who
+    # Only a person produces human evaluation. An automated pass is reported
+    # under its own names and leaves this unmeasured, so a number cannot drift
+    # into the required result by being in the same file as it.
+    result['human_evaluation'] = {'measured': False,
+                                  'reason': 'manual: scored by ' + who} if grader == 'automated' else {
+        'measured': any(result[prefix + METRIC_OF[a]]['measured'] for a in AXES),
         'rows_in_packet': len(rows),
-        'axes': {a: result[METRIC_OF[a]].get('scored', 0) for a in AXES},
+        'axes': {a: result[prefix + METRIC_OF[a]].get('scored', 0) for a in AXES},
         'graders': 1,
         'inter_rater_agreement': None,
         'selection': 'every answerable question in the run; none sampled or set aside',
@@ -109,10 +124,12 @@ def main() -> None:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--packet', type=Path, required=True)
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--grader', choices=tuple(GRADERS), default='human',
+                        help="who scored it; 'automated' is not human evaluation")
     args = parser.parse_args()
 
     rows = parse(args.packet.read_text(encoding='utf-8'))
-    result = metrics(rows)
+    result = metrics(rows, args.grader)
     text = json.dumps(result, indent=2, ensure_ascii=False)
     if args.output:
         args.output.write_text(text + '\n', encoding='utf-8')
