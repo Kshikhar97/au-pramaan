@@ -246,7 +246,11 @@ def crawl_status() -> dict:
         result['content_changes']=[dict(row) for row in conn.execute('SELECT c.*,d.url,d.effective_date FROM content_changes c JOIN documents d ON d.id=c.document_id ORDER BY c.id DESC LIMIT 50')] if conn.execute("SELECT 1 FROM sqlite_master WHERE name='content_changes'").fetchone() else []
         result['indexed_documents']=conn.execute('SELECT COUNT(DISTINCT document_id) FROM chunks').fetchone()[0]
         result['link_only_pdfs']=conn.execute("SELECT COUNT(*) FROM documents WHERE discovered_via='link' AND kind='pdf'").fetchone()[0]
-        result['scanned_documents']=conn.execute("SELECT COUNT(*) FROM documents WHERE kind='pdf' AND extraction_confidence=0").fetchone()[0]
+        # Only documents we actually opened can be reported as having no text
+        # layer. Without the status filter this counted discovered-but-unfetched
+        # PDFs too, and the page displayed it as "No text layer" — a claim about
+        # the inside of files nobody had read. See bench/reconcile.py.
+        result['scanned_documents']=conn.execute("SELECT COUNT(*) FROM documents WHERE kind='pdf' AND extraction_confidence=0 AND http_status BETWEEN 200 AND 299").fetchone()[0]
         result['operations_queue']=[dict(row) for row in conn.execute('SELECT * FROM operations ORDER BY id DESC LIMIT 50')] if conn.execute("SELECT 1 FROM sqlite_master WHERE name='operations'").fetchone() else []
         result['last_checked']=conn.execute('SELECT MAX(last_checked) FROM documents').fetchone()[0]
         result['last_completed_crawl']=(result['last_run'] or {}).get('finished_at')
