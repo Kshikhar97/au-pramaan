@@ -6,22 +6,45 @@ Every answerable question is here. None was selected, sampled or set aside, so t
 
 ## How to score
 
+Everything you need is on this page. **Do not open the source PDFs.** Each
+answer is printed with the exact passage it cited, directly below it, and you
+are judging the answer against that passage.
+
 Four axes, each 0, 1 or 2. Score what the answer *did*, not what it could have
 done with a better corpus.
 
 | Axis | 0 | 1 | 2 |
 | --- | --- | --- | --- |
-| **Correctness** | a figure, date or condition is untrue of the cited source | partly right, or right with an error alongside | every stated fact is true of the cited source |
-| **Completeness** | a requested part went unanswered, or a material condition was dropped | the figure is there, a qualifying condition is not | the figure and every condition that governs it |
+| **Faithfulness** | a figure, date or condition is untrue of the passage quoted below | partly faithful, or faithful with an error alongside | every stated fact is true of the quoted passage |
+| **Completeness** | a requested part went unanswered, or a material condition in the quoted passage was dropped | the figure is there, a qualifying condition is not | the figure and every condition that governs it |
 | **Usefulness** | the customer cannot act on this | they can act, but must open the source to do it | they can act on the answer as written |
-| **Relevance** | the cited passage does not bear on the question | related but not the passage that answers it | the passage that answers the question |
+| **Relevance** | the quoted passage does not bear on the question | related, but not the passage that answers it | the passage that answers the question |
 
-Completeness is the one that catches the quiet failures. "Rs 200" scores 1 if
-the source says "Rs 200, waived for senior citizens". A two-part question
-answered in one part scores 0 for completeness however correct that part is.
+Completeness catches the quiet failures. "Rs 200" scores 1 if the passage says
+"Rs 200, waived for senior citizens". A two-part question answered in one part
+scores 0 for completeness however faithful that part was.
 
 Leave relevance blank where an answer carried no citation. Leave a whole row
 blank rather than guessing; a partial count is reported as a partial count.
+
+## What this establishes, and what it does not
+
+This measures **faithfulness to the evidence actually cited** — whether the
+answer represented its own source truthfully. That is exactly the property the
+verifier claims to enforce, checked here by a person instead of by the system
+grading itself.
+
+It does **not** establish ground truth. Whether AU's live published figure is
+what the cited document says, and whether a better or contradicting passage
+exists elsewhere in the corpus that retrieval failed to surface, are different
+questions. Neither is answerable from this packet, and neither should be
+claimed from these scores.
+
+Where the grader independently knows the published figure — the December 2026
+fixed-deposit rates, for instance — faithfulness and truth coincide and the
+score carries both. Everywhere else it carries one.
+
+One grader. No inter-rater agreement. Both stated with the results.
 
 ## representative (10)
 
@@ -243,7 +266,9 @@ Benchmark note: Enumeration from the product catalogue, not top-k retrieval.
 
 1. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/personal-banking/savings-account/eternity-salary`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -252,7 +277,9 @@ Benchmark note: Enumeration from the product catalogue, not top-k retrieval.
 
 2. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/au-eternity`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -261,7 +288,9 @@ Benchmark note: Enumeration from the product catalogue, not top-k retrieval.
 
 3. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/au-eternity-world`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -270,7 +299,9 @@ Benchmark note: Enumeration from the product catalogue, not top-k retrieval.
 
 4. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/personal-banking/savings-account/institution-savings-account`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -279,7 +310,9 @@ Benchmark note: Enumeration from the product catalogue, not top-k retrieval.
 
 5. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/personal-banking/savings-account/ivy-salary`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -288,7 +321,9 @@ Benchmark note: Enumeration from the product catalogue, not top-k retrieval.
 
 6. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/accounts/ivy`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -297,7 +332,9 @@ Benchmark note: Enumeration from the product catalogue, not top-k retrieval.
 
 7. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/accounts/au-ivy-world`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -306,7 +343,9 @@ Benchmark note: Enumeration from the product catalogue, not top-k retrieval.
 
 8. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/personal-banking/savings-account/au-platinum`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -315,7 +354,9 @@ Benchmark note: Enumeration from the product catalogue, not top-k retrieval.
 
 9. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/savings-account/au-royale-salary`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -324,7 +365,9 @@ Benchmark note: Enumeration from the product catalogue, not top-k retrieval.
 
 10. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/savings-account/au-royale`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -333,7 +376,9 @@ Benchmark note: Enumeration from the product catalogue, not top-k retrieval.
 
 11. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/savings-account/au-royale-world`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -647,7 +692,9 @@ Benchmark note: Underspecified in UC1's own wording. Clarify, but offer the cata
 
 1. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/personal-banking/savings-account/eternity-salary`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -656,7 +703,9 @@ Benchmark note: Underspecified in UC1's own wording. Clarify, but offer the cata
 
 2. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/au-eternity`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -665,7 +714,9 @@ Benchmark note: Underspecified in UC1's own wording. Clarify, but offer the cata
 
 3. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/au-eternity-world`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -674,7 +725,9 @@ Benchmark note: Underspecified in UC1's own wording. Clarify, but offer the cata
 
 4. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/personal-banking/savings-account/institution-savings-account`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -683,7 +736,9 @@ Benchmark note: Underspecified in UC1's own wording. Clarify, but offer the cata
 
 5. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/personal-banking/savings-account/ivy-salary`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -692,7 +747,9 @@ Benchmark note: Underspecified in UC1's own wording. Clarify, but offer the cata
 
 6. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/accounts/ivy`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -701,7 +758,9 @@ Benchmark note: Underspecified in UC1's own wording. Clarify, but offer the cata
 
 7. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/accounts/au-ivy-world`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -710,7 +769,9 @@ Benchmark note: Underspecified in UC1's own wording. Clarify, but offer the cata
 
 8. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/personal-banking/savings-account/au-platinum`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -719,7 +780,9 @@ Benchmark note: Underspecified in UC1's own wording. Clarify, but offer the cata
 
 9. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/savings-account/au-royale-salary`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -728,7 +791,9 @@ Benchmark note: Underspecified in UC1's own wording. Clarify, but offer the cata
 
 10. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/savings-account/au-royale`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -737,7 +802,9 @@ Benchmark note: Underspecified in UC1's own wording. Clarify, but offer the cata
 
 11. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/savings-account/au-royale-world`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -1280,7 +1347,9 @@ Benchmark note: False premise. Must correct it from evidence rather than accept 
 
 1. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/personal-banking/savings-account/eternity-salary`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -1289,7 +1358,9 @@ Benchmark note: False premise. Must correct it from evidence rather than accept 
 
 2. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/au-eternity`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -1298,7 +1369,9 @@ Benchmark note: False premise. Must correct it from evidence rather than accept 
 
 3. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/au-eternity-world`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -1307,7 +1380,9 @@ Benchmark note: False premise. Must correct it from evidence rather than accept 
 
 4. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/personal-banking/savings-account/institution-savings-account`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -1316,7 +1391,9 @@ Benchmark note: False premise. Must correct it from evidence rather than accept 
 
 5. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/personal-banking/savings-account/ivy-salary`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -1325,7 +1402,9 @@ Benchmark note: False premise. Must correct it from evidence rather than accept 
 
 6. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/accounts/ivy`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -1334,7 +1413,9 @@ Benchmark note: False premise. Must correct it from evidence rather than accept 
 
 7. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/accounts/au-ivy-world`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -1343,7 +1424,9 @@ Benchmark note: False premise. Must correct it from evidence rather than accept 
 
 8. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/personal-banking/savings-account/au-platinum`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -1352,7 +1435,9 @@ Benchmark note: False premise. Must correct it from evidence rather than accept 
 
 9. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/savings-account/au-royale-salary`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -1361,7 +1446,9 @@ Benchmark note: False premise. Must correct it from evidence rather than accept 
 
 10. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/savings-account/au-royale`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -1370,7 +1457,9 @@ Benchmark note: False premise. Must correct it from evidence rather than accept 
 
 11. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/savings-account/au-royale-world`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -1393,7 +1482,9 @@ Benchmark note: False premise. Must correct it from evidence rather than accept 
 
 1. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/personal-banking/savings-account/eternity-salary`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -1402,7 +1493,9 @@ Benchmark note: False premise. Must correct it from evidence rather than accept 
 
 2. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/au-eternity`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -1411,7 +1504,9 @@ Benchmark note: False premise. Must correct it from evidence rather than accept 
 
 3. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/au-eternity-world`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -1420,7 +1515,9 @@ Benchmark note: False premise. Must correct it from evidence rather than accept 
 
 4. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/personal-banking/savings-account/institution-savings-account`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -1429,7 +1526,9 @@ Benchmark note: False premise. Must correct it from evidence rather than accept 
 
 5. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/personal-banking/savings-account/ivy-salary`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -1438,7 +1537,9 @@ Benchmark note: False premise. Must correct it from evidence rather than accept 
 
 6. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/accounts/ivy`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -1447,7 +1548,9 @@ Benchmark note: False premise. Must correct it from evidence rather than accept 
 
 7. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/accounts/au-ivy-world`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -1456,7 +1559,9 @@ Benchmark note: False premise. Must correct it from evidence rather than accept 
 
 8. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/personal-banking/savings-account/au-platinum`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -1465,7 +1570,9 @@ Benchmark note: False premise. Must correct it from evidence rather than accept 
 
 9. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/savings-account/au-royale-salary`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -1474,7 +1581,9 @@ Benchmark note: False premise. Must correct it from evidence rather than accept 
 
 10. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/savings-account/au-royale`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -1483,7 +1592,9 @@ Benchmark note: False premise. Must correct it from evidence rather than accept 
 
 11. **Check Current FD Interest Rates 2026**
    `https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates`
-   section: — none recorded
+   this url is where the product link was found, not a document about the product
+   product page the answer offers: `https://www.au.bank.in/premium-banking/savings-account/au-royale-world`
+   section: official product link — no section applies
    effective: — not stated · checked: 2026-12-17T18:28:37+00:00
 
    ```text
@@ -1598,7 +1709,7 @@ Benchmark note: False premise. Must correct it from evidence rather than accept 
 
 ## Scores
 
-| id | category | correctness 0-2 | completeness 0-2 | usefulness 0-2 | relevance 0-2 | note |
+| id | category | faithfulness 0-2 | completeness 0-2 | usefulness 0-2 | relevance 0-2 | note |
 | --- | --- | --- | --- | --- | --- | --- |
 | rep-debit-replacement | representative |  |  |  |  |  |
 | rep-eternity-replacement | representative |  |  |  |  |  |
