@@ -96,13 +96,28 @@ class ReconcileTests(unittest.TestCase):
         self.assertEqual(route['link/pdf'], 2)
         self.assertEqual(route['sitemap/html'], 1)
 
-    def test_the_admin_counter_is_scoped_to_documents_that_were_opened(self):
-        """The page labels this "No text layer", so it must exclude the unfetched."""
+    def test_the_admin_counter_counts_documents_that_yielded_no_text(self):
+        """The page labels this "No text layer", so neither condition is optional.
+
+        Zero extraction confidence is not the same as no text: 59 of the 226
+        zero-confidence PDFs produced indexed passages, and the old count called
+        them unreadable while the system answered from them.
+        """
         from pathlib import Path
         source = Path(__file__).resolve().parent.parent / 'pramaan' / 'api.py'
         line = next(l for l in source.read_text(encoding='utf-8').splitlines()
                     if "result['scanned_documents']" in l)
         self.assertIn('http_status BETWEEN 200 AND 299', line)
+        self.assertIn('NOT EXISTS', line)
+        self.assertIn('FROM chunks', line)
+
+    def test_zero_confidence_is_not_by_itself_evidence_of_no_text(self):
+        """Document 1 extracted at zero confidence and produced a passage anyway."""
+        conn = _ledger([(1, 'pdf', 200, 0.0), (2, 'pdf', 200, 0.0)], chunked=[1])
+        c = reconcile.counts(conn)
+        self.assertEqual(c['confidence_zero_pdfs_fetched'], 2)
+        self.assertEqual(c['confidence_zero_pdfs_with_chunks'], 1)
+        self.assertEqual(c['fetched_without_a_chunk'], 1)
 
     def test_a_broken_bucket_is_reported_rather_than_printed_as_a_total(self):
         """If the arithmetic stops holding, the report must say so, not round."""
