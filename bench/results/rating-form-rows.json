@@ -1,0 +1,622 @@
+{
+ "ba0c38e3-5ba6-46d8-96a3-9f930e647df0": [
+  1,
+  "faithfulness"
+ ],
+ "d7822958-9498-4b86-82c1-0839e9d91ad4": [
+  1,
+  "completeness"
+ ],
+ "c5a9ebd1-7b16-4510-a3eb-ace80ed8433d": [
+  1,
+  "usefulness"
+ ],
+ "3eeaeff8-b68f-4d54-80dc-ae0733bdcce5": [
+  1,
+  "relevance"
+ ],
+ "7bb53aa4-45be-41a1-babb-5458308002cc": [
+  2,
+  "faithfulness"
+ ],
+ "7c52244c-9ee0-45fd-9646-3e4f5bdf35ad": [
+  2,
+  "completeness"
+ ],
+ "f01b6338-cbb7-461e-9400-fc06253c4b13": [
+  2,
+  "usefulness"
+ ],
+ "5bfc10d3-d475-41a8-9a92-39f48e5975fb": [
+  2,
+  "relevance"
+ ],
+ "db920280-0d69-486b-ab7a-fae6b0f53727": [
+  3,
+  "faithfulness"
+ ],
+ "c1bf5826-f11f-4d78-b1e9-e04f9e4adc61": [
+  3,
+  "completeness"
+ ],
+ "49c9c7f9-6521-4046-afe6-9b152feb608a": [
+  3,
+  "usefulness"
+ ],
+ "279aa957-6dbd-4045-abbc-5c2dcd8f9f2f": [
+  3,
+  "relevance"
+ ],
+ "76f51960-2396-42be-bced-1094690149bf": [
+  4,
+  "faithfulness"
+ ],
+ "e551155c-2dd1-4b49-9329-54998a4eb1cd": [
+  4,
+  "completeness"
+ ],
+ "76779eb5-b733-4bfb-81d0-535052a19b9e": [
+  4,
+  "usefulness"
+ ],
+ "a54a54ff-6bee-491f-b404-dad9021f9aa3": [
+  4,
+  "relevance"
+ ],
+ "60e3e253-6a9a-44c8-bf48-59e76d0858da": [
+  5,
+  "faithfulness"
+ ],
+ "73f452d1-32be-499a-aa02-14a09d0fdca4": [
+  5,
+  "completeness"
+ ],
+ "194aa6e9-74b4-4a6b-b24a-94ac1b150486": [
+  5,
+  "usefulness"
+ ],
+ "bafb9c29-a4c1-4312-b3bb-d827145db574": [
+  5,
+  "relevance"
+ ],
+ "f1cea9a1-8120-4ad7-a16a-a9c24d15b257": [
+  6,
+  "faithfulness"
+ ],
+ "9c2ad33a-4f9e-4b72-bc82-b0c2d8056e9f": [
+  6,
+  "completeness"
+ ],
+ "5db4c002-03c8-46b3-8306-98563099a46d": [
+  6,
+  "usefulness"
+ ],
+ "54c84c4e-cc93-4025-aa05-70373cb97e02": [
+  6,
+  "relevance"
+ ],
+ "91bec19f-0ff7-4744-ba2c-91ea778f358b": [
+  7,
+  "faithfulness"
+ ],
+ "61eba846-43d1-4af2-a9b7-45b86bf51bbc": [
+  7,
+  "completeness"
+ ],
+ "19d13c9b-a5b7-4efb-9ab2-14acde4fda62": [
+  7,
+  "usefulness"
+ ],
+ "58e167c0-0c0b-4afc-9057-7f512265bb3d": [
+  7,
+  "relevance"
+ ],
+ "74d1c8f9-5853-45a7-b841-6a58974f10e9": [
+  8,
+  "faithfulness"
+ ],
+ "4df05ef3-8c8e-49c5-a624-a44155ff3d88": [
+  8,
+  "completeness"
+ ],
+ "ead909b3-8a7d-43e6-8294-445925bff20c": [
+  8,
+  "usefulness"
+ ],
+ "67562f5d-af61-4c75-a561-3a89d292bf83": [
+  8,
+  "relevance"
+ ],
+ "24484283-f874-4e8f-b7fb-b4a18d06f52d": [
+  9,
+  "faithfulness"
+ ],
+ "c31e1ad7-3014-4625-8a93-b155e084f81d": [
+  9,
+  "completeness"
+ ],
+ "9b8c9a01-200b-4053-b4cd-b3022e10a0d4": [
+  9,
+  "usefulness"
+ ],
+ "0132d213-b19b-4479-9d4a-57750984b245": [
+  10,
+  "faithfulness"
+ ],
+ "8485d6e3-bbce-4bd6-a504-929cf1d0d474": [
+  10,
+  "completeness"
+ ],
+ "37907a07-967c-422c-af76-d91a88b03017": [
+  10,
+  "usefulness"
+ ],
+ "a96bf391-c657-4f44-b41f-1d9ed2f3322f": [
+  11,
+  "faithfulness"
+ ],
+ "3917c797-af8f-4575-a21a-029afff8be40": [
+  11,
+  "completeness"
+ ],
+ "a298e7f9-4f04-4654-8dbd-aca08fb63fde": [
+  11,
+  "usefulness"
+ ],
+ "ce68f3c1-4c3f-464f-b19d-eb063dfbcc2d": [
+  12,
+  "faithfulness"
+ ],
+ "78d9225a-2ed7-4d65-86b0-b00cfaee94a6": [
+  12,
+  "completeness"
+ ],
+ "eeeb853a-58d5-4cc1-9d43-c461968bc945": [
+  12,
+  "usefulness"
+ ],
+ "b73dc140-5be4-40d8-b080-05daa30099c4": [
+  13,
+  "faithfulness"
+ ],
+ "7e9ceb27-449d-4771-8b04-a41b5a29dba6": [
+  13,
+  "completeness"
+ ],
+ "2b6a094d-a6dd-4031-b797-d5f66d348c59": [
+  13,
+  "usefulness"
+ ],
+ "30665ba7-0599-4d23-ba38-d3baa01d80c0": [
+  14,
+  "faithfulness"
+ ],
+ "c91a7b49-759b-4a4b-b45f-fcfbda130482": [
+  14,
+  "completeness"
+ ],
+ "4dd12cb5-d5fc-4f18-a7a3-e4682e31215c": [
+  14,
+  "usefulness"
+ ],
+ "a40a0ee8-af72-4445-9d98-df7a28bacec8": [
+  14,
+  "relevance"
+ ],
+ "9530cfe4-e4ab-43ff-8666-1db6721a5f8f": [
+  15,
+  "faithfulness"
+ ],
+ "72a994eb-b7b1-44bf-adb5-7d896b668da7": [
+  15,
+  "completeness"
+ ],
+ "701c2300-fc41-4352-b8ed-d664929ea1a5": [
+  15,
+  "usefulness"
+ ],
+ "9c01f646-32ed-40b9-b1f6-1860d9b459ee": [
+  16,
+  "faithfulness"
+ ],
+ "6040d6d7-b65e-41cc-837d-d2db41ac5bc2": [
+  16,
+  "completeness"
+ ],
+ "b76a40d9-2677-48b4-b343-d120029d24e5": [
+  16,
+  "usefulness"
+ ],
+ "e98e54fc-dfca-47a6-9aa0-b9dceff8f04d": [
+  17,
+  "faithfulness"
+ ],
+ "a941e8f5-7465-46b5-8fac-edc0e47019a5": [
+  17,
+  "completeness"
+ ],
+ "c817b558-ffaa-4218-aef2-02e3e5fa97f4": [
+  17,
+  "usefulness"
+ ],
+ "4814f387-23cb-45f0-930f-c6c9b2f7eb57": [
+  18,
+  "faithfulness"
+ ],
+ "481f9624-3a07-4677-87a1-46e4270e1da9": [
+  18,
+  "completeness"
+ ],
+ "d122f6e1-ecb0-4360-8c88-31eacd3748e8": [
+  18,
+  "usefulness"
+ ],
+ "f1f30a79-5bc3-4eab-8f76-daa5a631cd37": [
+  19,
+  "faithfulness"
+ ],
+ "6631c82d-059c-40fe-9c22-dd2ee0d80bd4": [
+  19,
+  "completeness"
+ ],
+ "d7e30ec1-68c2-46db-83e7-79d11bc77dc9": [
+  19,
+  "usefulness"
+ ],
+ "1c986f50-f6cf-4fe9-b0e7-f17cdee5e265": [
+  19,
+  "relevance"
+ ],
+ "40a8b1ed-12de-4d19-b7e1-3cce9feb7c91": [
+  20,
+  "faithfulness"
+ ],
+ "023a3836-4831-4302-9f7e-26a0ddbbee70": [
+  20,
+  "completeness"
+ ],
+ "64910ccd-0f24-49fd-a845-7372221bfc0e": [
+  20,
+  "usefulness"
+ ],
+ "a4dd468b-1ae9-409f-bff5-aa2391c599bf": [
+  21,
+  "faithfulness"
+ ],
+ "baf8f021-2895-44ca-902a-87bf4d578401": [
+  21,
+  "completeness"
+ ],
+ "d581d6e7-2cb1-4b15-94c6-bf2b81cbfaf0": [
+  21,
+  "usefulness"
+ ],
+ "b7073686-d1fa-4f86-aef2-e63eda035420": [
+  21,
+  "relevance"
+ ],
+ "fda34d40-a9d1-42d5-a474-3813a135c6ff": [
+  22,
+  "faithfulness"
+ ],
+ "ec55a6e3-6efb-4db3-a499-de640f1e799b": [
+  22,
+  "completeness"
+ ],
+ "6dab73ef-1ab8-4d73-95ff-81c687204a03": [
+  22,
+  "usefulness"
+ ],
+ "f42ce71d-04cc-4b2c-9f9f-b75a5cc75c1c": [
+  23,
+  "faithfulness"
+ ],
+ "15f72d60-4989-41b5-87a7-4d3a9ba345d5": [
+  23,
+  "completeness"
+ ],
+ "f4cb8a7f-dd3f-4221-ae15-5c623bd18f74": [
+  23,
+  "usefulness"
+ ],
+ "8dde5077-d0b6-4b84-be93-180a27447765": [
+  24,
+  "faithfulness"
+ ],
+ "ade49eec-e21b-46e5-9986-0879543ac9ed": [
+  24,
+  "completeness"
+ ],
+ "81266b54-59d3-43d2-b5f5-a8261a825fc2": [
+  24,
+  "usefulness"
+ ],
+ "665336df-db3a-4101-9c9b-215d8daf1cdc": [
+  25,
+  "faithfulness"
+ ],
+ "d05e58df-1526-43a6-8bc9-434c16440e80": [
+  25,
+  "completeness"
+ ],
+ "5b41ab21-f227-4e85-9b07-68c43b74d25d": [
+  25,
+  "usefulness"
+ ],
+ "c1af7721-f6e0-4542-99d5-9e55e64521ff": [
+  26,
+  "faithfulness"
+ ],
+ "b0c6845b-3f31-4ba6-9393-3863bb6337d6": [
+  26,
+  "completeness"
+ ],
+ "1ee61428-1afc-4528-a812-047a40de48a9": [
+  26,
+  "usefulness"
+ ],
+ "9f70d629-61f9-4963-9794-185e088cee73": [
+  26,
+  "relevance"
+ ],
+ "2b96300d-1cb9-45f4-9f4e-2fe16fcdc036": [
+  27,
+  "faithfulness"
+ ],
+ "c1633a4c-b706-41bf-bdd6-d45f42207a91": [
+  27,
+  "completeness"
+ ],
+ "3335ae80-e5c6-4ad2-a55a-5e85990fedfb": [
+  27,
+  "usefulness"
+ ],
+ "4c4319fc-a49e-4ae9-bb75-9adbd967579d": [
+  27,
+  "relevance"
+ ],
+ "2c43a6ab-6e72-4561-aaab-1b74472dd2d5": [
+  28,
+  "faithfulness"
+ ],
+ "39661e98-0ac5-4085-8e47-2fc3f959bd34": [
+  28,
+  "completeness"
+ ],
+ "15cc758c-3a4b-43bd-aa75-04820a3f1e42": [
+  28,
+  "usefulness"
+ ],
+ "4e2436c8-876a-4a80-b645-eb363a3e74cc": [
+  29,
+  "faithfulness"
+ ],
+ "d82f582d-33fc-4ce5-a5e4-fdf9cb13de57": [
+  29,
+  "completeness"
+ ],
+ "4a55007c-1c64-4783-ab61-9970ade48275": [
+  29,
+  "usefulness"
+ ],
+ "95daf68f-60be-41e6-8f40-f4b0b18d91c2": [
+  29,
+  "relevance"
+ ],
+ "60fd1c31-b944-4052-b1d7-87737d7244c3": [
+  30,
+  "faithfulness"
+ ],
+ "75e33617-348a-428c-afb5-aca807d7567f": [
+  30,
+  "completeness"
+ ],
+ "be8592f7-4076-4c65-bd8d-e42dac977dc9": [
+  30,
+  "usefulness"
+ ],
+ "847ab916-fac1-4863-90e8-804930acd733": [
+  31,
+  "faithfulness"
+ ],
+ "5132964e-1e8d-484e-99ca-886446476522": [
+  31,
+  "completeness"
+ ],
+ "b45ebf26-6464-402e-8162-3a11b5a4d81b": [
+  31,
+  "usefulness"
+ ],
+ "d8212d90-00df-4007-ae2c-94dfe657a2bc": [
+  32,
+  "faithfulness"
+ ],
+ "59dabf48-8499-48ac-8022-02dbc5c0a5e6": [
+  32,
+  "completeness"
+ ],
+ "a0181041-d58a-48eb-8337-33b51223ceb1": [
+  32,
+  "usefulness"
+ ],
+ "78cf9e2a-efd0-4108-b733-0808192d6e9e": [
+  33,
+  "faithfulness"
+ ],
+ "424dcadd-6589-4ca1-9bad-f726b58d50a8": [
+  33,
+  "completeness"
+ ],
+ "0fd01424-0bfb-44a1-b897-6a70c2d6ddaa": [
+  33,
+  "usefulness"
+ ],
+ "7ab3d26d-0d81-4b8d-b461-c43e22c30984": [
+  34,
+  "faithfulness"
+ ],
+ "223e409e-b95b-4d22-b098-83478dc613b6": [
+  34,
+  "completeness"
+ ],
+ "2f943de1-46a7-4d98-b066-7ebd3db44909": [
+  34,
+  "usefulness"
+ ],
+ "4d00fac4-8c98-4bc7-8fcf-4a9e5f609df5": [
+  34,
+  "relevance"
+ ],
+ "ae5f4a44-0c0e-4557-aeff-15500fafe97f": [
+  35,
+  "faithfulness"
+ ],
+ "399b1fd0-8d41-4f1d-8522-70b09bde1cfd": [
+  35,
+  "completeness"
+ ],
+ "d5ca42aa-d65f-4e87-b4fb-6d82958b16d1": [
+  35,
+  "usefulness"
+ ],
+ "47ca3c55-948d-4033-9dac-566e9495ded7": [
+  35,
+  "relevance"
+ ],
+ "cf0b4c85-c44f-4805-82ce-c47a34935745": [
+  36,
+  "faithfulness"
+ ],
+ "0fce5ee7-3ae0-4e49-b48e-b8cab5665676": [
+  36,
+  "completeness"
+ ],
+ "0ffe8502-1abc-4450-a25a-f44f0f9211f7": [
+  36,
+  "usefulness"
+ ],
+ "1191542b-32c4-4e0d-bdb5-6e86a840bf35": [
+  36,
+  "relevance"
+ ],
+ "9a029048-3a10-40bc-8346-7fb0a51f3e49": [
+  37,
+  "faithfulness"
+ ],
+ "65e2874f-7e36-486f-bfad-071c99f8ffd1": [
+  37,
+  "completeness"
+ ],
+ "3f301a2c-e085-47ef-a4f8-2c6dc7b2ccc6": [
+  37,
+  "usefulness"
+ ],
+ "11e8c619-882d-4f76-ba2a-d1d4793eb224": [
+  37,
+  "relevance"
+ ],
+ "60c8daf9-86a3-41fa-b7be-2db2b06c0ac8": [
+  38,
+  "faithfulness"
+ ],
+ "021d7f13-ba90-4d89-b682-f8019cb9c808": [
+  38,
+  "completeness"
+ ],
+ "0d4fefed-56e7-449a-9e0e-3094b5dfb3ee": [
+  38,
+  "usefulness"
+ ],
+ "0d2828b2-b0d0-4e76-8af5-a44de05522cc": [
+  38,
+  "relevance"
+ ],
+ "b06f1aaa-6916-4b30-87dd-ef6944329d8a": [
+  39,
+  "faithfulness"
+ ],
+ "3669c21a-4179-41d4-ba9a-725cee9a25f4": [
+  39,
+  "completeness"
+ ],
+ "27a1c543-c876-4378-a547-dd48d812afa6": [
+  39,
+  "usefulness"
+ ],
+ "5f88ce2e-e5a3-4ae2-9bb3-07a7cf44cfc6": [
+  39,
+  "relevance"
+ ],
+ "dfe0aa48-d021-49ac-bc21-8dfc7d093305": [
+  40,
+  "faithfulness"
+ ],
+ "e95eda9f-a3b8-43ab-87af-b763a391418e": [
+  40,
+  "completeness"
+ ],
+ "2684f3ae-6a76-40ea-acd3-43e6c175649b": [
+  40,
+  "usefulness"
+ ],
+ "e2688c58-47ab-4de5-b6d5-d684800f6646": [
+  40,
+  "relevance"
+ ],
+ "e9bbfc98-8ee9-4d7c-a1a8-d825e3ded8e8": [
+  41,
+  "faithfulness"
+ ],
+ "2db0c44d-14dc-4f49-b4d4-a8b211c5fb3e": [
+  41,
+  "completeness"
+ ],
+ "5e7f1745-557a-4fec-90c5-1cf1419a5141": [
+  41,
+  "usefulness"
+ ],
+ "4ef56107-a660-496f-8d59-3c2b2d4241ba": [
+  41,
+  "relevance"
+ ],
+ "deb39e2d-5e06-4265-be71-b4727e265d78": [
+  42,
+  "faithfulness"
+ ],
+ "5977c959-1bec-4354-83a7-d0d664fea8d9": [
+  42,
+  "completeness"
+ ],
+ "e2899a5b-fff8-44dd-99ef-b4cd75aee504": [
+  42,
+  "usefulness"
+ ],
+ "83c81d01-dcfc-4f5b-b2a1-be8f81a0f136": [
+  42,
+  "relevance"
+ ],
+ "81e9fae8-1a25-4fac-b17a-b08e4b08d12b": [
+  43,
+  "faithfulness"
+ ],
+ "9e57eab0-d517-4312-85d7-5e550c94bb11": [
+  43,
+  "completeness"
+ ],
+ "51d2fdf4-0e1b-479f-9715-e83d166de08c": [
+  43,
+  "usefulness"
+ ],
+ "be2f381b-65b2-40b5-b86d-a5e2da6c2c13": [
+  44,
+  "faithfulness"
+ ],
+ "c58b7757-ac68-41c4-bbdc-0985eef7d4a0": [
+  44,
+  "completeness"
+ ],
+ "f03fee0c-0bc2-4e3a-98fb-761ca21ec2d1": [
+  44,
+  "usefulness"
+ ]
+}

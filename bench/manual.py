@@ -115,13 +115,19 @@ def agreement(by_rater: dict[str, list[dict]]) -> dict:
             'raters': sorted(by_rater)}
 
 
-def _axis(rows: list[dict], axis: str) -> dict:
+def _axis(rows: list[dict], axis: str, total: int) -> dict:
+    """`total` is how many answers could have been scored, not how many were.
+
+    When raters submit their own blocks, the rows that reach here are only the
+    ones somebody touched, so counting them would make the denominator equal the
+    numerator and report every partial set as complete coverage.
+    """
     scored = [r['scores'][axis] for r in rows if r['scores'][axis] is not None]
     if not scored:
         return {'measured': False,
                 'reason': f'manual: no row was scored for {axis}'}
     return {'measured': True, 'measures': MEASURES[axis],
-            'scored': len(scored), 'of': len(rows),
+            'scored': len(scored), 'of': total,
             'mean': round(statistics.mean(scored), 2),
             'full_marks': sum(1 for s in scored if s == 2),
             'zero': sum(1 for s in scored if s == 0),
@@ -136,13 +142,14 @@ GRADERS = {
 }
 
 
-def metrics(rows: list[dict], grader: str = 'human') -> dict:
+def metrics(rows: list[dict], grader: str = 'human', total: int | None = None) -> dict:
     if not rows:
         raise NothingScored('the packet has no scores table')
     if all(v is None for r in rows for v in r['scores'].values()):
         raise NothingScored('no row has been scored; the table is still empty')
     prefix, who = GRADERS[grader]
-    result = {prefix + METRIC_OF[axis]: _axis(rows, axis) for axis in AXES}
+    total = len(rows) if total is None else total
+    result = {prefix + METRIC_OF[axis]: _axis(rows, axis, total) for axis in AXES}
     for key in result:
         result[key]['graded_by'] = who
     # Only a person produces human evaluation. An automated pass is reported
@@ -151,7 +158,7 @@ def metrics(rows: list[dict], grader: str = 'human') -> dict:
     result['human_evaluation'] = {'measured': False,
                                   'reason': 'manual: scored by ' + who} if grader == 'automated' else {
         'measured': any(result[prefix + METRIC_OF[a]]['measured'] for a in AXES),
-        'rows_in_packet': len(rows),
+        'rows_in_packet': total,
         'axes': {a: result[prefix + METRIC_OF[a]].get('scored', 0) for a in AXES},
         'graders': 1,
         'inter_rater_agreement': None,
@@ -180,7 +187,10 @@ def main() -> None:
         text = '\n'.join(path.read_text(encoding='utf-8') for path in args.ratings)
         by_rater = parse_raters(text)
         rows = [row for rated in by_rater.values() for row in rated]
-        result = metrics(rows, args.grader)
+        # The packet decides the denominator. A rating block holds only the rows
+        # a rater filled in, so counting those would report eight of eight.
+        result = metrics(rows, args.grader,
+                         total=len(parse(args.packet.read_text(encoding='utf-8'))))
         result['human_evaluation']['graders'] = sorted(by_rater)
         result['human_evaluation']['rows_rated_by_anyone'] = len({r['id'] for r in rows})
         result['human_evaluation']['inter_rater_agreement'] = agreement(by_rater)

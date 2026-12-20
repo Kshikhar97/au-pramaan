@@ -144,6 +144,27 @@ class ManualReaderTests(unittest.TestCase):
         self.assertEqual(result['completeness']['scored'], 1)
         self.assertEqual(result['completeness']['of'], 2)
 
+    def test_the_denominator_is_the_packet_not_the_rows_handed_in(self):
+        """Rating blocks hold only rows a rater touched, so counting them lies.
+
+        A rater who scored eight of forty-four submits eight rows. Taking the
+        denominator from those rows reports eight of eight, which reads as
+        complete coverage of the benchmark, and every partial set would report
+        as total. The packet decides how many could have been scored.
+        """
+        rows = manual.parse(self._table('| a | representative | 2 | 2 | 2 | 2 |  |'))
+        result = manual.metrics(rows, total=44)
+        self.assertEqual(result['faithfulness_to_cited_evidence']['scored'], 1)
+        self.assertEqual(result['faithfulness_to_cited_evidence']['of'], 44)
+        self.assertEqual(result['human_evaluation']['rows_in_packet'], 44)
+
+    def test_without_a_total_the_rows_themselves_are_the_denominator(self):
+        """The packet path is unchanged: its table already carries every row."""
+        rows = manual.parse(self._table(
+            '| a | representative | 2 | 2 | 2 | 2 |  |',
+            '| b | comparison |  |  |  |  |  |'))
+        self.assertEqual(manual.metrics(rows)['completeness']['of'], 2)
+
     def test_an_unscored_axis_is_unmeasured_not_zero(self):
         rows = manual.parse(self._table('| a | representative | 2 | 2 | 2 |  |  |'))
         result = manual.metrics(rows)
