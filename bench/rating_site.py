@@ -143,8 +143,11 @@ DATA.forEach((row,index)=>{
  el('div','answer',card,row.answer);
  if(row.citations.length){
   row.citations.forEach(c=>{const s=el('div','src',card);
-   el('div','where',s,(c.title||'Source document')+(c.section?'  \\u2014  '+c.section:''));
-   el('pre',null,s,c.quote);});
+   el('div','where',s,c.catalogue
+    ?'Official product link \\u2014 found on '+(c.title||'an AU page')+', not a document about the product'
+    :(c.title||'Source document')+(c.section?'  \\u2014  '+c.section:''));
+   el('pre',null,s,c.quote);
+   if(c.product_url){el('div','where',s,'Product page the answer offers: '+c.product_url);}});
  } else {
   el('p','none',card,'This answer quoted no source. Leave "relevance" blank for it.');
  }
@@ -204,8 +207,15 @@ def payload(report: dict, spec: dict) -> list[dict]:
     """Only what a rater needs: the question, the answer, the passages quoted."""
     return [{'id': r['id'], 'category': r['category'], 'language': r['language'],
              'asked': r['asked'], 'answer': r['answer'] or '(no answer)',
+             # product_url travels with a catalogue entry. Without it the page
+             # shows AU's fixed-deposit rates page beside a savings-account
+             # question, because that is where the product link was found, and
+             # asks a stranger to score the relevance of a link the answer never
+             # offered. The packet and the widget both carry it; this did not.
              'citations': [{'title': c.get('title') or '', 'section': c.get('section') or '',
-                            'quote': (c.get('quote') or '').strip()}
+                            'quote': (c.get('quote') or '').strip(),
+                            'product_url': c.get('product_url') or '',
+                            'catalogue': bool((c.get('row') or {}).get('catalogue_entry'))}
                            for c in r['citations']]}
             for r in rows(report, spec)]
 
