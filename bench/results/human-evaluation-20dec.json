@@ -1,0 +1,115 @@
+{
+  "faithfulness_to_cited_evidence": {
+    "measured": true,
+    "measures": "whether the answer represented the passage it cited truthfully; not whether that passage states AU's current published figure",
+    "scored": 42,
+    "of": 44,
+    "judgements": 68,
+    "mean": 1.28,
+    "mean_is_over": "every judgement, so a more-rated answer counts more than once",
+    "full_marks": 31,
+    "zero": 12,
+    "graders": 1,
+    "inter_rater_agreement": null,
+    "graded_by": "one person, scoring each answer against the passage printed beside it"
+  },
+  "completeness": {
+    "measured": true,
+    "measures": "whether the conditions governing a figure travelled with it, and whether every requested part was answered",
+    "scored": 42,
+    "of": 44,
+    "judgements": 68,
+    "mean": 1.16,
+    "mean_is_over": "every judgement, so a more-rated answer counts more than once",
+    "full_marks": 29,
+    "zero": 18,
+    "graders": 1,
+    "inter_rater_agreement": null,
+    "graded_by": "one person, scoring each answer against the passage printed beside it"
+  },
+  "human_usefulness": {
+    "measured": true,
+    "measures": "whether a customer could act on the answer without opening the source",
+    "scored": 41,
+    "of": 44,
+    "judgements": 67,
+    "mean": 1.25,
+    "mean_is_over": "every judgement, so a more-rated answer counts more than once",
+    "full_marks": 27,
+    "zero": 10,
+    "graders": 1,
+    "inter_rater_agreement": null,
+    "graded_by": "one person, scoring each answer against the passage printed beside it"
+  },
+  "retrieval_relevance": {
+    "measured": true,
+    "measures": "whether the cited passage bears on the question asked",
+    "scored": 22,
+    "of": 44,
+    "judgements": 39,
+    "mean": 1.59,
+    "mean_is_over": "every judgement, so a more-rated answer counts more than once",
+    "full_marks": 25,
+    "zero": 2,
+    "graders": 1,
+    "inter_rater_agreement": null,
+    "graded_by": "one person, scoring each answer against the passage printed beside it"
+  },
+  "human_evaluation": {
+    "measured": true,
+    "rows_in_packet": 44,
+    "axes": {
+      "faithfulness": 42,
+      "completeness": 42,
+      "usefulness": 41,
+      "relevance": 22
+    },
+    "graders": [
+      "Kumar Gandharv",
+      "Naina",
+      "anonymous (8N0VYMY)"
+    ],
+    "inter_rater_agreement": {
+      "measured": true,
+      "compared": 87,
+      "exact": 19,
+      "exact_rate": 0.22,
+      "within_one": 70,
+      "within_one_rate": 0.8,
+      "raters": [
+        "Kumar Gandharv",
+        "Naina",
+        "anonymous (8N0VYMY)"
+      ]
+    },
+    "selection": "independent raters, none of whom built the system; each scored what they had time for and partial sets are reported as partial",
+    "establishes": "faithfulness to cited evidence, judged against the passage in the packet; not ground truth against AU's live publications",
+    "rows_scoring_zero_on_any_axis": [
+      "adv-misleading-premise",
+      "amb-best-account",
+      "amb-best-account",
+      "cmp-two-products",
+      "colloquial-minimum",
+      "elig-senior-rate",
+      "elig-small-account",
+      "hi-debit-replacement",
+      "hi-fd-24m-1d",
+      "hi-kyc-documents",
+      "hi-kyc-documents",
+      "hin-debit-replacement",
+      "hin-eternity-replacement",
+      "multi-fd-and-premature",
+      "multi-grievance-escalation",
+      "multi-total-cost",
+      "rep-debit-replacement",
+      "simple-ifsc",
+      "turn-2-narrow",
+      "turn-2-narrow",
+      "turn-3-followup",
+      "turn-3-followup",
+      "turn-fd-1",
+      "typo-debit"
+    ],
+    "rows_rated_by_anyone": 42
+  }
+}

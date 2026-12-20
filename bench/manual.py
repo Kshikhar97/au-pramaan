@@ -126,9 +126,14 @@ def _axis(rows: list[dict], axis: str, total: int) -> dict:
     if not scored:
         return {'measured': False,
                 'reason': f'manual: no row was scored for {axis}'}
+    # Two different counts, which several raters pull apart. Three people
+    # scoring the same answer make three judgements of one answer, so reporting
+    # the judgement count against the packet size printed "68 of 44".
+    answers = {r['id'] for r in rows if r['scores'][axis] is not None}
     return {'measured': True, 'measures': MEASURES[axis],
-            'scored': len(scored), 'of': total,
+            'scored': len(answers), 'of': total, 'judgements': len(scored),
             'mean': round(statistics.mean(scored), 2),
+            'mean_is_over': 'every judgement, so a more-rated answer counts more than once',
             'full_marks': sum(1 for s in scored if s == 2),
             'zero': sum(1 for s in scored if s == 0),
             'graders': 1, 'inter_rater_agreement': None}

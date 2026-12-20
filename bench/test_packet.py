@@ -158,6 +158,22 @@ class ManualReaderTests(unittest.TestCase):
         self.assertEqual(result['faithfulness_to_cited_evidence']['of'], 44)
         self.assertEqual(result['human_evaluation']['rows_in_packet'], 44)
 
+    def test_several_raters_on_one_answer_is_one_answer_scored(self):
+        """Judgements and answers are different counts; mixing them printed 68 of 44.
+
+        Three people scoring the same answer make three judgements of one
+        answer. Reporting the judgement count against the packet size put the
+        numerator above the denominator.
+        """
+        text = ('# Ratings by: A\n' + self._table('| a | representative | 2 | 2 | 2 | 2 |  |') +
+                '\n# Ratings by: B\n' + self._table('| a | representative | 0 | 0 | 0 | 0 |  |'))
+        rows = [r for rated in manual.parse_raters(text).values() for r in rated]
+        axis = manual.metrics(rows, total=44)['faithfulness_to_cited_evidence']
+        self.assertEqual(axis['scored'], 1)
+        self.assertEqual(axis['judgements'], 2)
+        self.assertEqual(axis['of'], 44)
+        self.assertLessEqual(axis['scored'], axis['of'])
+
     def test_without_a_total_the_rows_themselves_are_the_denominator(self):
         """The packet path is unchanged: its table already carries every row."""
         rows = manual.parse(self._table(
