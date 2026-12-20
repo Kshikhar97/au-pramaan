@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 
 from pramaan import ledger
 
@@ -55,6 +56,24 @@ def counts(conn) -> dict:
         'chunks': one('SELECT COUNT(*) FROM chunks'),
         'awaiting_embedding': one('SELECT COUNT(*) FROM chunks WHERE embedding IS NULL'),
     }
+    result['fetched_by_route'] = {
+        f"{row['discovered_via']}/{row['kind']}": row['n'] for row in conn.execute(
+            f'SELECT discovered_via, kind, COUNT(*) n FROM documents '
+            f'WHERE {FETCHED} GROUP BY discovered_via, kind ORDER BY n DESC')}
+    if conn.execute("SELECT 1 FROM sqlite_master WHERE name='extraction_notes'").fetchone():
+        result['dated'] = one('SELECT COUNT(*) FROM documents WHERE effective_date IS NOT NULL')
+        result['dated_by_confidence'] = {
+            str(row['date_confidence']): row['n'] for row in conn.execute(
+                'SELECT n.date_confidence, COUNT(*) n FROM documents d '
+                'JOIN extraction_notes n ON n.document_id = d.id '
+                'WHERE d.effective_date IS NOT NULL '
+                'GROUP BY n.date_confidence ORDER BY n.date_confidence DESC')}
+    # Devanagari is counted in Python: SQLite has no unicode-range matching, and
+    # a GLOB that looks like it does would silently count the wrong thing.
+    conn.create_function('devanagari', 1,
+                         lambda s: 1 if s and re.search(r'[\u0900-\u097f]', s) else 0)
+    result['devanagari_documents'] = one(
+        'SELECT COUNT(DISTINCT document_id) FROM chunks WHERE devanagari(text) = 1')
     result['by_kind_without_a_chunk'] = {
         f"{row['kind']}/{'confidence 0' if row['zero'] else 'confidence above 0'}": row['n']
         for row in conn.execute(
@@ -87,7 +106,20 @@ def report(c: dict) -> str:
         '   <- the only defensible claim',
         f"  of those, indexed anyway       {c['confidence_zero_pdfs_with_chunks']:>6}",
         '',
-        f"chunks                           {c['chunks']:>6}",
+        '',
+        'fetched by discovery route:',
+    ]
+    lines += [f"  {name:<30} {n:>6}" for name, n in c['fetched_by_route'].items()]
+    if 'dated' in c:
+        lines += ['', f"documents carrying an effective date {c['dated']:>6}"]
+        lines += [f"  date confidence {conf:<14} {n:>6}"
+                  for conf, n in c['dated_by_confidence'].items()]
+    lines += [
+        '',
+        f"documents with Devanagari text   {c['devanagari_documents']:>6}",
+        '',
+        f"chunks                           {c['chunks']:>6}"
+        '   <- the architecture slide\'s passage count',
         f"  awaiting embedding             {c['awaiting_embedding']:>6}",
         '',
         # Derived from the three numbers printed above, not from the flag stored

@@ -11,18 +11,25 @@ import unittest
 from bench import reconcile
 
 
-def _ledger(documents, chunked=()):
-    """A ledger holding just enough for the counts: documents and their chunks."""
+def _ledger(documents, chunked=(), text='Replacement charge Rs 200.'):
+    """A ledger holding just enough for the counts: documents and their chunks.
+
+    Each document is (id, kind, http_status, extraction_confidence) and may carry
+    a fifth element, discovered_via, defaulting to 'link'.
+    """
     conn = sqlite3.connect(':memory:')
     conn.row_factory = sqlite3.Row
     conn.execute('CREATE TABLE documents (id INTEGER PRIMARY KEY, kind TEXT, '
-                 'http_status INTEGER, extraction_confidence REAL)')
+                 'http_status INTEGER, extraction_confidence REAL, '
+                 "discovered_via TEXT NOT NULL DEFAULT 'link', effective_date TEXT)")
     conn.execute('CREATE TABLE chunks (id INTEGER PRIMARY KEY, document_id INTEGER, '
-                 'embedding BLOB)')
-    conn.executemany('INSERT INTO documents (id,kind,http_status,extraction_confidence) '
-                     'VALUES (?,?,?,?)', documents)
-    conn.executemany('INSERT INTO chunks (document_id,embedding) VALUES (?,?)',
-                     [(doc_id, b'x') for doc_id in chunked])
+                 'text TEXT, embedding BLOB)')
+    conn.executemany(
+        'INSERT INTO documents (id,kind,http_status,extraction_confidence,discovered_via) '
+        'VALUES (?,?,?,?,?)',
+        [(d + ('link',))[:5] for d in documents])
+    conn.executemany('INSERT INTO chunks (document_id,text,embedding) VALUES (?,?,?)',
+                     [(doc_id, text, b'x') for doc_id in chunked])
     return conn
 
 
@@ -71,6 +78,23 @@ class ReconcileTests(unittest.TestCase):
         self.assertIn("the deck's corpus figure", text)
         self.assertIn("the admin page's figure", text)
         self.assertIn('reconciles: yes', text)
+
+    def test_devanagari_is_matched_by_codepoint_not_by_a_glob(self):
+        """SQLite has no unicode ranges, so a GLOB would quietly count the wrong rows."""
+        conn = _ledger([(1, 'pdf', 200, 1.0)], chunked=[1],
+                       text='डेबिट कार्ड बदलने का शुल्क')
+        self.assertEqual(reconcile.counts(conn)['devanagari_documents'], 1)
+        roman = _ledger([(1, 'pdf', 200, 1.0)], chunked=[1],
+                        text='debit card replacement charge')
+        self.assertEqual(reconcile.counts(roman)['devanagari_documents'], 0)
+
+    def test_the_discovery_route_split_separates_sitemap_from_link(self):
+        """732 link-found PDFs is the claim the sitemap slide rests on."""
+        conn = _ledger([(1, 'pdf', 200, 1.0, 'link'), (2, 'pdf', 200, 1.0, 'link'),
+                        (3, 'html', 200, 1.0, 'sitemap')])
+        route = reconcile.counts(conn)['fetched_by_route']
+        self.assertEqual(route['link/pdf'], 2)
+        self.assertEqual(route['sitemap/html'], 1)
 
     def test_the_admin_counter_is_scoped_to_documents_that_were_opened(self):
         """The page labels this "No text layer", so it must exclude the unfetched."""
