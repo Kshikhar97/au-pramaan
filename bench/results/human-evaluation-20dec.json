@@ -65,9 +65,9 @@
       "relevance": 22
     },
     "graders": [
-      "Kumar Gandharv",
-      "Naina",
-      "anonymous (8N0VYMY)"
+      "Rater A — did not say what they know",
+      "Rater B — I am a customer, nothing more",
+      "Rater C — I read the fine print when it matters"
     ],
     "inter_rater_agreement": {
       "measured": true,
@@ -77,9 +77,9 @@
       "within_one": 70,
       "within_one_rate": 0.8,
       "raters": [
-        "Kumar Gandharv",
-        "Naina",
-        "anonymous (8N0VYMY)"
+        "Rater A — did not say what they know",
+        "Rater B — I am a customer, nothing more",
+        "Rater C — I read the fine print when it matters"
       ]
     },
     "selection": "independent raters, none of whom built the system; each scored what they had time for and partial sets are reported as partial",

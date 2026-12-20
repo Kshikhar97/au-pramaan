@@ -63,7 +63,26 @@ def convert(payload: dict, rows: dict, order: dict) -> list[dict]:
         blocks.append({'rater': who or f"anonymous ({sub.get('id', 'unknown')})",
                        'familiarity': context, 'submitted_at': sub.get('submittedAt', ''),
                        'scores': scores, 'notes': notes})
+    blocks.sort(key=lambda b: b['submitted_at'])
     return blocks
+
+
+def anonymise(blocks: list[dict]) -> list[dict]:
+    """Replace each rater's name with a stable label and what they said they know.
+
+    They gave a name so their scores could be told apart, which needs a label,
+    not an identity. The results are committed to a public repository, and the
+    analysis rests on how familiar each rater said they were with banking, never
+    on who they are. Ordering is by submission time, so the labels are stable
+    across reruns and blocks stay separable for agreement.
+    """
+    out = []
+    for position, block in enumerate(blocks):
+        said = (block['familiarity'] or '').strip('[]\'" ')
+        knows = said.split('—')[-1].strip().rstrip('.') if said else 'did not say what they know'
+        label = f"Rater {chr(ord('A') + position)} — {knows}"
+        out.append({**block, 'rater': label})
+    return out
 
 
 def render(blocks: list[dict], order: dict) -> str:
@@ -93,10 +112,16 @@ def main() -> None:
     parser.add_argument('--submissions', required=True,
                         help='the form submissions, saved as JSON')
     parser.add_argument('--out', help='write here instead of standard output')
+    parser.add_argument('--names', action='store_true',
+                        help='keep the names raters typed. Off by default: these '
+                             'results are committed publicly, and a label carries '
+                             'the analysis just as well as a name')
     args = parser.parse_args()
     rows = {k: tuple(v) for k, v in json.loads(ROWS.read_text(encoding='utf-8')).items()}
     order = {e['n']: e for e in json.loads(ORDER.read_text(encoding='utf-8'))}
     blocks = convert(json.loads(Path(args.submissions).read_text(encoding='utf-8')), rows, order)
+    if not args.names:
+        blocks = anonymise(blocks)
     if not blocks:
         raise SystemExit('No submissions in that file. Nothing is written rather than '
                          'an empty table that would be read as a measured zero.')

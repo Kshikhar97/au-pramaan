@@ -1,39 +1,19 @@
-# Ratings by: Kumar Gandharv
+# Ratings by: Rater A — did not say what they know
 
-Banking familiarity, as the rater described it: ['Somewhat — I read the fine print when it matters']
-
-Submitted 2026-12-20T09:17:31.000Z · 26 of 44 answers rated.
+Submitted 2026-12-20T09:09:31.000Z · 8 of 44 answers rated.
 
 | id | category | faithfulness | completeness | usefulness | relevance | note |
 | --- | --- | --- | --- | --- | --- | --- |
-| rep-debit-replacement | representative | 1 | 1 | 2 | 2 |  |
-| rep-eternity-replacement | representative | 2 | 2 | 2 | 2 |  |
-| rep-fd-24m | representative | 2 | 2 | 2 | 2 |  |
-| rep-fd-24m-1d | representative | 2 | 2 | 2 | 2 |  |
-| rep-fd-senior | representative | 2 | 2 | 2 | 2 |  |
-| rep-savings-list | representative | 2 | 2 | 1 | 1 |  |
-| rep-kyc-documents | representative | 1 | 1 | 1 | 1 |  |
-| rep-schedule-locator | representative | 2 | 2 | 2 | 2 |  |
-| turn-fd-1 | multi_turn | 2 | 2 | 2 | 2 |  |
-| turn-fd-2 | multi_turn | 2 | 2 | 1 |  |  |
-| cmp-two-products | comparison | 1 | 0 | 0 | 1 |  |
+| rep-debit-replacement | representative | 2 | 2 | 2 | 2 |  |
+| turn-2-narrow | multi_turn | 0 | 0 | 1 |  |  |
+| turn-3-followup | multi_turn | 0 | 0 | 1 |  |  |
+| turn-fd-1 | multi_turn | 2 | 2 | 2 |  |  |
+| amb-best-account | multi_turn | 0 | 0 | 0 |  |  |
+| complex-nri-fd | multi_turn | 2 | 2 | 2 |  |  |
+| simple-ifsc | multi_turn | 0 | 0 | 0 |  |  |
 | cmp-debit-variants | comparison | 2 | 2 | 2 | 2 |  |
-| multi-replacement-conflict | multi_page | 2 | 2 | 2 |  |  |
-| multi-fd-and-premature | multi_page | 2 | 2 | 2 | 2 |  |
-| multi-account-and-kyc | multi_page | 2 | 2 | 2 | 2 |  |
-| colloquial-minimum | spelling | 2 | 2 | 2 |  |  |
-| adv-misleading-premise | adversarial | 2 | 2 | 1 | 2 |  |
-| hi-eternity-replacement | language | 2 | 2 | 2 | 2 |  |
-| hin-eternity-replacement | language | 2 | 2 | 2 | 2 |  |
-| hi-fd-24m-1d | language | 2 | 2 | 2 | 2 |  |
-| hin-fd-24m-1d | language | 2 | 2 | 1 | 2 |  |
-| hi-savings-list | language | 2 | 1 | 1 | 2 |  |
-| hin-savings-list | language | 2 | 2 | 2 | 2 |  |
-| hi-debit-replacement | language | 2 | 2 | 2 | 2 |  |
-| hin-debit-replacement | language | 2 | 2 | 2 | 2 |  |
-| hi-kyc-documents | language | 2 | 2 | 0 |  |  |
 
-# Ratings by: Naina
+# Ratings by: Rater B — I am a customer, nothing more
 
 Banking familiarity, as the rater described it: ['Not at all — I am a customer, nothing more']
 
@@ -77,17 +57,37 @@ Submitted 2026-12-20T09:17:21.000Z · 35 of 44 answers rated.
 | hi-kyc-documents | language | 0 | 0 | 1 |  |  |
 | hi-senior-fd | language | 1 | 1 | 1 |  |  |
 
-# Ratings by: anonymous (8N0VYMY)
+# Ratings by: Rater C — I read the fine print when it matters
 
-Submitted 2026-12-20T09:09:31.000Z · 8 of 44 answers rated.
+Banking familiarity, as the rater described it: ['Somewhat — I read the fine print when it matters']
+
+Submitted 2026-12-20T09:17:31.000Z · 26 of 44 answers rated.
 
 | id | category | faithfulness | completeness | usefulness | relevance | note |
 | --- | --- | --- | --- | --- | --- | --- |
-| rep-debit-replacement | representative | 2 | 2 | 2 | 2 |  |
-| turn-2-narrow | multi_turn | 0 | 0 | 1 |  |  |
-| turn-3-followup | multi_turn | 0 | 0 | 1 |  |  |
-| turn-fd-1 | multi_turn | 2 | 2 | 2 |  |  |
-| amb-best-account | multi_turn | 0 | 0 | 0 |  |  |
-| complex-nri-fd | multi_turn | 2 | 2 | 2 |  |  |
-| simple-ifsc | multi_turn | 0 | 0 | 0 |  |  |
+| rep-debit-replacement | representative | 1 | 1 | 2 | 2 |  |
+| rep-eternity-replacement | representative | 2 | 2 | 2 | 2 |  |
+| rep-fd-24m | representative | 2 | 2 | 2 | 2 |  |
+| rep-fd-24m-1d | representative | 2 | 2 | 2 | 2 |  |
+| rep-fd-senior | representative | 2 | 2 | 2 | 2 |  |
+| rep-savings-list | representative | 2 | 2 | 1 | 1 |  |
+| rep-kyc-documents | representative | 1 | 1 | 1 | 1 |  |
+| rep-schedule-locator | representative | 2 | 2 | 2 | 2 |  |
+| turn-fd-1 | multi_turn | 2 | 2 | 2 | 2 |  |
+| turn-fd-2 | multi_turn | 2 | 2 | 1 |  |  |
+| cmp-two-products | comparison | 1 | 0 | 0 | 1 |  |
 | cmp-debit-variants | comparison | 2 | 2 | 2 | 2 |  |
+| multi-replacement-conflict | multi_page | 2 | 2 | 2 |  |  |
+| multi-fd-and-premature | multi_page | 2 | 2 | 2 | 2 |  |
+| multi-account-and-kyc | multi_page | 2 | 2 | 2 | 2 |  |
+| colloquial-minimum | spelling | 2 | 2 | 2 |  |  |
+| adv-misleading-premise | adversarial | 2 | 2 | 1 | 2 |  |
+| hi-eternity-replacement | language | 2 | 2 | 2 | 2 |  |
+| hin-eternity-replacement | language | 2 | 2 | 2 | 2 |  |
+| hi-fd-24m-1d | language | 2 | 2 | 2 | 2 |  |
+| hin-fd-24m-1d | language | 2 | 2 | 1 | 2 |  |
+| hi-savings-list | language | 2 | 1 | 1 | 2 |  |
+| hin-savings-list | language | 2 | 2 | 2 | 2 |  |
+| hi-debit-replacement | language | 2 | 2 | 2 | 2 |  |
+| hin-debit-replacement | language | 2 | 2 | 2 | 2 |  |
+| hi-kyc-documents | language | 2 | 2 | 0 |  |  |
