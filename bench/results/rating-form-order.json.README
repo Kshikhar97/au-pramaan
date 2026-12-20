@@ -1,0 +1,16 @@
+rating-form-order.json maps the public rating form's answer numbers to benchmark
+question ids.
+
+The form at https://tally.so/r/jeMVbR shows 44 answers numbered 01..44 and never
+names the question id, so a rater cannot infer from "adv-misleading-premise"
+that an answer was meant to be adversarial. This file is the only thing that
+joins a submission back to the benchmark, so it is committed rather than kept
+in a session.
+
+Fields: n (the number shown on the form), id, category, lang, citations (how
+many passages the answer cited; 0 means the form showed that answer three
+score rows instead of four, because relevance is not scorable without a
+citation).
+
+Order is the benchmark's own run order, unshuffled, so every rater sees the
+same answer under the same number and inter-rater agreement is measurable.

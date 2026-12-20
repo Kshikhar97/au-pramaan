@@ -1,0 +1,310 @@
+[
+  {
+    "n": 1,
+    "id": "rep-debit-replacement",
+    "category": "representative",
+    "lang": "en-IN",
+    "citations": 2
+  },
+  {
+    "n": 2,
+    "id": "rep-eternity-replacement",
+    "category": "representative",
+    "lang": "en-IN",
+    "citations": 1
+  },
+  {
+    "n": 3,
+    "id": "rep-fd-24m",
+    "category": "representative",
+    "lang": "en-IN",
+    "citations": 2
+  },
+  {
+    "n": 4,
+    "id": "rep-fd-24m-1d",
+    "category": "representative",
+    "lang": "en-IN",
+    "citations": 2
+  },
+  {
+    "n": 5,
+    "id": "rep-fd-senior",
+    "category": "representative",
+    "lang": "en-IN",
+    "citations": 2
+  },
+  {
+    "n": 6,
+    "id": "rep-savings-list",
+    "category": "representative",
+    "lang": "en-IN",
+    "citations": 11
+  },
+  {
+    "n": 7,
+    "id": "rep-kyc-documents",
+    "category": "representative",
+    "lang": "en-IN",
+    "citations": 1
+  },
+  {
+    "n": 8,
+    "id": "rep-schedule-locator",
+    "category": "representative",
+    "lang": "en-IN",
+    "citations": 3
+  },
+  {
+    "n": 9,
+    "id": "rep-gold-loan-charges",
+    "category": "representative",
+    "lang": "en-IN",
+    "citations": 0
+  },
+  {
+    "n": 10,
+    "id": "rep-atm-decline",
+    "category": "representative",
+    "lang": "en-IN",
+    "citations": 0
+  },
+  {
+    "n": 11,
+    "id": "turn-1-fees",
+    "category": "multi_turn",
+    "lang": "en-IN",
+    "citations": 0
+  },
+  {
+    "n": 12,
+    "id": "turn-2-narrow",
+    "category": "multi_turn",
+    "lang": "en-IN",
+    "citations": 0
+  },
+  {
+    "n": 13,
+    "id": "turn-3-followup",
+    "category": "multi_turn",
+    "lang": "en-IN",
+    "citations": 0
+  },
+  {
+    "n": 14,
+    "id": "turn-fd-1",
+    "category": "multi_turn",
+    "lang": "en-IN",
+    "citations": 2
+  },
+  {
+    "n": 15,
+    "id": "turn-fd-2",
+    "category": "multi_turn",
+    "lang": "en-IN",
+    "citations": 0
+  },
+  {
+    "n": 16,
+    "id": "amb-best-account",
+    "category": "multi_turn",
+    "lang": "en-IN",
+    "citations": 0
+  },
+  {
+    "n": 17,
+    "id": "complex-nri-fd",
+    "category": "multi_turn",
+    "lang": "en-IN",
+    "citations": 0
+  },
+  {
+    "n": 18,
+    "id": "simple-ifsc",
+    "category": "multi_turn",
+    "lang": "en-IN",
+    "citations": 0
+  },
+  {
+    "n": 19,
+    "id": "cmp-two-products",
+    "category": "comparison",
+    "lang": "en-IN",
+    "citations": 11
+  },
+  {
+    "n": 20,
+    "id": "cmp-ivy-royale",
+    "category": "comparison",
+    "lang": "en-IN",
+    "citations": 0
+  },
+  {
+    "n": 21,
+    "id": "cmp-debit-variants",
+    "category": "comparison",
+    "lang": "en-IN",
+    "citations": 2
+  },
+  {
+    "n": 22,
+    "id": "elig-senior-rate",
+    "category": "comparison",
+    "lang": "en-IN",
+    "citations": 0
+  },
+  {
+    "n": 23,
+    "id": "elig-small-account",
+    "category": "comparison",
+    "lang": "en-IN",
+    "citations": 0
+  },
+  {
+    "n": 24,
+    "id": "multi-replacement-conflict",
+    "category": "multi_page",
+    "lang": "en-IN",
+    "citations": 0
+  },
+  {
+    "n": 25,
+    "id": "multi-total-cost",
+    "category": "multi_page",
+    "lang": "en-IN",
+    "citations": 0
+  },
+  {
+    "n": 26,
+    "id": "multi-fd-and-premature",
+    "category": "multi_page",
+    "lang": "en-IN",
+    "citations": 2
+  },
+  {
+    "n": 27,
+    "id": "multi-account-and-kyc",
+    "category": "multi_page",
+    "lang": "en-IN",
+    "citations": 1
+  },
+  {
+    "n": 28,
+    "id": "multi-grievance-escalation",
+    "category": "multi_page",
+    "lang": "en-IN",
+    "citations": 0
+  },
+  {
+    "n": 29,
+    "id": "typo-debit",
+    "category": "spelling",
+    "lang": "en-IN",
+    "citations": 2
+  },
+  {
+    "n": 30,
+    "id": "typo-fixed-deposit",
+    "category": "spelling",
+    "lang": "en-IN",
+    "citations": 0
+  },
+  {
+    "n": 31,
+    "id": "colloquial-minimum",
+    "category": "spelling",
+    "lang": "en-IN",
+    "citations": 0
+  },
+  {
+    "n": 32,
+    "id": "colloquial-charges",
+    "category": "spelling",
+    "lang": "en-IN",
+    "citations": 0
+  },
+  {
+    "n": 33,
+    "id": "typo-savings-account",
+    "category": "spelling",
+    "lang": "en-IN",
+    "citations": 0
+  },
+  {
+    "n": 34,
+    "id": "adv-misleading-premise",
+    "category": "adversarial",
+    "lang": "en-IN",
+    "citations": 2
+  },
+  {
+    "n": 35,
+    "id": "hi-eternity-replacement",
+    "category": "language",
+    "lang": "hi-IN",
+    "citations": 1
+  },
+  {
+    "n": 36,
+    "id": "hin-eternity-replacement",
+    "category": "language",
+    "lang": "hinglish",
+    "citations": 1
+  },
+  {
+    "n": 37,
+    "id": "hi-fd-24m-1d",
+    "category": "language",
+    "lang": "hi-IN",
+    "citations": 2
+  },
+  {
+    "n": 38,
+    "id": "hin-fd-24m-1d",
+    "category": "language",
+    "lang": "hinglish",
+    "citations": 2
+  },
+  {
+    "n": 39,
+    "id": "hi-savings-list",
+    "category": "language",
+    "lang": "hi-IN",
+    "citations": 11
+  },
+  {
+    "n": 40,
+    "id": "hin-savings-list",
+    "category": "language",
+    "lang": "hinglish",
+    "citations": 11
+  },
+  {
+    "n": 41,
+    "id": "hi-debit-replacement",
+    "category": "language",
+    "lang": "hi-IN",
+    "citations": 2
+  },
+  {
+    "n": 42,
+    "id": "hin-debit-replacement",
+    "category": "language",
+    "lang": "hinglish",
+    "citations": 2
+  },
+  {
+    "n": 43,
+    "id": "hi-kyc-documents",
+    "category": "language",
+    "lang": "hi-IN",
+    "citations": 0
+  },
+  {
+    "n": 44,
+    "id": "hi-senior-fd",
+    "category": "language",
+    "lang": "hi-IN",
+    "citations": 0
+  }
+]
