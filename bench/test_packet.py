@@ -61,6 +61,46 @@ class PacketTests(unittest.TestCase):
         self.assertIn('Schedule of Charges', built)
         self.assertIn('2026-10-01', built)
 
+    def test_a_catalogue_entry_shows_the_product_page_the_answer_offers(self):
+        """The url of a catalogue entry is where the link was found, not its subject.
+
+        Eleven savings-account entries all carry AU's fixed-deposit rates page as
+        their url, because that page is where AU's product links were discovered.
+        The answer hands the reader each product's own page in product_url. A
+        packet printing url alone shows a rates page beside a savings-account
+        question and asks a stranger to score its relevance, which measures the
+        packet rather than the answer.
+        """
+        entry = dict(CITATION, section=None, quote='AU Eternity Salary',
+                     url='https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates',
+                     product_url='https://www.au.bank.in/personal-banking/savings-account/eternity-salary',
+                     row={'catalogue_entry': {'name': 'AU Eternity Salary',
+                                              'category': 'savings',
+                                              'page_url': 'https://www.au.bank.in/personal-banking/'
+                                                          'savings-account/eternity-salary'}})
+        built = packet.build(_report(('rep-fd', 'which accounts?',
+                                      _response('Options include AU Eternity Salary.',
+                                                citations=[entry]))), SPEC)
+        self.assertIn('savings-account/eternity-salary', built)
+        self.assertIn('where the product link was found', built)
+
+    def test_a_catalogue_entry_is_not_reported_as_a_missing_section(self):
+        """It matches the widget: an official product link has no section to cite."""
+        entry = dict(CITATION, section=None, product_url='https://www.au.bank.in/p',
+                     row={'catalogue_entry': {'name': 'AU ivy Savings', 'category': 'savings',
+                                              'page_url': 'https://www.au.bank.in/p'}})
+        built = packet.build(_report(('rep-fd', 'which accounts?',
+                                      _response('Options include AU ivy Savings.',
+                                                citations=[entry]))), SPEC)
+        self.assertIn('official product link — no section applies', built)
+
+    def test_an_ordinary_citation_gains_no_product_page_line(self):
+        """Only catalogue entries carry a second link; every other passage is one."""
+        built = packet.build(_report(('rep-fd', 'cost?',
+                                      _response('Rs 200.', citations=[CITATION]))), SPEC)
+        self.assertNotIn('product page the answer offers', built)
+        self.assertNotIn('where the product link was found', built)
+
     def test_an_answer_without_citations_says_to_leave_relevance_blank(self):
         report = _report(('rep-fd', 'cost?', _response('I cannot confirm.')))
         self.assertIn('Leave relevance blank', packet.build(report, SPEC))

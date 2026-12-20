@@ -126,9 +126,18 @@ def section(row: dict) -> str:
     lines += [f"**Cited — {len(row['citations'])} passage(s)**", '']
     for n, c in enumerate(row['citations'], 1):
         title = c.get('title') or c.get('document') or '(untitled document)'
+        catalogue = bool((c.get('row') or {}).get('catalogue_entry'))
         lines += [f"{n}. **{title}**",
-                  f"   `{c.get('url', '')}`",
-                  f"   section: {c.get('section') or '— none recorded'}",
+                  f"   `{c.get('url', '')}`"]
+        if catalogue:
+            # A catalogue entry's url is the page the product link was found on,
+            # not a document about the product. The answer hands the reader
+            # product_url; a packet that prints only url shows a fixed-deposit
+            # rates page beside a question about savings accounts and invites a
+            # relevance score for a link the answer never offered.
+            lines.append('   this url is where the product link was found, not a document about the product')
+            lines.append(f"   product page the answer offers: `{c.get('product_url') or '— none recorded'}`")
+        lines += [f"   section: {c.get('section') or ('official product link — no section applies' if catalogue else '— none recorded')}",
                   f"   effective: {c.get('effective_date') or '— not stated'}"
                   f" · checked: {c.get('last_checked') or '— not recorded'}",
                   '',

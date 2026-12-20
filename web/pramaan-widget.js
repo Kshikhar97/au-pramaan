@@ -94,12 +94,15 @@ class PramaanWidget extends HTMLElement {
   const unknown=!data.verified || data.status==='cannot_confirm';
   for(const citation of data.citations || []){
    const rail=text('div','',root,'evidence'+(unknown?' is-unknown':''));text('p',citation.quote,rail,'quote');const dl=text('dl','',rail,'provenance');
-   text('dt','Document',dl);link(citation.url,documentName(citation),text('dd','',dl));
-   if(citation.product_url){text('dt','Product page',dl);link(citation.product_url,'View account details',text('dd','',dl));}
-   // A catalogue entry is an official product link, which has no section to
-   // attribute. Saying the attribution is unreliable there reports a defect
-   // that is not one, on every product in the list.
+   // A catalogue entry is an official product link. It has no section to
+   // attribute — saying the attribution is unreliable there reports a defect
+   // that is not one, on every product in the list — and its url is the page
+   // the link was found on, not a document about the product. Calling that
+   // 'Document' puts a fixed-deposit rates page under a savings-account
+   // question and reads as a mis-citation the answer did not make.
    const catalogue=Boolean(citation.row && citation.row.catalogue_entry);
+   text('dt',catalogue?'Found on':'Document',dl);link(citation.url,documentName(citation),text('dd','',dl));
+   if(citation.product_url){text('dt','Product page',dl);link(citation.product_url,'View account details',text('dd','',dl));}
    const section=citation.section || (catalogue?'Official product link — no section applies':'Unknown — no reliable section attribution');
    for(const [label,value] of [['Section',section],['Effective',citation.effective_date || 'Unknown — not substituted'],['Checked',citation.last_checked || 'Not recorded']]){text('dt',label,dl);text('dd',value,dl);}
   }

@@ -74,6 +74,17 @@ class CatalogueSectionTests(unittest.TestCase):
     def test_the_honest_default_survives_for_everything_else(self):
         self.assertIn('Unknown — no reliable section attribution', self.source)
 
+    def test_a_catalogue_url_is_labelled_as_where_the_link_was_found(self):
+        """Its url is the discovery page, and the product page is a separate row.
+
+        Eleven savings-account entries share AU's fixed-deposit rates page as
+        their url. Labelling that 'Document' reads as a mis-citation the answer
+        did not make: the answer offers each product's own page alongside it.
+        """
+        self.assertIn("catalogue?'Found on':'Document'", self.source)
+        self.assertNotIn("text('dt','Document',dl)", self.source)
+        self.assertIn('product_url', self.source)
+
 
 class LanguageIndependenceTests(unittest.TestCase):
     """A broader guard: no display branch may test answer prose."""
